@@ -2,107 +2,110 @@
 <!--
   Landing page do Memora.
 
-  Arquivo estático sem front matter: o Jekyll copia ele intacto, sem aplicar o
+  Arquivo estático sem front matter: o Jekyll copia intacto, sem aplicar o
   tema Cayman. A política de privacidade continua sendo um .md com o tema
-  padrão — e continua na mesma URL, que é o que as lojas exigem.
+  padrão e na mesma URL exigida pelas lojas.
 
-  Tudo é autocontido: um arquivo, CSS e JS inline, sem build e sem dependência
-  externa além da fonte.
-
-  A página assume o tema escuro do app (não segue o prefers-color-scheme): as
-  cinco telas em docs/screenshots/ são escuras, e num fundo claro elas ficavam
-  boiando. A paleta abaixo parte de lib/core/theme/app_colors.dart — azul
-  #135BEC do primary, violeta do avatar da IA, e o #101622 do backgroundDark
-  como base, escurecido para dar contraste às telas.
-
-  O JS é todo enfeite: sem ele a página continua legível e navegável (a classe
-  `js` no <html> é o que liga os estados iniciais das animações).
+  Autocontido: CSS e JS inline, sem build e sem dependência externa além da
+  fonte Inter. O JS é todo aprimoramento progressivo: a classe `js` no <html>
+  controla animações iniciais; sem script, tudo continua legível e navegável.
 -->
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Memora — flashcards com repetição espaçada e IA</title>
+    <title>Memora — Flashcards com FSRS-6 e IA sem mensalidade</title>
     <meta
       name="description"
-      content="Flashcards com repetição espaçada e um tutor de IA configurável por deck. Gratuito, sem conta e sem servidor: seus dados ficam no seu aparelho."
+      content="Transforme PDFs e anotações em flashcards, revise na hora certa com o algoritmo FSRS-6 e converse com um tutor de IA por deck. Gratuito, offline-first, sem conta e sem assinatura."
     />
-    <meta name="theme-color" content="#080c15" />
+    <meta name="theme-color" content="#0a0e17" />
     <link rel="canonical" href="https://matheusz-nied.github.io/Memora/" />
+    <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="./assets/icon-192.png" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Memora" />
     <meta
       property="og:title"
-      content="Memora — flashcards com repetição espaçada e IA"
+      content="Memora — Estude menos. Lembre por meses."
     />
     <meta
       property="og:description"
-      content="Gratuito, sem conta e sem servidor: decks, cards e histórico ficam no seu aparelho."
+      content="Flashcards com FSRS-6, extração local de PDFs até 100 páginas e tutor de IA configurável por deck. Gratuito, sem conta e sem servidor."
     />
     <meta property="og:url" content="https://matheusz-nied.github.io/Memora/" />
     <meta property="og:locale" content="pt_BR" />
-    <!-- OG:IMAGE: plugar aqui quando o ícone 1024×1024 existir (LANCAMENTO.md, Fase 2):
-         <meta property="og:image" content="https://matheusz-nied.github.io/Memora/assets/og.png"> -->
+    <meta
+      property="og:image"
+      content="https://matheusz-nied.github.io/Memora/assets/icon-512.png"
+    />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Liga os estados iniciais das animações. Sem JS, nada fica escondido. -->
     <script>
       document.documentElement.classList.add("js");
     </script>
 
     <style>
       /* ==========================================================
-         1. tokens
+         1. Tokens do Design System (alinhados a AppColors)
          ========================================================== */
-
       :root {
-        /* azuis do app */
+        --bg-void: #070b13;
+        --bg-depth: #0a0e17;
+        --bg-base: #101622;
+        --surface-deep: #111827;
+        --surface-glass: rgba(22, 31, 48, 0.72);
+        --surface-card: rgba(17, 24, 39, 0.84);
+
         --blue: #135bec;
-        --blue-400: #4d86f5;
-        --blue-300: #8fb4fa;
-        --blue-ink: #07245e;
+        --blue-hover: #0f4bb3;
+        --blue-neon: #3b82f6;
+        --blue-soft: #93c5fd;
+        --cyan: #22d3ee;
+        --cyan-soft: #67e8f9;
 
-        /* o violeta é o do avatar da IA no chat */
-        --violet: #7c5cff;
-        --mint: #10b981;
+        --emerald: #10b981;
         --amber: #f59e0b;
+        --rose: #ef4444;
 
-        /* base escura, derivada do backgroundDark #101622 */
-        --ink-900: #080c15;
-        --ink-800: #0b1120;
-        --ink-700: #101725;
-        --ink-600: #151d2d;
-        --ink-500: #1b2434;
+        --text: #f1f5f9;
+        --text-2: #94a3b8;
+        --text-3: #64748b;
 
-        --line: rgba(148, 163, 184, 0.13);
-        --line-2: rgba(148, 163, 184, 0.24);
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.16);
+        --border-cyan: rgba(34, 211, 238, 0.32);
 
-        --text: #eef2f8;
-        --text-2: #97a6bd;
-        --text-3: #5f6e85;
+        --grad-accent: linear-gradient(
+          110deg,
+          #ffffff 10%,
+          #67e8f9 65%,
+          #22d3ee 100%
+        );
+        --grad-line: linear-gradient(90deg, var(--blue), var(--cyan));
+        --glow-blue: 0 18px 48px -14px rgba(19, 91, 236, 0.65);
+        --glow-panel: 0 28px 70px -24px rgba(0, 0, 0, 0.88),
+          0 0 42px -18px rgba(19, 91, 236, 0.25);
 
-        --grad: linear-gradient(120deg, var(--blue-400), var(--violet));
-        --glow: 0 20px 60px -18px rgba(19, 91, 236, 0.75);
-
-        --radius: 20px;
-        --radius-sm: 12px;
+        --radius-xl: 24px;
+        --radius-lg: 18px;
+        --radius-md: 14px;
+        --radius-sm: 10px;
         --maxw: 1140px;
-
         --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
       }
 
       /* ==========================================================
-         2. base
+         2. Base
          ========================================================== */
-
       *,
       *::before,
       *::after {
@@ -115,7 +118,7 @@
 
       body {
         margin: 0;
-        background: var(--ink-900);
+        background: var(--bg-void);
         color: var(--text);
         font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
           Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -126,20 +129,28 @@
       }
 
       a {
-        color: var(--blue-300);
+        color: var(--cyan-soft);
+      }
+
+      button {
+        font: inherit;
       }
 
       :focus-visible {
-        outline: 2px solid var(--blue-400);
+        outline: 2px solid var(--cyan);
         outline-offset: 3px;
-        border-radius: 6px;
+        border-radius: 8px;
       }
 
       code {
         font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
           monospace;
-        font-size: 0.92em;
-        color: var(--blue-300);
+        font-size: 0.9em;
+        color: var(--cyan-soft);
+      }
+
+      .tnum {
+        font-variant-numeric: tabular-nums;
       }
 
       .wrap {
@@ -151,138 +162,135 @@
 
       section {
         position: relative;
-        padding: 104px 0;
-        scroll-margin-top: 72px;
+        padding: 96px 0;
+        scroll-margin-top: 76px;
       }
 
-      /* a palavra em serifa itálica é o único desvio da Inter — usada só em
-         acentos, nunca em texto corrido */
-      .serif {
-        font-family: "Instrument Serif", Georgia, serif;
-        font-style: italic;
-        font-weight: 400;
-        letter-spacing: -0.01em;
-      }
-
-      .grad-text {
-        background: var(--grad);
+      .accent-grad {
+        background: var(--grad-accent);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
       }
 
       /* ==========================================================
-         3. cenário de fundo (aurora + malha + grão)
+         3. AppBackdrop (gradiente + 3 halos suaves + grão)
          ========================================================== */
-
-      .bg {
+      .app-backdrop {
         position: fixed;
         inset: 0;
         z-index: -1;
         pointer-events: none;
+        background: linear-gradient(
+          180deg,
+          var(--bg-depth) 0%,
+          var(--bg-base) 52%,
+          var(--bg-void) 100%
+        );
         overflow: hidden;
       }
 
-      .bg i {
+      .orb {
         position: absolute;
-        display: block;
         border-radius: 50%;
-        filter: blur(100px);
-        will-change: transform;
-      }
-
-      .bg .b1 {
-        width: 620px;
-        height: 620px;
-        top: -340px;
-        left: 50%;
-        margin-left: -540px;
-        background: rgba(19, 91, 236, 0.34);
-        animation: drift 34s var(--ease) infinite;
-      }
-
-      .bg .b2 {
-        width: 520px;
-        height: 520px;
-        top: -260px;
-        left: 50%;
-        margin-left: 140px;
-        background: rgba(124, 92, 255, 0.24);
-        animation: drift 44s var(--ease) infinite reverse;
-      }
-
-      .bg .b3 {
-        width: 700px;
-        height: 700px;
-        top: 45%;
-        left: -340px;
-        background: rgba(19, 91, 236, 0.12);
-        animation: drift 54s var(--ease) infinite;
-      }
-
-      @keyframes drift {
-        0%,
-        100% {
-          transform: translate3d(0, 0, 0) scale(1);
-        }
-        33% {
-          transform: translate3d(80px, 50px, 0) scale(1.12);
-        }
-        66% {
-          transform: translate3d(-60px, 30px, 0) scale(0.94);
-        }
-      }
-
-      /* malha de grade, presa ao topo do documento (não ao viewport): ela é
-         textura do hero, não do resto da página */
-      .mesh {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 1500px;
-        z-index: -1;
         pointer-events: none;
-        background-image: linear-gradient(var(--line) 1px, transparent 1px),
-          linear-gradient(90deg, var(--line) 1px, transparent 1px);
-        background-size: 68px 68px;
-        -webkit-mask-image: radial-gradient(
-          ellipse 85% 70% at 50% 0%,
-          #000 0%,
-          transparent 72%
-        );
-        mask-image: radial-gradient(
-          ellipse 85% 70% at 50% 0%,
-          #000 0%,
-          transparent 72%
+      }
+
+      .orb-blue {
+        width: 640px;
+        height: 640px;
+        top: -280px;
+        left: -180px;
+        background: radial-gradient(
+          circle,
+          rgba(19, 91, 236, 0.24) 0%,
+          rgba(19, 91, 236, 0) 70%
         );
       }
 
-      /* grão: tira o aspecto de degradê chapado */
-      .bg .grain {
+      .orb-cyan {
+        width: 560px;
+        height: 560px;
+        top: -190px;
+        right: -170px;
+        background: radial-gradient(
+          circle,
+          rgba(34, 211, 238, 0.14) 0%,
+          rgba(34, 211, 238, 0) 70%
+        );
+      }
+
+      .orb-neon {
+        width: 720px;
+        height: 720px;
+        bottom: -320px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: radial-gradient(
+          circle,
+          rgba(59, 130, 246, 0.12) 0%,
+          rgba(59, 130, 246, 0) 70%
+        );
+      }
+
+      .grain {
         position: absolute;
         inset: -50%;
-        opacity: 0.035;
+        opacity: 0.025;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       }
 
       /* ==========================================================
-         4. cabeçalho
+         4. GlassPanel (linguagem visual real do Memora)
          ========================================================== */
+      .glass-panel {
+        position: relative;
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border);
+        background: linear-gradient(
+          155deg,
+          var(--surface-glass) 0%,
+          var(--surface-card) 100%
+        );
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: var(--glow-panel);
+        overflow: hidden;
+      }
 
+      /* Reflexo especular fino de 1px na borda superior (GlassPanel.showTopHighlight) */
+      .glass-panel::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.22) 50%,
+          transparent 100%
+        );
+        pointer-events: none;
+      }
+
+      /* ==========================================================
+         5. Cabeçalho
+         ========================================================== */
       .site-header {
         position: sticky;
         top: 0;
-        z-index: 50;
+        z-index: 60;
         border-bottom: 1px solid transparent;
-        transition: background 0.3s ease, border-color 0.3s ease;
+        transition: background 0.28s ease, border-color 0.28s ease;
       }
 
       .site-header.stuck {
-        background: rgba(8, 12, 21, 0.78);
+        background: rgba(7, 11, 19, 0.82);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
-        border-bottom-color: var(--line);
+        border-bottom-color: var(--border);
       }
 
       .site-header .wrap {
@@ -293,7 +301,7 @@
         min-height: 68px;
       }
 
-      .progress {
+      .scroll-progress {
         position: absolute;
         left: 0;
         right: 0;
@@ -301,129 +309,104 @@
         height: 2px;
       }
 
-      .progress i {
+      .scroll-progress i {
         display: block;
-        height: 100%;
         width: 0;
-        background: var(--grad);
-        box-shadow: 0 0 12px rgba(77, 134, 245, 0.8);
+        height: 100%;
+        background: var(--grad-line);
+        box-shadow: 0 0 10px rgba(34, 211, 238, 0.55);
       }
 
       .brand {
         display: inline-flex;
         align-items: center;
         gap: 11px;
-        font-weight: 800;
-        font-size: 18px;
-        letter-spacing: -0.03em;
         color: var(--text);
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
         text-decoration: none;
+        flex: none;
       }
 
-      /* a marca é uma pilha de cards, não uma inicial */
-      .brand-mark {
+      .brand img {
         width: 32px;
         height: 32px;
-        flex: none;
-        display: grid;
-        place-items: center;
-        border-radius: 10px;
-        background: var(--grad);
-        box-shadow: 0 8px 20px -7px rgba(19, 91, 236, 0.95);
-        transition: transform 0.45s var(--ease);
-      }
-
-      .brand-mark svg {
-        width: 19px;
-        height: 19px;
-        fill: none;
-        stroke: #fff;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
-      .brand:hover .brand-mark {
-        transform: rotate(-8deg) scale(1.06);
+        border-radius: 9px;
+        display: block;
+        box-shadow: 0 6px 18px -6px rgba(19, 91, 236, 0.8);
       }
 
       .nav {
         display: flex;
         align-items: center;
-        gap: 26px;
-        font-size: 14.5px;
+        gap: 24px;
+        font-size: 14px;
         font-weight: 500;
       }
 
       .nav a {
-        position: relative;
         color: var(--text-2);
         text-decoration: none;
         transition: color 0.2s ease;
-      }
-
-      .nav a::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -6px;
-        height: 1.5px;
-        background: var(--grad);
-        transform: scaleX(0);
-        transform-origin: left;
-        transition: transform 0.3s var(--ease);
+        white-space: nowrap;
       }
 
       .nav a:hover {
         color: var(--text);
       }
 
-      .nav a:hover::after {
-        transform: scaleX(1);
-      }
-
       .nav .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 40px;
         padding: 8px 16px;
         border-radius: 999px;
-        border: 1px solid var(--line-2);
+        border: 1px solid rgba(59, 130, 246, 0.4);
+        background: rgba(19, 91, 236, 0.16);
         color: var(--text);
-        background: rgba(255, 255, 255, 0.03);
-      }
-
-      .nav .nav-cta::after {
-        display: none;
+        font-weight: 600;
+        transition: background 0.2s ease, border-color 0.2s ease,
+          transform 0.2s var(--ease);
       }
 
       .nav .nav-cta:hover {
-        border-color: var(--blue-400);
-        background: rgba(19, 91, 236, 0.14);
+        background: rgba(19, 91, 236, 0.28);
+        border-color: var(--cyan);
+        transform: translateY(-1px);
       }
 
-      @media (max-width: 720px) {
+      @media (max-width: 900px) {
+        .nav .hide-md {
+          display: none;
+        }
+      }
+
+      @media (max-width: 600px) {
         .nav .hide-sm {
           display: none;
         }
       }
 
       /* ==========================================================
-         5. botões e peças reutilizadas
+         6. Botões, títulos e peças compartilhadas
          ========================================================== */
-
       .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 10px;
-        padding: 15px 28px;
-        border-radius: 14px;
+        min-height: 48px;
+        padding: 13px 24px;
+        border-radius: var(--radius-md);
         font-size: 15px;
         font-weight: 600;
         text-decoration: none;
         border: 1px solid transparent;
         cursor: pointer;
-        transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
-          background 0.25s ease, border-color 0.25s ease;
+        transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease),
+          background 0.22s ease, border-color 0.22s ease;
       }
 
       .btn svg {
@@ -432,103 +415,66 @@
         flex: none;
       }
 
-      .btn-primary {
-        position: relative;
-        background: var(--blue);
+      .btn-neon {
+        background: linear-gradient(135deg, var(--blue) 0%, #2563eb 100%);
         color: #fff;
-        box-shadow: var(--glow);
-        overflow: hidden;
+        border-color: rgba(147, 197, 253, 0.25);
+        box-shadow: var(--glow-blue);
       }
 
-      /* brilho que atravessa o botão no hover */
-      .btn-primary::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 45%;
-        left: -60%;
-        background: linear-gradient(
-          100deg,
-          transparent,
-          rgba(255, 255, 255, 0.35),
-          transparent
-        );
-        transform: skewX(-18deg);
-      }
-
-      .btn-primary:hover {
+      .btn-neon:hover {
         transform: translateY(-2px);
-        box-shadow: 0 26px 70px -18px rgba(19, 91, 236, 0.95);
+        background: linear-gradient(135deg, #1b64f2 0%, var(--blue-neon) 100%);
+        box-shadow: 0 22px 54px -14px rgba(19, 91, 236, 0.85);
       }
 
-      .btn-primary:hover::after {
-        animation: sheen 0.75s var(--ease);
-      }
-
-      @keyframes sheen {
-        to {
-          left: 115%;
-        }
-      }
-
-      .btn-ghost {
+      .btn-glass {
         background: rgba(255, 255, 255, 0.04);
         color: var(--text);
-        border-color: var(--line-2);
+        border-color: var(--border-strong);
       }
 
-      .btn-ghost:hover {
+      .btn-glass:hover {
         transform: translateY(-2px);
-        border-color: var(--blue-400);
-        background: rgba(19, 91, 236, 0.12);
-      }
-
-      /* O selo da Play Store ainda não leva a lugar nenhum: o app não foi
-         publicado. Vira <a href> quando a ficha estiver no ar. */
-      .btn-soon {
-        background: transparent;
-        color: var(--text-2);
-        border: 1px dashed var(--line-2);
-        cursor: default;
+        border-color: rgba(34, 211, 238, 0.45);
+        background: rgba(34, 211, 238, 0.08);
       }
 
       .cta-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 14px;
-        margin-top: 36px;
+        gap: 12px;
+        margin-top: 30px;
       }
 
-      .eyebrow {
+      .pill {
         display: inline-flex;
         align-items: center;
         gap: 9px;
-        padding: 7px 16px 7px 12px;
+        padding: 6px 14px 6px 11px;
         border-radius: 999px;
-        border: 1px solid var(--line-2);
-        background: rgba(19, 91, 236, 0.1);
-        color: var(--blue-300);
+        border: 1px solid var(--border-strong);
+        background: rgba(19, 91, 236, 0.11);
+        color: var(--cyan-soft);
         font-size: 13px;
         font-weight: 600;
-        letter-spacing: 0.01em;
       }
 
-      .pulse {
+      .pulse-dot {
         position: relative;
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: var(--mint);
+        background: var(--emerald);
         flex: none;
       }
 
-      .pulse::after {
+      .pulse-dot::after {
         content: "";
         position: absolute;
         inset: 0;
         border-radius: 50%;
-        background: var(--mint);
+        background: var(--emerald);
         animation: pulse 2.4s ease-out infinite;
       }
 
@@ -538,154 +484,212 @@
           opacity: 0.7;
         }
         100% {
-          transform: scale(3.4);
+          transform: scale(3.2);
           opacity: 0;
         }
       }
 
       h1 {
-        margin: 26px 0 0;
-        font-size: clamp(40px, 6.4vw, 68px);
+        margin: 22px 0 0;
+        font-size: clamp(38px, 5.6vw, 62px);
         font-weight: 800;
-        line-height: 1.03;
-        letter-spacing: -0.042em;
-      }
-
-      h1 .serif {
-        font-size: 1.06em;
-        letter-spacing: -0.02em;
+        line-height: 1.04;
+        letter-spacing: -0.04em;
       }
 
       h2 {
         margin: 0;
-        font-size: clamp(30px, 4.4vw, 46px);
+        font-size: clamp(28px, 4vw, 42px);
         font-weight: 800;
-        letter-spacing: -0.038em;
         line-height: 1.1;
+        letter-spacing: -0.036em;
       }
 
-      .lead {
-        margin: 22px 0 0;
-        max-width: 54ch;
-        font-size: clamp(17px, 2.1vw, 19.5px);
-        color: var(--text-2);
+      .kicker {
+        display: inline-block;
+        margin-bottom: 14px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--cyan);
       }
 
       .section-head {
-        max-width: 60ch;
-        margin: 0 auto 54px;
+        max-width: 62ch;
+        margin: 0 auto 52px;
         text-align: center;
       }
 
       .section-head p {
         margin: 16px 0 0;
-        color: var(--text-2);
         font-size: 17px;
-      }
-
-      .kicker {
-        display: block;
-        margin-bottom: 16px;
-        font-size: 12.5px;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--text-3);
+        color: var(--text-2);
       }
 
       /* ==========================================================
-         6. hero
+         7. Hero + Flashcard Interativo
          ========================================================== */
-
-      /* estes blocos também são .wrap: mexer só no padding vertical, senão o
-         shorthand apaga os 24px laterais e o conteúdo encosta na borda */
       .hero {
-        padding-top: 84px;
-        padding-bottom: 40px;
+        padding-top: 68px;
+        padding-bottom: 72px;
       }
 
       .hero-grid {
         display: grid;
-        grid-template-columns: 1.05fr 0.95fr;
-        gap: 64px;
+        grid-template-columns: 1.06fr 0.94fr;
+        gap: 56px;
         align-items: center;
       }
 
-      @media (max-width: 940px) {
-        .hero-grid {
-          grid-template-columns: 1fr;
-          gap: 56px;
-        }
-        .hero {
-          padding-top: 48px;
-        }
+      .lead {
+        margin: 20px 0 0;
+        max-width: 54ch;
+        font-size: clamp(16.5px, 1.9vw, 18.5px);
+        color: var(--text-2);
       }
 
-      .badges {
-        margin-top: 32px;
+      .store-note {
+        margin: 14px 0 0;
+        font-size: 13.5px;
+        color: var(--text-3);
+      }
+
+      .store-note strong {
+        color: var(--text-2);
+        font-weight: 600;
+      }
+
+      .trust-list {
+        list-style: none;
+        margin: 28px 0 0;
+        padding: 0;
         display: flex;
         flex-wrap: wrap;
-        gap: 10px 20px;
-        font-size: 14px;
+        gap: 10px 22px;
+        font-size: 13.5px;
         color: var(--text-2);
-        list-style: none;
-        padding: 0;
       }
 
-      .badges li {
+      .trust-list li {
         display: inline-flex;
         align-items: center;
         gap: 8px;
       }
 
-      .badges svg {
+      .trust-list svg {
         width: 15px;
         height: 15px;
-        stroke: var(--mint);
+        stroke: var(--emerald);
         fill: none;
-        stroke-width: 2.4;
+        stroke-width: 2.3;
         stroke-linecap: round;
         stroke-linejoin: round;
         flex: none;
       }
 
-      /* ---- o card de verdade, que vira ---- */
-
-      .stage {
+      /* --- Stage do flashcard --- */
+      .card-stage {
         position: relative;
-        perspective: 1500px;
-        display: grid;
-        place-items: center;
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
       }
 
-      .stage::before {
+      .card-stage::before {
         content: "";
         position: absolute;
-        width: 78%;
-        height: 78%;
+        inset: 12% 10%;
         border-radius: 50%;
         background: radial-gradient(
           circle,
-          rgba(19, 91, 236, 0.4),
-          transparent 68%
+          rgba(19, 91, 236, 0.36) 0%,
+          rgba(34, 211, 238, 0.14) 50%,
+          transparent 75%
         );
-        filter: blur(50px);
+        filter: blur(42px);
+        z-index: -1;
+      }
+
+      .fc-controls-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding: 0 4px;
+      }
+
+      .fc-label-live {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-2);
+      }
+
+      .fc-label-live .tnum {
+        white-space: nowrap;
+      }
+
+      .fc-label-live i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--cyan);
+        box-shadow: 0 0 8px var(--cyan);
+      }
+
+      .fc-dots {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .fc-dots button {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        border-radius: 999px;
+      }
+
+      .fc-dots button span {
+        display: block;
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.35);
+        transition: width 0.25s var(--ease), background 0.25s ease;
+      }
+
+      .fc-dots button[aria-current="true"] span {
+        width: 22px;
+        background: var(--cyan);
+      }
+
+      .fc-perspective {
+        perspective: 1600px;
       }
 
       .fc {
         position: relative;
         width: 100%;
-        max-width: 400px;
         transform-style: preserve-3d;
         transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-        transition: transform 0.4s var(--ease);
+        transition: transform 0.35s var(--ease);
       }
 
       .fc-inner {
         display: grid;
         transform-style: preserve-3d;
-        transition: transform 0.8s var(--ease);
-        cursor: pointer;
+        transition: transform 0.65s var(--ease);
       }
 
       .fc.flipped .fc-inner {
@@ -696,24 +700,13 @@
         grid-area: 1 / 1;
         display: flex;
         flex-direction: column;
-        min-height: 336px;
+        min-height: 396px;
         padding: 24px;
-        border-radius: var(--radius);
-        border: 1px solid var(--line-2);
-        background: linear-gradient(
-          165deg,
-          var(--ink-600),
-          var(--ink-800) 65%
-        );
-        box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.95),
-          0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+        cursor: pointer;
         -webkit-backface-visibility: hidden;
         backface-visibility: hidden;
-        /* o backface-visibility esconde a face errada para o olho, mas ela
-           continuaria no caminho do Tab. A visibility resolve isso, e o atraso
-           de 0.4s troca no meio do giro, onde ninguém vê. */
         visibility: hidden;
-        transition: visibility 0s linear 0.4s;
+        transition: visibility 0s linear 0.32s;
       }
 
       .fc:not(.flipped) .fc-front,
@@ -723,39 +716,46 @@
 
       .fc-back {
         transform: rotateY(180deg);
+        cursor: default;
       }
 
       .fc-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 22px;
+        gap: 10px;
+        margin-bottom: 14px;
       }
 
-      .chip {
+      .fc-top-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .deck-pill {
         display: inline-flex;
         align-items: center;
         gap: 7px;
         padding: 5px 12px;
         border-radius: 999px;
-        background: rgba(19, 91, 236, 0.16);
-        color: var(--blue-300);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        background: rgba(19, 91, 236, 0.14);
+        color: var(--blue-soft);
         font-size: 11.5px;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
       }
 
-      .chip i {
+      .deck-pill i {
         width: 6px;
         height: 6px;
         border-radius: 50%;
-        background: currentColor;
-        flex: none;
+        background: var(--cyan);
       }
 
-      .fc-role {
+      .fc-side-tag {
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.14em;
@@ -763,783 +763,1113 @@
         color: var(--text-3);
       }
 
-      .fc-text {
+      .tts-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-2);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: color 0.2s, border-color 0.2s, background 0.2s;
+      }
+
+      .tts-btn:hover,
+      .tts-btn.speaking {
+        color: var(--cyan);
+        border-color: var(--border-cyan);
+        background: rgba(34, 211, 238, 0.1);
+      }
+
+      .tts-btn svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .fc-body {
         margin: auto 0;
+        padding: 12px 0;
+        text-align: center;
+      }
+
+      .fc-question {
+        margin: 0;
         font-size: 21px;
         font-weight: 700;
         line-height: 1.35;
         letter-spacing: -0.02em;
-        text-align: center;
-        padding: 8px 0 18px;
       }
 
-      .fc-back .fc-text {
+      .fc-answer {
+        margin: 0;
         font-size: 16.5px;
         font-weight: 500;
-        color: #dbe3ef;
         line-height: 1.5;
+        color: #e2e8f0;
       }
 
-      /* é um <button> de verdade: é ele que dá o giro no teclado */
-      .fc-hint {
-        display: flex;
+      .fc-reveal-btn {
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        margin: 0 auto;
-        padding: 8px 14px;
-        border: 0;
-        border-radius: 10px;
-        background: transparent;
-        font: inherit;
-        font-size: 12.5px;
+        width: 100%;
+        min-height: 46px;
+        margin-top: 10px;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(59, 130, 246, 0.35);
+        background: rgba(19, 91, 236, 0.16);
+        color: var(--text);
+        font-size: 14px;
         font-weight: 600;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: var(--text-3);
         cursor: pointer;
-        transition: color 0.2s ease;
+        transition: background 0.2s ease, border-color 0.2s ease;
       }
 
-      .fc-hint:hover {
+      .fc-reveal-btn:hover {
+        background: rgba(19, 91, 236, 0.28);
+        border-color: var(--cyan);
+      }
+
+      .fc-reveal-btn svg {
+        width: 17px;
+        height: 17px;
+        stroke: var(--cyan-soft);
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* Insight da IA inline no verso */
+      .insight-wrap {
+        margin-top: 14px;
+        text-align: left;
+      }
+
+      .insight-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-cyan);
+        background: rgba(34, 211, 238, 0.08);
+        color: var(--cyan-soft);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .insight-toggle:hover {
+        background: rgba(34, 211, 238, 0.16);
+      }
+
+      .insight-toggle svg {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .insight-box {
+        margin-top: 10px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(34, 211, 238, 0.22);
+        background: rgba(7, 11, 19, 0.65);
+        font-size: 13px;
+        line-height: 1.5;
         color: var(--text-2);
       }
 
-      .fc-hint svg {
-        width: 15px;
-        height: 15px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 1.8;
-        animation: nudge 2.6s ease-in-out infinite;
+      .insight-box[hidden] {
+        display: none;
       }
 
-      @keyframes nudge {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-4px);
-        }
+      .insight-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--cyan);
       }
 
-      /* os quatro botões são os do app: Não sei / Difícil / Bom / Fácil */
-      .rate {
+      .insight-offline-tag {
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.14);
+        color: #6ee7b7;
+        font-size: 10px;
+        letter-spacing: 0.04em;
+      }
+
+      .rate-bar {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 8px;
+        margin-top: 16px;
       }
 
-      .rate button {
+      .rate-bar button {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 3px;
-        padding: 10px 4px;
-        border-radius: 11px;
-        border: 1px solid var(--line-2);
+        justify-content: center;
+        gap: 2px;
+        min-height: 52px;
+        padding: 8px 4px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
         background: rgba(255, 255, 255, 0.03);
         color: var(--text);
-        font: inherit;
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
-        transition: transform 0.2s var(--ease), background 0.2s ease,
-          border-color 0.2s ease;
+        transition: transform 0.2s var(--ease), border-color 0.2s ease,
+          background 0.2s ease;
       }
 
-      .rate button small {
+      .rate-bar button small {
         font-size: 10.5px;
         font-weight: 500;
         color: var(--text-3);
       }
 
-      .rate button:hover {
+      .rate-bar button:hover {
         transform: translateY(-2px);
         border-color: var(--c);
         background: color-mix(in srgb, var(--c) 16%, transparent);
       }
 
-      .rate button:hover small {
+      .rate-bar button:hover small {
         color: var(--c);
       }
 
-      .fc-flash {
-        position: absolute;
-        left: 50%;
-        bottom: 18px;
-        transform: translate(-50%, 8px);
-        padding: 8px 16px;
-        border-radius: 999px;
-        background: rgba(16, 185, 129, 0.16);
-        border: 1px solid rgba(16, 185, 129, 0.45);
-        color: #6ee7b7;
+      .fc-status {
+        min-height: 28px;
+        margin: 12px 0 0;
+        text-align: center;
         font-size: 13px;
         font-weight: 600;
-        white-space: nowrap;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.3s ease, transform 0.3s var(--ease);
+        color: var(--cyan-soft);
       }
 
-      .fc-flash.on {
-        opacity: 1;
-        transform: translate(-50%, 0);
-      }
-
-      /* etiquetas flutuando ao redor do card */
-      .float {
-        position: absolute;
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        padding: 10px 15px;
-        border-radius: 14px;
-        border: 1px solid var(--line-2);
-        background: rgba(11, 17, 32, 0.86);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.9);
-        font-size: 13px;
-        font-weight: 600;
-        white-space: nowrap;
-        animation: bob 6s ease-in-out infinite;
-      }
-
-      .float svg {
-        width: 16px;
-        height: 16px;
-        fill: none;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        flex: none;
-      }
-
-      .float-a {
-        top: -22px;
-        right: -8px;
-      }
-
-      .float-a svg {
-        stroke: var(--amber);
-      }
-
-      .float-b {
-        bottom: -18px;
-        left: -34px;
-        animation-delay: -3s;
-      }
-
-      .float-b svg {
-        stroke: var(--violet);
-      }
-
-      @keyframes bob {
-        0%,
-        100% {
-          transform: translateY(0);
+      @media (max-width: 960px) {
+        .hero {
+          padding-top: 44px;
         }
-        50% {
-          transform: translateY(-9px);
+        .hero-grid {
+          grid-template-columns: 1fr;
+          gap: 44px;
         }
       }
 
-      @media (max-width: 520px) {
-        .float-a {
-          top: -18px;
-          right: -2px;
-        }
-        .float-b {
-          bottom: -16px;
-          left: -2px;
-        }
+      @media (max-width: 480px) {
         .fc-face {
-          padding: 20px;
+          padding: 18px;
+          min-height: 360px;
         }
-        .fc-text {
-          font-size: 19px;
+        .fc-question {
+          font-size: 18.5px;
         }
       }
 
       /* ==========================================================
-         7. leque de telas
+         8. Vitrine Interativa do App (4 fluxos reais em português)
          ========================================================== */
-
-      .fan-band {
-        padding-top: 40px;
-        padding-bottom: 96px;
+      .showcase-grid {
+        display: grid;
+        grid-template-columns: 1.02fr 0.98fr;
+        gap: 42px;
+        align-items: center;
       }
 
-      .fan {
-        perspective: 1800px;
+      .tablist {
+        display: grid;
+        gap: 12px;
+      }
+
+      .tab-btn {
         display: flex;
-        justify-content: center;
-        align-items: flex-end;
+        align-items: flex-start;
+        gap: 16px;
+        width: 100%;
+        padding: 20px 22px;
+        text-align: left;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: rgba(17, 24, 39, 0.45);
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 0.22s ease, background 0.22s ease,
+          transform 0.22s var(--ease);
       }
 
-      .phone {
-        position: relative;
+      .tab-btn:hover {
+        border-color: var(--border-strong);
+        background: rgba(22, 31, 48, 0.65);
+      }
+
+      .tab-btn[aria-selected="true"] {
+        border-color: rgba(34, 211, 238, 0.45);
+        background: linear-gradient(
+          135deg,
+          rgba(19, 91, 236, 0.16) 0%,
+          rgba(22, 31, 48, 0.85) 100%
+        );
+        box-shadow: 0 18px 40px -22px rgba(19, 91, 236, 0.65);
+      }
+
+      .tab-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        flex: none;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text-2);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+      }
+
+      .tab-btn[aria-selected="true"] .tab-num {
+        color: #fff;
+        background: linear-gradient(135deg, var(--blue), var(--cyan));
+        border-color: transparent;
+      }
+
+      .tab-btn h3 {
+        margin: 0 0 5px;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .tab-btn p {
         margin: 0;
+        font-size: 14.5px;
+        color: var(--text-2);
+        line-height: 1.5;
+      }
+
+      /* Moldura do aparelho reproduzindo o AppBackdrop + GlassPanel do Memora */
+      .phone-shell {
         width: 100%;
-        max-width: 262px;
-        padding: 9px;
+        max-width: 340px;
+        margin: 0 auto;
+        padding: 10px;
         border-radius: 40px;
         background: linear-gradient(
-          160deg,
-          #33405a 0%,
-          #0a0e18 42%,
-          #222c40 100%
+          155deg,
+          #334155 0%,
+          #090d16 42%,
+          #1e293b 100%
         );
-        box-shadow: 0 50px 90px -30px rgba(0, 0, 0, 0.95),
-          0 0 0 1px rgba(255, 255, 255, 0.05) inset;
-        transition: transform 0.55s var(--ease);
+        box-shadow: 0 44px 80px -28px rgba(0, 0, 0, 0.95),
+          0 0 0 1px rgba(255, 255, 255, 0.08) inset;
       }
 
-      /* reflexo diagonal no vidro */
-      .phone::after {
+      .phone-screen {
+        position: relative;
+        min-height: 604px;
+        border-radius: 31px;
+        background: linear-gradient(
+          180deg,
+          #0a0e17 0%,
+          #101622 58%,
+          #070b13 100%
+        );
+        padding: 14px 16px 72px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .phone-screen::before {
         content: "";
         position: absolute;
-        inset: 9px;
-        border-radius: 32px;
-        background: linear-gradient(
-          205deg,
-          rgba(255, 255, 255, 0.14),
-          rgba(255, 255, 255, 0.02) 34%,
-          transparent 60%
+        width: 220px;
+        height: 220px;
+        top: -80px;
+        right: -70px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(34, 211, 238, 0.16),
+          transparent 70%
         );
         pointer-events: none;
       }
 
-      .phone img {
-        display: block;
-        width: 100%;
-        height: auto;
-        border-radius: 32px;
-        /* As telas são escuras; o fundo evita um flash claro antes de carregar. */
-        background: #101622;
-      }
-
-      .fan .phone:nth-child(1) {
-        transform: rotateY(15deg) rotate(-3deg) scale(0.88);
-        margin-right: -52px;
-        z-index: 1;
-      }
-
-      .fan .phone:nth-child(2) {
-        transform: translateY(-30px);
-        z-index: 3;
-      }
-
-      .fan .phone:nth-child(3) {
-        transform: rotateY(-15deg) rotate(3deg) scale(0.88);
-        margin-left: -52px;
-        z-index: 1;
-      }
-
-      .fan:hover .phone:nth-child(1) {
-        transform: rotateY(11deg) rotate(-5deg) scale(0.9) translateX(-26px);
-      }
-
-      .fan:hover .phone:nth-child(3) {
-        transform: rotateY(-11deg) rotate(5deg) scale(0.9) translateX(26px);
-      }
-
-      .fan:hover .phone:nth-child(2) {
-        transform: translateY(-40px) scale(1.03);
-      }
-
-      @media (max-width: 860px) {
-        .fan {
-          flex-direction: column;
-          align-items: center;
-          gap: 40px;
-        }
-        .fan .phone,
-        .fan:hover .phone {
-          transform: none !important;
-          margin: 0;
-          max-width: 280px;
-        }
-      }
-
-      /* ---- faixa rolante de decks ---- */
-
-      .marquee {
-        margin-top: 76px;
+      .phone-status {
         display: flex;
-        gap: 14px;
-        width: 100%;
-        overflow: hidden;
-        -webkit-mask-image: linear-gradient(
-          90deg,
-          transparent,
-          #000 12%,
-          #000 88%,
-          transparent
-        );
-        mask-image: linear-gradient(
-          90deg,
-          transparent,
-          #000 12%,
-          #000 88%,
-          transparent
-        );
-      }
-
-      .marquee-track {
-        display: flex;
-        gap: 14px;
-        flex: none;
-        padding-right: 14px;
-        animation: slide 42s linear infinite;
-      }
-
-      @keyframes slide {
-        to {
-          transform: translateX(-100%);
-        }
-      }
-
-      .deck-chip {
-        display: inline-flex;
         align-items: center;
-        gap: 9px;
-        padding: 9px 18px;
+        justify-content: space-between;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--text);
+        padding: 2px 6px 14px;
+      }
+
+      .phone-notch {
+        width: 72px;
+        height: 18px;
         border-radius: 999px;
-        border: 1px solid var(--line);
-        background: rgba(255, 255, 255, 0.025);
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--text-2);
-        white-space: nowrap;
+        background: #04070c;
       }
 
-      .deck-chip i {
-        width: 8px;
-        height: 8px;
+      .app-view[hidden] {
+        display: none;
+      }
+
+      .app-view {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        animation: fadeSlide 0.28s var(--ease);
+      }
+
+      @keyframes fadeSlide {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .mini-glass {
+        position: relative;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: linear-gradient(
+          160deg,
+          rgba(26, 33, 46, 0.78),
+          rgba(17, 24, 39, 0.76)
+        );
+        padding: 16px;
+      }
+
+      .mini-glass::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 10%;
+        right: 10%;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+      }
+
+      .app-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .app-bolt {
+        width: 34px;
+        height: 34px;
         border-radius: 50%;
-        background: var(--c, var(--blue-400));
-        box-shadow: 0 0 10px var(--c, var(--blue-400));
-        flex: none;
-      }
-
-      /* ==========================================================
-         8. números
-         ========================================================== */
-
-      .stats {
-        padding-bottom: 96px;
-      }
-
-      .stats-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 1px;
-        background: var(--line);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        overflow: hidden;
+        place-items: center;
+        background: linear-gradient(
+          135deg,
+          rgba(19, 91, 236, 0.35),
+          rgba(34, 211, 238, 0.2)
+        );
+        border: 1px solid var(--border-strong);
+        color: var(--cyan);
       }
 
-      .stat {
-        padding: 34px 26px;
-        background: rgba(11, 17, 32, 0.72);
+      .app-bolt svg,
+      .app-avatar svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+      }
+
+      .app-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--border);
+        background: rgba(17, 24, 39, 0.7);
+        color: var(--cyan);
+      }
+
+      .app-sub {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-2);
+      }
+
+      .app-greeting {
+        display: block;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        background: var(--grad-accent);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .focus-deck-name {
+        text-align: center;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--cyan);
+      }
+
+      .ring-wrap {
+        position: relative;
+        width: 122px;
+        height: 122px;
+        margin: 12px auto;
+        display: grid;
+        place-items: center;
+      }
+
+      .ring-wrap svg {
+        width: 122px;
+        height: 122px;
+        transform: rotate(-90deg);
+      }
+
+      .ring-center {
+        position: absolute;
+        text-align: center;
+        line-height: 1.05;
+      }
+
+      .ring-center b {
+        display: block;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+      }
+
+      .ring-center span {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-2);
+      }
+
+      .mini-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--blue), #2563eb);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 700;
+        box-shadow: 0 10px 26px -10px rgba(19, 91, 236, 0.9);
+      }
+
+      .mini-stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
         text-align: center;
       }
 
-      .stat b {
-        display: block;
-        font-size: clamp(32px, 4.6vw, 46px);
-        font-weight: 800;
-        letter-spacing: -0.04em;
-        line-height: 1;
+      .mini-stats-row div {
+        padding: 9px 6px;
+        border-radius: 12px;
+        background: rgba(10, 14, 23, 0.55);
+        border: 1px solid var(--border);
       }
 
-      .stat span {
+      .mini-stats-row b {
         display: block;
-        margin-top: 10px;
-        font-size: 14px;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      .mini-stats-row span {
+        font-size: 10px;
         color: var(--text-2);
       }
 
-      @media (max-width: 760px) {
-        .stats-grid {
-          grid-template-columns: repeat(2, 1fr);
+      /* View 2: PDF / Gerar */
+      .app-screen-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .seg-pill {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 12px;
+        background: rgba(10, 14, 23, 0.65);
+        border: 1px solid var(--border);
+        font-size: 11.5px;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .seg-pill span {
+        padding: 6px;
+        border-radius: 8px;
+        color: var(--text-2);
+      }
+
+      .seg-pill .active {
+        background: rgba(19, 91, 236, 0.24);
+        color: var(--cyan-soft);
+        border: 1px solid rgba(59, 130, 246, 0.35);
+      }
+
+      .pdf-file-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 13px;
+        border: 1px solid rgba(34, 211, 238, 0.25);
+        background: rgba(19, 91, 236, 0.08);
+      }
+
+      .pdf-badge {
+        padding: 7px 9px;
+        border-radius: 9px;
+        background: rgba(34, 211, 238, 0.14);
+        color: var(--cyan);
+        font-size: 10.5px;
+        font-weight: 800;
+      }
+
+      .pdf-meta b {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 700;
+      }
+
+      .pdf-meta span {
+        font-size: 11px;
+        color: var(--text-2);
+      }
+
+      .progress-track {
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        margin: 10px 0 6px;
+      }
+
+      .progress-fill {
+        width: 72%;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--grad-line);
+      }
+
+      .draft-card {
+        padding: 11px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(10, 14, 23, 0.55);
+      }
+
+      .draft-card small {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--cyan);
+        margin-bottom: 3px;
+      }
+
+      .draft-card p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text);
+        line-height: 1.4;
+      }
+
+      /* View 3: Estudo */
+      .study-dots {
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+        margin-bottom: 2px;
+      }
+
+      .study-dots i {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.35);
+      }
+
+      .study-dots i.on {
+        width: 20px;
+        background: var(--blue-neon);
+      }
+
+      .mini-study-card {
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .mini-study-card p {
+        margin: 12px 0;
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.45;
+        text-align: center;
+      }
+
+      .mini-insight-chip {
+        padding: 9px 11px;
+        border-radius: 11px;
+        border: 1px solid rgba(34, 211, 238, 0.28);
+        background: rgba(34, 211, 238, 0.08);
+        font-size: 11.5px;
+        color: var(--cyan-soft);
+      }
+
+      .mini-rate {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+
+      .mini-rate span {
+        padding: 8px 2px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.03);
+        text-align: center;
+        font-size: 10.5px;
+        font-weight: 600;
+      }
+
+      .mini-rate span b {
+        display: block;
+        font-size: 9px;
+        font-weight: 500;
+        color: var(--text-3);
+      }
+
+      /* View 4: Tutor */
+      .chat-bubble {
+        padding: 10px 12px;
+        border-radius: 14px;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .chat-user {
+        align-self: flex-end;
+        max-width: 84%;
+        background: linear-gradient(135deg, var(--blue), #2563eb);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+      }
+
+      .chat-ai {
+        align-self: flex-start;
+        max-width: 92%;
+        background: rgba(22, 31, 48, 0.88);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-bottom-left-radius: 4px;
+      }
+
+      .chat-ai strong {
+        display: block;
+        font-size: 10.5px;
+        color: var(--cyan);
+        margin-bottom: 3px;
+      }
+
+      .chat-context-pill {
+        align-self: center;
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(34, 211, 238, 0.25);
+        background: rgba(34, 211, 238, 0.08);
+        font-size: 10.5px;
+        color: var(--cyan-soft);
+      }
+
+      .phone-bottom-nav {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 8px 6px;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: rgba(10, 14, 23, 0.9);
+        backdrop-filter: blur(12px);
+        text-align: center;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--text-3);
+      }
+
+      .phone-bottom-nav .active {
+        color: var(--cyan);
+      }
+
+      @media (max-width: 920px) {
+        .showcase-grid {
+          grid-template-columns: 1fr;
+          gap: 36px;
         }
       }
 
       /* ==========================================================
-         9. curva do esquecimento
+         9. Curva do Esquecimento & FSRS-6
          ========================================================== */
-
-      .curve-panel {
-        position: relative;
-        margin-top: 8px;
-        padding: 36px 32px 28px;
-        border-radius: 24px;
-        border: 1px solid var(--line);
-        background: linear-gradient(
-          180deg,
-          rgba(21, 29, 45, 0.8),
-          rgba(11, 17, 32, 0.6)
-        );
-        box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
+      .curve-card {
+        padding: 28px 30px;
       }
 
-      .legend {
+      .curve-toolbar {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px 26px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
         margin-bottom: 22px;
-        font-size: 13.5px;
-        color: var(--text-2);
       }
 
-      .legend span {
+      .curve-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .mode-chip {
         display: inline-flex;
         align-items: center;
-        gap: 9px;
-      }
-
-      .legend b {
-        width: 26px;
-        height: 0;
-        border-top: 2px solid var(--text-3);
-        border-radius: 2px;
-      }
-
-      .legend .on b {
-        border-top: 3px solid var(--blue-400);
-        box-shadow: 0 0 12px rgba(77, 134, 245, 0.9);
-      }
-
-      .legend .on {
-        color: var(--text);
+        gap: 8px;
+        min-height: 36px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-2);
+        font-size: 13px;
         font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.2s, color 0.2s, background 0.2s;
       }
 
-      .curve {
+      .mode-chip[aria-pressed="true"] {
+        color: var(--text);
+        border-color: var(--border-cyan);
+        background: rgba(34, 211, 238, 0.1);
+      }
+
+      .mode-chip .swatch {
+        width: 18px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--cyan);
+      }
+
+      .mode-chip .swatch.dashed {
+        background: repeating-linear-gradient(
+          90deg,
+          var(--text-3) 0 4px,
+          transparent 4px 8px
+        );
+      }
+
+      .milestone-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .milestone-btn {
+        min-height: 34px;
+        padding: 5px 12px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-2);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .milestone-btn[aria-pressed="true"] {
+        border-color: var(--cyan);
+        background: rgba(19, 91, 236, 0.22);
+        color: #fff;
+      }
+
+      .curve-svg {
         display: block;
         width: 100%;
         height: auto;
         overflow: visible;
       }
 
-      .curve .grid-line {
-        stroke: var(--line);
+      .curve-svg .grid-line {
+        stroke: rgba(148, 163, 184, 0.12);
         stroke-width: 1;
       }
 
-      .curve .axis-label {
+      .curve-svg .axis-label {
         fill: var(--text-3);
         font-size: 11px;
         font-weight: 600;
-        font-family: inherit;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.05em;
       }
 
-      .curve .decay {
+      .curve-svg .decay {
         fill: none;
-        stroke: #4a5769;
+        stroke: #64748b;
         stroke-width: 2;
         stroke-dasharray: 5 6;
+        transition: opacity 0.25s ease, stroke 0.25s ease;
       }
 
-      .curve .area {
-        fill: url(#curveFill);
-      }
-
-      .curve .keep {
+      .curve-svg .keep {
         fill: none;
-        stroke: url(#curveStroke);
-        stroke-width: 3;
+        stroke: url(#fsrsStroke);
+        stroke-width: 3.2;
         stroke-linecap: round;
         stroke-linejoin: round;
-        filter: url(#curveGlow);
+        filter: url(#fsrsGlow);
+        transition: opacity 0.25s ease;
       }
 
-      .curve .dot {
-        fill: #0b1120;
-        stroke: var(--blue-400);
+      .curve-svg .area {
+        fill: url(#fsrsFill);
+        transition: opacity 0.25s ease;
+      }
+
+      .curve-svg .dot {
+        fill: var(--bg-depth);
+        stroke: var(--cyan);
         stroke-width: 3;
+        cursor: pointer;
+        transition: r 0.2s ease, fill 0.2s ease, opacity 0.25s ease;
       }
 
-      /* Tudo abaixo é só a animação de entrada, e depende do JS para ganhar a
-         classe `in`. Por isso mora atrás de `.js`: sem script o gráfico já
-         nasce desenhado. O pathLength=1 evita ter que medir o traço no JS. */
-      .js .curve .keep,
-      .js .curve .decay {
+      .curve-svg .dot.active {
+        fill: var(--cyan);
+        stroke: #fff;
+      }
+
+      .curve-svg.focus-decay .keep,
+      .curve-svg.focus-decay .area,
+      .curve-svg.focus-decay .dot {
+        opacity: 0.22;
+      }
+
+      .curve-svg.focus-decay .decay {
+        stroke: #94a3b8;
+        stroke-width: 2.6;
+      }
+
+      .js .curve-svg .keep,
+      .js .curve-svg .decay {
         stroke-dasharray: 1;
         stroke-dashoffset: 1;
       }
 
-      .js .curve .area {
+      .js .curve-svg .area {
         opacity: 0;
-        transition: opacity 1s ease 0.9s;
+        transition: opacity 0.9s ease 0.7s;
       }
 
-      .js .curve .dot {
+      .js .curve-svg .dot {
         opacity: 0;
-        transition: opacity 0.4s ease;
+        transition: opacity 0.35s ease;
       }
 
-      .js .curve .decay {
-        transition: stroke-dashoffset 1.6s ease-out;
+      .js .curve-svg .decay {
+        transition: stroke-dashoffset 1.4s ease-out;
       }
 
-      .js .curve .keep {
-        transition: stroke-dashoffset 1.9s ease-out 0.35s;
+      .js .curve-svg .keep {
+        transition: stroke-dashoffset 1.7s ease-out 0.25s;
       }
 
-      .curve.in .keep,
-      .curve.in .decay {
+      .curve-svg.in .keep,
+      .curve-svg.in .decay {
         stroke-dashoffset: 0;
       }
 
-      .curve.in .area {
+      .curve-svg.in .area,
+      .curve-svg.in .dot {
         opacity: 1;
       }
 
-      .curve.in .dot {
-        opacity: 1;
-      }
-
-      .curve.in .dot:nth-of-type(1) {
-        transition-delay: 0.8s;
-      }
-      .curve.in .dot:nth-of-type(2) {
-        transition-delay: 1.1s;
-      }
-      .curve.in .dot:nth-of-type(3) {
-        transition-delay: 1.4s;
-      }
-      .curve.in .dot:nth-of-type(4) {
-        transition-delay: 1.7s;
-      }
-
-      .curve-note {
-        margin: 24px 0 0;
+      .curve-explain {
+        margin: 18px 0 0;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(7, 11, 19, 0.55);
         font-size: 14.5px;
         color: var(--text-2);
-        text-align: center;
       }
 
-      @media (max-width: 620px) {
-        .curve-panel {
-          padding: 26px 18px 22px;
-        }
-
-        /* o SVG encolhe junto com a tela: sem isto os rótulos viram 6px */
-        .curve .axis-label {
-          font-size: 18px;
-        }
+      .curve-explain strong {
+        color: var(--cyan-soft);
       }
 
-      /* ==========================================================
-         10. passos
-         ========================================================== */
-
-      .steps {
-        position: relative;
+      .facts-row {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 28px;
+        gap: 16px;
+        margin-top: 20px;
       }
 
-      /* trilho que liga os três passos */
-      .steps::before {
-        content: "";
-        position: absolute;
-        top: 34px;
-        left: 12%;
-        right: 12%;
-        height: 1px;
-        background: linear-gradient(
-          90deg,
-          transparent,
-          var(--line-2) 15%,
-          var(--line-2) 85%,
-          transparent
-        );
+      .fact-card {
+        padding: 20px 22px;
+        border-radius: var(--radius-lg);
       }
 
-      .step {
-        position: relative;
-        padding-top: 8px;
-      }
-
-      .step-n {
-        position: relative;
-        width: 52px;
-        height: 52px;
-        border-radius: 16px;
-        display: grid;
-        place-items: center;
-        font-size: 18px;
-        font-weight: 800;
-        color: #fff;
-        background: linear-gradient(160deg, var(--ink-500), var(--ink-800));
-        border: 1px solid var(--line-2);
-        box-shadow: 0 14px 30px -14px rgba(0, 0, 0, 0.9);
-      }
-
-      .step:nth-child(1) .step-n {
-        box-shadow: 0 14px 34px -12px rgba(19, 91, 236, 0.7);
-        border-color: rgba(77, 134, 245, 0.5);
-      }
-
-      .step:nth-child(2) .step-n {
-        box-shadow: 0 14px 34px -12px rgba(124, 92, 255, 0.7);
-        border-color: rgba(124, 92, 255, 0.5);
-      }
-
-      .step:nth-child(3) .step-n {
-        box-shadow: 0 14px 34px -12px rgba(16, 185, 129, 0.6);
-        border-color: rgba(16, 185, 129, 0.5);
-      }
-
-      .step h3 {
-        margin: 22px 0 10px;
-        font-size: 19px;
+      .fact-card strong {
+        display: block;
+        font-size: 16px;
         font-weight: 700;
-        letter-spacing: -0.02em;
+        margin-bottom: 5px;
       }
 
-      .step p {
-        margin: 0;
+      .fact-card span {
+        font-size: 14px;
         color: var(--text-2);
-        font-size: 15.5px;
       }
 
-      .pair {
-        margin-top: 72px;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 36px;
-        justify-items: center;
-        perspective: 1600px;
-      }
-
-      .pair .phone:nth-child(1) {
-        transform: rotateY(9deg) rotate(-2deg);
-      }
-
-      .pair .phone:nth-child(2) {
-        transform: rotateY(-9deg) rotate(2deg);
-      }
-
-      .pair .phone:hover {
-        transform: rotateY(0) rotate(0) translateY(-10px);
-      }
-
-      @media (max-width: 900px) {
-        .steps {
+      @media (max-width: 780px) {
+        .curve-card {
+          padding: 20px 18px;
+        }
+        .curve-svg .axis-label {
+          font-size: 16px;
+        }
+        .facts-row {
           grid-template-columns: 1fr;
-          gap: 40px;
-        }
-        .steps::before {
-          display: none;
-        }
-      }
-
-      @media (max-width: 620px) {
-        .pair {
-          grid-template-columns: 1fr;
-          gap: 44px;
-        }
-        .pair .phone,
-        .pair .phone:hover {
-          transform: none;
         }
       }
 
       /* ==========================================================
-         11. recursos (bento)
+         10. Bento Enxuto de Recursos (6 blocos)
          ========================================================== */
-
       .bento {
         display: grid;
         grid-template-columns: repeat(6, 1fr);
         gap: 18px;
       }
 
-      .card {
-        position: relative;
-        padding: 28px 26px;
-        border-radius: var(--radius);
-        border: 1px solid var(--line);
-        background: linear-gradient(
-          170deg,
-          rgba(21, 29, 45, 0.72),
-          rgba(11, 17, 32, 0.5)
-        );
-        overflow: hidden;
-        transition: border-color 0.35s ease, transform 0.35s var(--ease);
+      .bento-card {
+        padding: 26px;
+        transition: transform 0.3s var(--ease), border-color 0.3s ease;
       }
 
-      /* holofote que segue o cursor (--mx/--my vêm do JS) */
-      .card::before {
+      .bento-card::before {
         content: "";
         position: absolute;
         inset: 0;
         background: radial-gradient(
           420px circle at var(--mx, 50%) var(--my, 0%),
-          rgba(77, 134, 245, 0.14),
+          rgba(34, 211, 238, 0.1),
           transparent 62%
         );
         opacity: 0;
-        transition: opacity 0.35s ease;
+        transition: opacity 0.3s ease;
         pointer-events: none;
       }
 
-      .card:hover {
-        border-color: var(--line-2);
+      .bento-card:hover {
         transform: translateY(-3px);
+        border-color: var(--border-strong);
       }
 
-      .card:hover::before {
+      .bento-card:hover::before {
         opacity: 1;
       }
 
-      .card h3 {
-        margin: 20px 0 10px;
-        font-size: 18px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-      }
-
-      .card p {
-        margin: 0;
-        color: var(--text-2);
-        font-size: 15px;
-      }
-
-      .ico {
+      .bento-ico {
         width: 42px;
         height: 42px;
-        border-radius: 13px;
+        border-radius: 12px;
         display: grid;
         place-items: center;
-        background: rgba(19, 91, 236, 0.14);
-        border: 1px solid rgba(77, 134, 245, 0.28);
-        color: var(--blue-300);
+        background: rgba(19, 91, 236, 0.15);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: var(--blue-soft);
       }
 
-      .ico.v {
-        background: rgba(124, 92, 255, 0.14);
-        border-color: rgba(124, 92, 255, 0.3);
-        color: #b6a3ff;
+      .bento-ico.cyan {
+        background: rgba(34, 211, 238, 0.12);
+        border-color: rgba(34, 211, 238, 0.3);
+        color: var(--cyan-soft);
       }
 
-      .ico.m {
+      .bento-ico.mint {
         background: rgba(16, 185, 129, 0.13);
         border-color: rgba(16, 185, 129, 0.3);
         color: #6ee7b7;
       }
 
-      .ico svg {
+      .bento-ico svg {
         width: 21px;
         height: 21px;
         stroke: currentColor;
@@ -1549,100 +1879,114 @@
         stroke-linejoin: round;
       }
 
-      .b3 {
+      .bento-card h3 {
+        margin: 18px 0 8px;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .bento-card p {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--text-2);
+      }
+
+      .span-3 {
         grid-column: span 3;
       }
-      .b2 {
+      .span-2 {
         grid-column: span 2;
       }
-      .b4 {
-        grid-column: span 4;
+      .span-6 {
+        grid-column: span 6;
       }
 
-      /* --- miniaturas dentro dos cards grandes --- */
-
-      .intervals {
+      .flow-pills {
         display: flex;
-        align-items: center;
-        gap: 8px;
         flex-wrap: wrap;
-        margin-top: 22px;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
       }
 
-      .intervals b {
-        padding: 7px 13px;
+      .flow-pill {
+        padding: 8px 12px;
         border-radius: 10px;
-        border: 1px solid var(--line-2);
-        background: rgba(255, 255, 255, 0.03);
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--text);
-      }
-
-      .intervals b:last-child {
-        border-color: rgba(77, 134, 245, 0.5);
-        background: rgba(19, 91, 236, 0.18);
-        color: var(--blue-300);
-      }
-
-      .intervals svg {
-        width: 13px;
-        height: 13px;
-        stroke: var(--text-3);
-        fill: none;
-        stroke-width: 2.4;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        flex: none;
-      }
-
-      .flow {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-top: 22px;
-        flex-wrap: wrap;
-      }
-
-      .flow-box {
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        padding: 10px 14px;
-        border-radius: 12px;
-        border: 1px solid var(--line-2);
-        background: rgba(255, 255, 255, 0.03);
-        font-size: 13px;
+        border: 1px solid var(--border);
+        background: rgba(7, 11, 19, 0.55);
+        font-size: 12.5px;
         font-weight: 600;
       }
 
-      .flow-box svg {
-        width: 15px;
-        height: 15px;
-        stroke: currentColor;
-        fill: none;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+      .flow-pill.hi {
+        border-color: var(--border-cyan);
+        color: var(--cyan-soft);
+        background: rgba(34, 211, 238, 0.09);
       }
 
-      .flow-arrow {
-        color: var(--text-3);
-        font-size: 16px;
+      .tutor-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
       }
 
-      .flow .out {
-        border-color: rgba(124, 92, 255, 0.42);
-        background: rgba(124, 92, 255, 0.14);
-        color: #c3b4ff;
+      .tutor-tags span {
+        padding: 6px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.03);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-2);
+      }
+
+      .bento-split {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 28px;
+        align-items: center;
+      }
+
+      .stats-preview {
+        padding: 18px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: rgba(7, 11, 19, 0.62);
+      }
+
+      .stats-top-kpis {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .stats-top-kpis div {
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border);
+      }
+
+      .stats-top-kpis b {
+        display: block;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      .stats-top-kpis span {
+        font-size: 11.5px;
+        color: var(--text-2);
       }
 
       .bars {
         display: flex;
         align-items: flex-end;
         gap: 6px;
-        height: 78px;
-        margin-top: 24px;
+        height: 74px;
       }
 
       .bars i {
@@ -1651,14 +1995,12 @@
         border-radius: 4px 4px 2px 2px;
         background: linear-gradient(
           180deg,
-          var(--blue-400),
-          rgba(19, 91, 236, 0.25)
+          var(--cyan) 0%,
+          rgba(19, 91, 236, 0.35) 100%
         );
-        transform-origin: bottom;
-        transition: height 0.9s var(--ease);
+        transition: height 0.85s var(--ease);
       }
 
-      /* idem: as barras só começam rasteiras se houver JS para levantá-las */
       .js .bars i {
         height: 6px;
       }
@@ -1667,16 +2009,19 @@
         height: calc(var(--h) * 1%);
       }
 
-      @media (max-width: 980px) {
+      @media (max-width: 960px) {
         .bento {
           grid-template-columns: repeat(2, 1fr);
         }
-        .bento > * {
-          grid-column: auto;
+        .span-3,
+        .span-2 {
+          grid-column: span 1;
         }
-        .bento .b3,
-        .bento .b4 {
+        .span-6 {
           grid-column: span 2;
+        }
+        .bento-split {
+          grid-template-columns: 1fr;
         }
       }
 
@@ -1684,173 +2029,225 @@
         .bento {
           grid-template-columns: 1fr;
         }
-        .bento .b3,
-        .bento .b4 {
+        .span-3,
+        .span-2,
+        .span-6 {
           grid-column: auto;
+        }
+        .stats-top-kpis {
+          grid-template-columns: 1fr;
         }
       }
 
       /* ==========================================================
-         12. privacidade
+         11. Modelo Transparente — Grátis, sem assinatura
          ========================================================== */
+      .cost-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
 
-      .privacy {
-        border-top: 1px solid var(--line);
-        border-bottom: 1px solid var(--line);
+      .cost-card {
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .cost-card.featured {
+        border-color: rgba(34, 211, 238, 0.38);
+        background: linear-gradient(
+          155deg,
+          rgba(19, 91, 236, 0.16) 0%,
+          rgba(17, 24, 39, 0.88) 100%
+        );
+      }
+
+      .cost-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .cost-badge {
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        border: 1px solid var(--border);
+        color: var(--text-2);
+      }
+
+      .cost-card.featured .cost-badge {
+        border-color: var(--border-cyan);
+        background: rgba(34, 211, 238, 0.12);
+        color: var(--cyan-soft);
+      }
+
+      .cost-price {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin: 4px 0 8px;
+      }
+
+      .cost-sub {
+        margin: 0 0 22px;
+        font-size: 14.5px;
+        color: var(--text-2);
+      }
+
+      .check-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 12px;
+      }
+
+      .check-list li {
+        display: grid;
+        grid-template-columns: 20px 1fr;
+        gap: 11px;
+        align-items: start;
+        font-size: 14.5px;
+        color: var(--text-2);
+      }
+
+      .check-list svg {
+        width: 18px;
+        height: 18px;
+        stroke: var(--emerald);
+        fill: none;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        margin-top: 3px;
+      }
+
+      @media (max-width: 820px) {
+        .cost-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ==========================================================
+         12. Privacidade por Arquitetura
+         ========================================================== */
+      .privacy-section {
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
         background: linear-gradient(
           180deg,
-          rgba(11, 17, 32, 0.5),
-          rgba(8, 12, 21, 0.9)
+          rgba(16, 22, 34, 0.45) 0%,
+          rgba(7, 11, 19, 0.85) 100%
         );
       }
 
       .privacy-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 60px;
+        gap: 52px;
         align-items: start;
       }
 
-      .privacy h2 {
-        max-width: 13ch;
-      }
-
-      .privacy .intro {
-        margin: 20px 0 0;
+      .privacy-intro {
+        margin: 18px 0 0;
+        font-size: 16.5px;
         color: var(--text-2);
-        font-size: 17px;
-        max-width: 46ch;
+        max-width: 48ch;
       }
 
-      /* diagrama do caminho que não existe */
-      .nopath {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        margin: 34px 0 0;
-        padding: 22px 18px;
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--line);
-        background: rgba(255, 255, 255, 0.02);
+      .diagram-panel {
+        margin-top: 26px;
+        padding: 20px;
       }
 
-      .node {
+      .diagram-row {
         display: flex;
-        flex-direction: column;
         align-items: center;
-        gap: 9px;
-        flex: none;
+        gap: 10px;
+      }
+
+      .diagram-row + .diagram-row {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+
+      .d-node {
+        min-width: 116px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(7, 11, 19, 0.65);
+        text-align: center;
         font-size: 12px;
         font-weight: 600;
-        letter-spacing: 0.04em;
-        color: var(--text-2);
-        text-align: center;
       }
 
-      .node svg {
-        width: 30px;
-        height: 30px;
-        fill: none;
-        stroke-width: 1.7;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+      .d-node.local {
+        border-color: rgba(16, 185, 129, 0.4);
+        color: #6ee7b7;
       }
 
-      .node.here svg {
-        stroke: var(--mint);
+      .d-node.blocked {
+        opacity: 0.5;
+        color: var(--text-3);
       }
 
-      .node.here {
-        color: var(--text);
+      .d-node.api {
+        border-color: var(--border-cyan);
+        color: var(--cyan-soft);
       }
 
-      .node.gone {
-        opacity: 0.42;
-      }
-
-      .node.gone svg {
-        stroke: var(--text-3);
-      }
-
-      .cut {
-        position: relative;
+      .d-link {
         flex: 1;
+        text-align: center;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-3);
+        position: relative;
+      }
+
+      .d-link::before {
+        content: "";
+        display: block;
         height: 1px;
+        margin-bottom: 6px;
         background: repeating-linear-gradient(
           90deg,
-          var(--line-2) 0 6px,
-          transparent 6px 12px
+          var(--border-strong) 0 5px,
+          transparent 5px 10px
         );
       }
 
-      .cut span {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 26px;
-        height: 26px;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        background: var(--ink-900);
-        border: 1px solid rgba(239, 68, 68, 0.5);
-        color: #f87171;
-        font-size: 13px;
-        font-weight: 700;
+      .d-link.cut {
+        color: #fca5a5;
       }
 
-      .claims {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        gap: 4px;
+      .d-link.direct {
+        color: var(--cyan-soft);
       }
 
-      .claims li {
-        display: grid;
-        grid-template-columns: 24px 1fr;
-        gap: 16px;
-        align-items: start;
-        padding: 18px 4px;
-        border-bottom: 1px solid var(--line);
-      }
-
-      .claims li:last-child {
-        border-bottom: 0;
-      }
-
-      .claims svg {
-        width: 24px;
-        height: 24px;
-        stroke: var(--mint);
-        fill: none;
-        stroke-width: 2.2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        margin-top: 2px;
-      }
-
-      .claims strong {
-        display: block;
-        font-weight: 650;
-        margin-bottom: 3px;
-      }
-
-      .claims span {
-        color: var(--text-2);
-        font-size: 15px;
+      .d-link.direct::before {
+        background: repeating-linear-gradient(
+          90deg,
+          var(--cyan) 0 5px,
+          transparent 5px 10px
+        );
       }
 
       .caveat {
-        margin-top: 30px;
-        padding: 20px 22px;
-        border-radius: var(--radius-sm);
-        border: 1px solid var(--line);
+        margin-top: 22px;
+        padding: 16px 18px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
         border-left: 3px solid var(--amber);
-        background: rgba(245, 158, 11, 0.05);
-        font-size: 15px;
+        background: rgba(245, 158, 11, 0.06);
+        font-size: 14.5px;
         color: var(--text-2);
       }
 
@@ -1862,167 +2259,239 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        margin-top: 28px;
+        margin-top: 22px;
         font-weight: 600;
         text-decoration: none;
-        transition: gap 0.25s var(--ease);
+        transition: gap 0.2s var(--ease);
       }
 
       .privacy-link:hover {
-        gap: 14px;
+        gap: 13px;
       }
 
-      @media (max-width: 900px) {
+      .claims {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .claims li {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 14px;
+        padding: 16px 4px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .claims li:last-child {
+        border-bottom: 0;
+      }
+
+      .claims svg {
+        width: 21px;
+        height: 21px;
+        stroke: var(--emerald);
+        fill: none;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        margin-top: 2px;
+      }
+
+      .claims strong {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 3px;
+      }
+
+      .claims span {
+        font-size: 14.5px;
+        color: var(--text-2);
+      }
+
+      @media (max-width: 880px) {
         .privacy-grid {
           grid-template-columns: 1fr;
-          gap: 40px;
+          gap: 36px;
         }
-        .privacy h2 {
-          max-width: none;
+      }
+
+      @media (max-width: 460px) {
+        .diagram-row {
+          flex-direction: column;
+        }
+        .d-link {
+          width: 100%;
+          padding: 4px 0;
+        }
+        .d-node {
+          width: 100%;
         }
       }
 
       /* ==========================================================
-         13. código aberto
+         13. CTA Final & Código Aberto
          ========================================================== */
-
-      .term {
-        max-width: 660px;
-        margin: 0 auto;
-        border-radius: 16px;
-        border: 1px solid var(--line-2);
-        background: rgba(8, 12, 21, 0.9);
-        box-shadow: 0 40px 90px -34px rgba(0, 0, 0, 0.95);
-        overflow: hidden;
-        text-align: left;
-      }
-
-      .term-bar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 13px 16px;
-        border-bottom: 1px solid var(--line);
-        background: rgba(255, 255, 255, 0.025);
-      }
-
-      .term-bar i {
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        background: #384358;
-        flex: none;
-      }
-
-      .term-bar i:nth-child(1) {
-        background: #ef4444;
-      }
-      .term-bar i:nth-child(2) {
-        background: #f59e0b;
-      }
-      .term-bar i:nth-child(3) {
-        background: #10b981;
-      }
-
-      .term-bar b {
-        margin-left: 8px;
-        font-size: 12.5px;
-        font-weight: 500;
-        color: var(--text-3);
-      }
-
-      .term-copy {
-        margin-left: auto;
-        padding: 5px 12px;
-        border-radius: 8px;
-        border: 1px solid var(--line-2);
-        background: transparent;
-        color: var(--text-2);
-        font: inherit;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: color 0.2s, border-color 0.2s;
-      }
-
-      .term-copy:hover {
-        color: var(--text);
-        border-color: var(--blue-400);
-      }
-
-      .term-body {
-        margin: 0;
-        padding: 22px 20px 24px;
-        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-          monospace;
-        font-size: 13.5px;
-        line-height: 2;
-        color: var(--text-2);
-        overflow-x: auto;
-      }
-
-      .term-body .p {
-        color: var(--mint);
-        user-select: none;
-      }
-
-      .term-body b {
-        color: var(--text);
-        font-weight: 600;
-      }
-
-      .caret {
-        display: inline-block;
-        width: 8px;
-        height: 15px;
-        vertical-align: -2px;
-        background: var(--blue-400);
-        animation: blink 1.1s steps(1) infinite;
-      }
-
-      @keyframes blink {
-        50% {
-          opacity: 0;
-        }
-      }
-
-      .oss {
+      .download-panel {
+        padding: 48px 32px;
         text-align: center;
       }
 
-      .oss .cta-row {
-        justify-content: center;
-        margin-top: 40px;
+      .app-icon-hero {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
+        margin: 0 auto 20px;
+        display: block;
+        box-shadow: 0 18px 42px -12px rgba(19, 91, 236, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.14);
       }
 
-      .fineprint {
+      .download-panel p {
+        max-width: 56ch;
+        margin: 16px auto 0;
+        font-size: 16.5px;
+        color: var(--text-2);
+      }
+
+      .download-panel .cta-row {
+        justify-content: center;
+      }
+
+      .soon-badges {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 22px;
+      }
+
+      .soon-badges span {
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px dashed var(--border-strong);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-2);
+      }
+
+      .oss-bar {
+        max-width: 780px;
+        margin: 28px auto 0;
+        padding: 14px 18px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        background: rgba(10, 14, 23, 0.72);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .oss-cmd {
+        margin: 0;
+        flex: 1 1 auto;
+        min-width: 0;
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+          monospace;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text-2);
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+      }
+
+      .oss-cmd::-webkit-scrollbar {
+        height: 5px;
+      }
+
+      .oss-cmd::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .oss-cmd::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.28);
+        border-radius: 999px;
+      }
+
+      .oss-cmd b {
+        color: var(--cyan-soft);
+        font-weight: 600;
+      }
+
+      .copy-btn {
+        flex: none;
+        min-height: 38px;
+        padding: 6px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+      }
+
+      @media (max-width: 560px) {
+        .oss-bar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .copy-btn {
+          width: 100%;
+        }
+      }
+
+      .copy-btn:hover {
+        border-color: var(--cyan);
+        background: rgba(34, 211, 238, 0.1);
+      }
+
+      .oss-note {
         max-width: 68ch;
-        margin: 40px auto 0;
+        margin: 18px auto 0;
+        text-align: center;
         font-size: 13.5px;
-        line-height: 1.7;
         color: var(--text-3);
       }
 
       /* ==========================================================
-         14. rodapé
+         14. Rodapé
          ========================================================== */
-
       .site-footer {
-        position: relative;
-        border-top: 1px solid var(--line);
-        padding: 60px 0 clamp(80px, 13vw, 190px);
+        border-top: 1px solid var(--border);
+        padding: 40px 0 48px;
         font-size: 14px;
         color: var(--text-2);
-        overflow: hidden;
       }
 
       .site-footer .wrap {
-        position: relative;
         display: flex;
         flex-wrap: wrap;
-        gap: 20px 32px;
         align-items: center;
         justify-content: space-between;
+        gap: 20px 32px;
+      }
+
+      .foot-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .foot-brand img {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+      }
+
+      .foot-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px 24px;
       }
 
       .site-footer a {
@@ -2032,41 +2501,16 @@
       }
 
       .site-footer a:hover {
-        color: var(--blue-300);
-      }
-
-      .foot-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 22px;
-      }
-
-      /* marca d'água cortada pela borda de baixo da página */
-      .watermark {
-        position: absolute;
-        left: 50%;
-        bottom: -0.26em;
-        transform: translateX(-50%);
-        margin: 0;
-        font-size: clamp(84px, 20vw, 230px);
-        font-weight: 800;
-        letter-spacing: -0.06em;
-        line-height: 1;
-        color: transparent;
-        -webkit-text-stroke: 1px rgba(148, 163, 184, 0.09);
-        pointer-events: none;
-        user-select: none;
-        white-space: nowrap;
+        color: var(--cyan-soft);
       }
 
       /* ==========================================================
-         15. entradas no scroll
+         15. Animações no scroll + Movimento reduzido
          ========================================================== */
-
       .js [data-reveal] {
         opacity: 0;
-        transform: translateY(22px);
-        transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+        transform: translateY(18px);
+        transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
         transition-delay: var(--d, 0s);
       }
 
@@ -2075,49 +2519,25 @@
         transform: none;
       }
 
-      /* ==========================================================
-         16. ritmo vertical em telas pequenas
-         ========================================================== */
-
       @media (max-width: 720px) {
         .wrap {
-          padding: 0 20px;
+          padding: 0 18px;
         }
-
         section {
-          padding: 68px 0;
+          padding: 64px 0;
         }
-
         .section-head {
-          margin-bottom: 40px;
+          margin-bottom: 36px;
         }
-
-        .fan-band {
-          padding-bottom: 68px;
-        }
-
-        .stats {
-          padding-bottom: 68px;
-        }
-
-        .marquee {
-          margin-top: 56px;
-        }
-
-        .pair {
-          margin-top: 52px;
+        .download-panel {
+          padding: 36px 20px;
         }
       }
-
-      /* ==========================================================
-         17. movimento reduzido
-         ========================================================== */
 
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
         }
-
         *,
         *::before,
         *::after {
@@ -2125,22 +2545,18 @@
           animation-iteration-count: 1 !important;
           transition-duration: 0.001ms !important;
         }
-
         .js [data-reveal] {
           opacity: 1;
           transform: none;
         }
-
-        .js .curve .keep,
-        .js .curve .decay {
+        .js .curve-svg .keep,
+        .js .curve-svg .decay {
           stroke-dashoffset: 0;
         }
-
-        .js .curve .area,
-        .js .curve .dot {
+        .js .curve-svg .area,
+        .js .curve-svg .dot {
           opacity: 1;
         }
-
         .js .bars i {
           height: calc(var(--h) * 1%);
         }
@@ -2149,61 +2565,87 @@
   </head>
 
   <body>
-    <div class="bg" aria-hidden="true">
-      <i class="b1"></i>
-      <i class="b2"></i>
-      <i class="b3"></i>
+    <div class="app-backdrop" aria-hidden="true">
+      <div class="orb orb-blue"></div>
+      <div class="orb orb-cyan"></div>
+      <div class="orb orb-neon"></div>
       <div class="grain"></div>
     </div>
-    <div class="mesh" aria-hidden="true"></div>
 
     <header class="site-header" id="header">
       <div class="wrap">
-        <a class="brand" href="./">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M8.5 4.5h7a3 3 0 0 1 3 3v9" />
-              <rect x="4.5" y="7.5" width="11" height="12" rx="2.5" />
-            </svg>
-          </span>
+        <a class="brand" href="#topo">
+          <img
+            src="./assets/icon-192.png"
+            alt=""
+            width="32"
+            height="32"
+          />
           Memora
         </a>
-        <nav class="nav">
-          <a class="hide-sm" href="#porque">Por que funciona</a>
+
+        <nav class="nav" aria-label="Navegação principal">
+          <a class="hide-md" href="#produto">Por dentro</a>
+          <a class="hide-md" href="#metodo">FSRS&#8209;6</a>
           <a class="hide-sm" href="#recursos">Recursos</a>
+          <a class="hide-sm" href="#custo">Sem assinatura</a>
           <a href="#privacidade">Privacidade</a>
-          <a class="nav-cta" href="https://github.com/matheusz-nied/Memora"
-            >GitHub</a
+          <a
+            class="nav-cta"
+            href="https://github.com/matheusz-nied/Memora/releases"
           >
+            Baixar APK
+          </a>
         </nav>
       </div>
-      <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+      <div class="scroll-progress" aria-hidden="true"><i id="progress"></i></div>
     </header>
 
-    <main>
-      <!-- ---------------- hero ---------------- -->
+    <main id="topo">
+      <!-- ==================== HERO ==================== -->
       <div class="wrap hero">
         <div class="hero-grid">
           <div>
-            <p class="eyebrow" data-reveal>
-              <i class="pulse" aria-hidden="true"></i> Gratuito · Em breve na
-              Play Store
+            <p class="pill">
+              <i class="pulse-dot" aria-hidden="true"></i>
+              Gratuito · Código aberto (MIT) · Sem conta
             </p>
 
-            <h1 data-reveal style="--d: 0.06s">
-              Estude o que está para
-              <span class="serif grad-text">esquecer</span>
+            <h1>
+              Estude menos.<br />
+              Lembre por <span class="accent-grad">meses.</span>
             </h1>
 
-            <p class="lead" data-reveal style="--d: 0.12s">
-              O Memora agenda cada card pela repetição espaçada e mostra só o
-              que vence hoje. Você estuda menos e lembra mais — com uma IA que
-              gera os cards a partir dos seus textos e PDFs.
+            <p class="lead">
+              Transforme PDFs e anotações em flashcards prontos, revise no
+              momento exato com o algoritmo <strong>FSRS&#8209;6</strong> e tire
+              dúvidas com um tutor de IA que conhece cada deck — tudo no seu
+              aparelho, sem assinatura mensal.
             </p>
 
-            <div class="cta-row" data-reveal style="--d: 0.18s">
+            <div class="cta-row">
               <a
-                class="btn btn-primary"
+                class="btn btn-neon"
+                href="https://github.com/matheusz-nied/Memora/releases"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M12 15V3" />
+                </svg>
+                Baixar APK (Android)
+              </a>
+
+              <a
+                class="btn btn-glass"
                 href="https://github.com/matheusz-nied/Memora"
               >
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -2211,284 +2653,713 @@
                     d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.5v-1.72c-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.34 1.12 2.91.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.79-4.57 5.05.36.32.68.94.68 1.9v2.82c0 .28.18.6.69.5A10.05 10.05 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"
                   />
                 </svg>
-                Ver o código no GitHub
+                Ver no GitHub
               </a>
-              <span class="btn btn-soon" aria-disabled="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3.5 2.5v19l14-9.5z" />
-                </svg>
-                Em breve na Play Store
-              </span>
             </div>
 
-            <ul class="badges" data-reveal style="--d: 0.24s">
+            <p class="store-note">
+              <strong>Em breve na Google Play e App Store</strong> · Disponível
+              em código para Android, iOS e Web
+            </p>
+
+            <ul class="trust-list">
               <li>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
-                Sem conta
+                Estudo 100% offline
               </li>
               <li>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
-                Sem servidor
+                Algoritmo FSRS&#8209;6
               </li>
               <li>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
-                Código aberto (MIT)
-              </li>
-              <li>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M20 6L9 17l-5-5" />
-                </svg>
-                Android, iOS e web
+                Sem servidor nem mensalidade
               </li>
             </ul>
           </div>
 
-          <!-- card de demonstração: é o card do app, e ele vira de verdade -->
-          <div class="stage" data-reveal style="--d: 0.3s">
-            <div class="fc" id="card">
-              <div class="fc-inner">
-                <div class="fc-face fc-front">
-                  <div class="fc-top">
-                    <span class="chip"
-                      ><i aria-hidden="true"></i><span id="deckFront"
-                        >Cardiologia</span
-                      ></span
-                    >
-                    <span class="fc-role">Pergunta</span>
-                  </div>
-                  <p class="fc-text" id="qText">
-                    O que dispara a fase 0 do potencial de ação no miócito
-                    cardíaco?
-                  </p>
-                  <button class="fc-hint" type="button">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        d="M9 11V6a2 2 0 0 1 4 0v6m0-2a2 2 0 0 1 4 0v2m0-1a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-4.6-2.2L4 17.5a2 2 0 0 1 3-2.6l2 1.6"
-                      />
-                    </svg>
-                    Toque para revelar
-                  </button>
-                </div>
+          <!-- Flashcard interativo: reprodução fiel do StudyFlashcard + Insight -->
+          <div class="card-stage">
+            <div class="fc-controls-top">
+              <span class="fc-label-live">
+                <i aria-hidden="true"></i>
+                <span>Experimente o card</span>
+                <span class="tnum" id="cardCounter">1 / 3</span>
+              </span>
 
-                <div class="fc-face fc-back">
-                  <div class="fc-top">
-                    <span class="chip"
-                      ><i aria-hidden="true"></i><span id="deckBack"
-                        >Cardiologia</span
-                      ></span
+              <div class="fc-dots" role="group" aria-label="Escolher card">
+                <button
+                  type="button"
+                  data-card-index="0"
+                  aria-current="true"
+                  aria-label="Card 1 de 3: Cardiologia"
+                >
+                  <span></span>
+                </button>
+                <button
+                  type="button"
+                  data-card-index="1"
+                  aria-current="false"
+                  aria-label="Card 2 de 3: Direito Constitucional"
+                >
+                  <span></span>
+                </button>
+                <button
+                  type="button"
+                  data-card-index="2"
+                  aria-current="false"
+                  aria-label="Card 3 de 3: Inglês"
+                >
+                  <span></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="fc-perspective">
+              <div class="fc" id="demoCard">
+                <div class="fc-inner">
+                  <!-- Frente -->
+                  <div class="glass-panel fc-face fc-front">
+                    <div class="fc-top">
+                      <span class="deck-pill">
+                        <i aria-hidden="true"></i>
+                        <span id="deckFront">Cardiologia</span>
+                      </span>
+                      <div class="fc-top-right">
+                        <span class="fc-side-tag">Pergunta</span>
+                        <button
+                          class="tts-btn"
+                          type="button"
+                          id="ttsFront"
+                          aria-label="Ouvir pergunta em voz alta"
+                          title="Ouvir pergunta"
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M11 5L6 9H3v6h3l5 4z" />
+                            <path d="M16 9a4 4 0 0 1 0 6" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="fc-body">
+                      <p class="fc-question" id="qText">
+                        O que dispara a fase 0 do potencial de ação no miócito
+                        cardíaco?
+                      </p>
+                    </div>
+
+                    <button
+                      class="fc-reveal-btn"
+                      type="button"
+                      id="revealBtn"
                     >
-                    <span class="fc-role">Resposta</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"
+                        />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                      Toque para revelar
+                    </button>
                   </div>
-                  <p class="fc-text" id="aText">
-                    A abertura rápida dos canais de sódio dependentes de
-                    voltagem, que despolariza a membrana e inverte o potencial.
-                  </p>
-                  <div class="rate">
-                    <button type="button" data-i="10 min" style="--c: #ef4444">
-                      Não sei<small>10 min</small>
-                    </button>
-                    <button type="button" data-i="1 dia" style="--c: #f59e0b">
-                      Difícil<small>1 dia</small>
-                    </button>
-                    <button type="button" data-i="3 dias" style="--c: #4d86f5">
-                      Bom<small>3 dias</small>
-                    </button>
-                    <button type="button" data-i="6 dias" style="--c: #10b981">
-                      Fácil<small>6 dias</small>
-                    </button>
+
+                  <!-- Verso -->
+                  <div class="glass-panel fc-face fc-back">
+                    <div class="fc-top">
+                      <span class="deck-pill">
+                        <i aria-hidden="true"></i>
+                        <span id="deckBack">Cardiologia</span>
+                      </span>
+                      <div class="fc-top-right">
+                        <span class="fc-side-tag">Resposta</span>
+                        <button
+                          class="tts-btn"
+                          type="button"
+                          id="ttsBack"
+                          aria-label="Ouvir resposta em voz alta"
+                          title="Ouvir resposta"
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M11 5L6 9H3v6h3l5 4z" />
+                            <path d="M16 9a4 4 0 0 1 0 6" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="fc-body">
+                      <p class="fc-answer" id="aText">
+                        A abertura rápida dos canais de sódio dependentes de
+                        voltagem, que despolariza a membrana e inverte o
+                        potencial.
+                      </p>
+
+                      <div class="insight-wrap">
+                        <button
+                          class="insight-toggle"
+                          type="button"
+                          id="insightToggle"
+                          aria-expanded="false"
+                          aria-controls="insightBox"
+                        >
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 18h6M10 21h4" />
+                            <path
+                              d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6h5.4c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"
+                            />
+                          </svg>
+                          <span id="insightBtnLabel">Ver Insight da IA</span>
+                        </button>
+
+                        <div class="insight-box" id="insightBox" hidden>
+                          <div class="insight-head">
+                            <span>Insight da IA</span>
+                            <span class="insight-offline-tag">Salvo offline</span>
+                          </div>
+                          <span id="insightText">
+                            Pense em "Fase 0 = Sódio Sobe rápido". O influxo de
+                            Na⁺ leva a célula de −90 mV para +20 mV num instante;
+                            os canais de cálcio lentos só dominam depois, no
+                            platô (fase 2).
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="rate-bar" role="group" aria-label="Avaliar card">
+                      <button
+                        type="button"
+                        data-rating="again"
+                        data-msg="Marcado para reforço nesta sessão"
+                        style="--c: #ef4444"
+                      >
+                        Não sei<small>na sessão</small>
+                      </button>
+                      <button
+                        type="button"
+                        data-rating="hard"
+                        data-msg="FSRS-6 · próxima revisão em 1 dia"
+                        style="--c: #f59e0b"
+                      >
+                        Difícil<small>1 dia</small>
+                      </button>
+                      <button
+                        type="button"
+                        data-rating="good"
+                        data-msg="FSRS-6 · próxima revisão em 4 dias"
+                        style="--c: #3b82f6"
+                      >
+                        Bom<small>4 dias</small>
+                      </button>
+                      <button
+                        type="button"
+                        data-rating="easy"
+                        data-msg="FSRS-6 · próxima revisão em 9 dias"
+                        style="--c: #10b981"
+                      >
+                        Fácil<small>9 dias</small>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-
-              <p class="fc-flash" id="flash" role="status" aria-live="polite">
-                Próxima revisão em 3 dias
-              </p>
             </div>
 
-            <span class="float float-a" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path
-                  d="M12 3s5 3.5 5 8a5 5 0 0 1-10 0c0-1.4.5-2.5 1.2-3.4C8.9 9.6 10 10.4 10 12c0-3 2-5 2-9z"
-                />
-              </svg>
-              12 dias seguidos
-            </span>
-
-            <span class="float float-b" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7z" />
-                <path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
-              </svg>
-              8 cards vencem hoje
-            </span>
+            <p class="fc-status" id="cardStatus" role="status" aria-live="polite">
+              Clique no card ou em "Toque para revelar"
+            </p>
           </div>
         </div>
       </div>
 
-      <!-- ---------------- leque de telas ---------------- -->
-      <div class="wrap fan-band">
-        <div class="fan" data-reveal>
-          <figure class="phone">
-            <img
-              src="./screenshots/decks.png"
-              alt="Tela da biblioteca de decks, com o progresso de cada deck."
-              width="390"
-              height="844"
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-
-          <figure class="phone">
-            <img
-              src="./screenshots/study.png"
-              alt="Tela de estudo mostrando a frente de um card antes de revelar a resposta."
-              width="390"
-              height="844"
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-
-          <figure class="phone">
-            <img
-              src="./screenshots/chat.png"
-              alt="Conversa com o tutor de IA sobre o conteúdo de um deck."
-              width="390"
-              height="844"
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-        </div>
-
-        <!-- exemplos do que cabe num deck; o conteúdo é seu, o app não vem com nada pronto -->
-        <div class="marquee" aria-hidden="true">
-          <div class="marquee-track">
-            <span class="deck-chip" style="--c: #ef4444"><i></i>Cardiologia</span>
-            <span class="deck-chip" style="--c: #4d86f5"
-              ><i></i>Direito Constitucional</span
-            >
-            <span class="deck-chip" style="--c: #7c5cff"><i></i>Kanji N3</span>
-            <span class="deck-chip" style="--c: #10b981"><i></i>Farmacologia</span>
-            <span class="deck-chip" style="--c: #f59e0b"
-              ><i></i>Vocabulário de espanhol</span
-            >
-            <span class="deck-chip" style="--c: #38bdf8"
-              ><i></i>Anatomia humana</span
-            >
-            <span class="deck-chip" style="--c: #f472b6"
-              ><i></i>História da arte</span
-            >
-            <span class="deck-chip" style="--c: #a3e635"
-              ><i></i>Bioquímica</span
-            >
-            <span class="deck-chip" style="--c: #4d86f5"
-              ><i></i>Phrasal verbs</span
-            >
-          </div>
-          <div class="marquee-track">
-            <span class="deck-chip" style="--c: #ef4444"><i></i>Cardiologia</span>
-            <span class="deck-chip" style="--c: #4d86f5"
-              ><i></i>Direito Constitucional</span
-            >
-            <span class="deck-chip" style="--c: #7c5cff"><i></i>Kanji N3</span>
-            <span class="deck-chip" style="--c: #10b981"><i></i>Farmacologia</span>
-            <span class="deck-chip" style="--c: #f59e0b"
-              ><i></i>Vocabulário de espanhol</span
-            >
-            <span class="deck-chip" style="--c: #38bdf8"
-              ><i></i>Anatomia humana</span
-            >
-            <span class="deck-chip" style="--c: #f472b6"
-              ><i></i>História da arte</span
-            >
-            <span class="deck-chip" style="--c: #a3e635"
-              ><i></i>Bioquímica</span
-            >
-            <span class="deck-chip" style="--c: #4d86f5"
-              ><i></i>Phrasal verbs</span
-            >
-          </div>
-        </div>
-      </div>
-
-      <!-- ---------------- números ---------------- -->
-      <div class="wrap stats">
-        <div class="stats-grid" data-reveal>
-          <div class="stat">
-            <b class="grad-text">5–50</b>
-            <span>cards por geração</span>
-          </div>
-          <div class="stat">
-            <b class="grad-text">100</b>
-            <span>páginas de PDF, até 20 MB</span>
-          </div>
-          <div class="stat">
-            <b class="grad-text">6</b>
-            <span>modelos de tutor</span>
-          </div>
-          <div class="stat">
-            <b class="grad-text">0</b>
-            <span>contas, servidores e rastreadores</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- ---------------- curva do esquecimento ---------------- -->
-      <section id="porque">
+      <!-- ==================== VITRINE INTERATIVA ==================== -->
+      <section id="produto">
         <div class="wrap">
           <div class="section-head" data-reveal>
-            <span class="kicker">Por que funciona</span>
-            <h2>
-              A memória cai sozinha.<br />
-              A revisão <span class="serif grad-text">segura</span> ela.
-            </h2>
+            <span class="kicker">Por dentro do app</span>
+            <h2>Do material bruto à memória firme, sem atrito</h2>
             <p>
-              Sem revisar, o que você estudou hoje escorre em poucos dias. Cada
-              revisão feita no momento certo deixa a queda mais lenta — e é
-              exatamente esse momento que o Memora calcula por você.
+              Quatro fluxos integrados num visual escuro de vidro e luz sutil,
+              desenhado para você abrir, revisar e fechar em minutos.
             </p>
           </div>
 
-          <div class="curve-panel" data-reveal>
-            <div class="legend">
-              <span><b></b> Estudou uma vez e parou</span>
-              <span class="on"><b></b> Revisando com o Memora</span>
+          <div class="showcase-grid">
+            <div
+              class="tablist"
+              role="tablist"
+              aria-label="Fluxos principais do Memora"
+              data-reveal
+            >
+              <button
+                class="tab-btn"
+                type="button"
+                role="tab"
+                id="tab-dash"
+                aria-selected="true"
+                aria-controls="panel-dash"
+                data-view="dash"
+              >
+                <span class="tab-num">1</span>
+                <div>
+                  <h3>Dashboard &amp; Foco diário</h3>
+                  <p>
+                    Veja na hora quantos cards vencem hoje, sua sequência real e
+                    o quanto falta para fechar a meta do dia.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                class="tab-btn"
+                type="button"
+                role="tab"
+                id="tab-pdf"
+                aria-selected="false"
+                aria-controls="panel-pdf"
+                data-view="pdf"
+              >
+                <span class="tab-num">2</span>
+                <div>
+                  <h3>PDF ou texto → Cards com IA</h3>
+                  <p>
+                    Envie PDFs de até 100 páginas (lidos localmente) ou cole
+                    anotações. Revise e edite cada card antes de salvar.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                class="tab-btn"
+                type="button"
+                role="tab"
+                id="tab-study"
+                aria-selected="false"
+                aria-controls="panel-study"
+                data-view="study"
+              >
+                <span class="tab-num">3</span>
+                <div>
+                  <h3>Estudo FSRS&#8209;6 + Voz + Insight</h3>
+                  <p>
+                    Flip instantâneo, leitura em voz alta no sotaque do deck e
+                    explicação aprofundada salva para reler sem internet.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                class="tab-btn"
+                type="button"
+                role="tab"
+                id="tab-tutor"
+                aria-selected="false"
+                aria-controls="panel-tutor"
+                data-view="tutor"
+              >
+                <span class="tab-num">4</span>
+                <div>
+                  <h3>Tutor configurável por deck</h3>
+                  <p>
+                    Converse com um agente que já conhece os cards do baralho, em
+                    6 perfis prontos — de Professor de Inglês a Modo Exame.
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            <!--
+              Preview fiel às telas em português do app (GlassPanel + AppBackdrop).
+              Para substituir por screenshots reais depois, basta trocar o conteúdo
+              de cada `.app-view` por `<img src="./screenshots/..." />`.
+            -->
+            <div class="phone-shell" data-reveal style="--d: 0.1s">
+              <div class="phone-screen">
+                <div class="phone-status" aria-hidden="true">
+                  <span>09:41</span>
+                  <span class="phone-notch"></span>
+                  <span>100%</span>
+                </div>
+
+                <!-- Tela 1: Dashboard -->
+                <div
+                  class="app-view"
+                  id="panel-dash"
+                  role="tabpanel"
+                  aria-labelledby="tab-dash"
+                >
+                  <div class="app-top-row">
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <span class="app-bolt" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                        </svg>
+                      </span>
+                      <div>
+                        <span class="app-sub">Seus decks</span>
+                        <span class="app-greeting">Bom dia</span>
+                      </div>
+                    </div>
+                    <span class="app-avatar" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M5 20a7 7 0 0 1 14 0" />
+                      </svg>
+                    </span>
+                  </div>
+
+                  <div class="mini-glass">
+                    <div class="focus-deck-name">Cardiologia Clínica</div>
+                    <div class="ring-wrap">
+                      <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r="50"
+                          fill="none"
+                          stroke="rgba(255,255,255,0.08)"
+                          stroke-width="10"
+                        />
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r="50"
+                          fill="none"
+                          stroke="url(#ringGrad)"
+                          stroke-width="10"
+                          stroke-linecap="round"
+                          stroke-dasharray="314"
+                          stroke-dashoffset="78"
+                        />
+                        <defs>
+                          <linearGradient
+                            id="ringGrad"
+                            x1="0"
+                            y1="0"
+                            x2="1"
+                            y2="1"
+                          >
+                            <stop offset="0%" stop-color="#135bec" />
+                            <stop offset="100%" stop-color="#22d3ee" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <div class="ring-center">
+                        <b class="tnum">14</b>
+                        <span>para hoje</span>
+                      </div>
+                    </div>
+                    <div class="mini-cta">▶ Iniciar revisão</div>
+                  </div>
+
+                  <div class="mini-glass">
+                    <span
+                      class="app-sub"
+                      style="margin-bottom: 10px; color: var(--cyan)"
+                      >Seu progresso</span
+                    >
+                    <div class="mini-stats-row">
+                      <div><b class="tnum">12 d</b><span>Sequência</span></div>
+                      <div><b class="tnum">91%</b><span>Acerto</span></div>
+                      <div><b class="tnum">38</b><span>Hoje</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tela 2: Geração PDF -> Cards -->
+                <div
+                  class="app-view"
+                  id="panel-pdf"
+                  role="tabpanel"
+                  aria-labelledby="tab-pdf"
+                  hidden
+                >
+                  <div class="app-screen-title">
+                    <span>Gerar cards</span>
+                    <span style="font-size: 11px; color: var(--cyan)"
+                      >Lote 2 de 2</span
+                    >
+                  </div>
+
+                  <div class="seg-pill" aria-hidden="true">
+                    <span>Texto</span>
+                    <span class="active">PDF</span>
+                  </div>
+
+                  <div class="mini-glass">
+                    <div class="pdf-file-box">
+                      <span class="pdf-badge">PDF</span>
+                      <div class="pdf-meta">
+                        <b>Apostila_Cardio.pdf</b>
+                        <span>12,4 MB · 42 páginas · lido no aparelho</span>
+                      </div>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill"></div>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        font-size: 11px;
+                        color: var(--text-2);
+                      "
+                    >
+                      <span>Gerando 25 sugestões</span>
+                      <span class="tnum" style="color: var(--cyan)">18 / 25</span>
+                    </div>
+                  </div>
+
+                  <div class="mini-glass" style="display: grid; gap: 8px">
+                    <span
+                      style="
+                        font-size: 11px;
+                        font-weight: 700;
+                        color: var(--text-2);
+                      "
+                      >Revise e edite antes de salvar</span
+                    >
+                    <div class="draft-card">
+                      <small>Frente</small>
+                      <p>Qual é a primeira escolha na HAS com nefropatia?</p>
+                    </div>
+                    <div class="draft-card">
+                      <small>Verso</small>
+                      <p>IECA ou BRA, pela redução da pressão intraglomerular.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tela 3: Estudo FSRS-6 + Insight -->
+                <div
+                  class="app-view"
+                  id="panel-study"
+                  role="tabpanel"
+                  aria-labelledby="tab-study"
+                  hidden
+                >
+                  <div class="study-dots" aria-hidden="true">
+                    <i class="on"></i><i></i><i></i><i></i><i></i>
+                  </div>
+                  <div
+                    style="
+                      text-align: center;
+                      font-size: 10px;
+                      font-weight: 700;
+                      letter-spacing: 0.1em;
+                      color: var(--text-2);
+                    "
+                  >
+                    SESSÃO: INGLÊS DE NEGÓCIOS
+                  </div>
+
+                  <div class="mini-glass mini-study-card">
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                      "
+                    >
+                      <span class="deck-pill"><i></i>Resposta</span>
+                      <span
+                        style="
+                          font-size: 11px;
+                          font-weight: 600;
+                          color: var(--cyan);
+                        "
+                        >🔊 EN-US</span
+                      >
+                    </div>
+
+                    <p>
+                      “To get the ball rolling” significa dar o pontapé inicial
+                      em um projeto ou reunião.
+                    </p>
+
+                    <div class="mini-insight-chip">
+                      <strong>Insight salvo offline:</strong> Use com
+                      “let’s get the ball rolling on Q3” para soar natural sem
+                      ser informal demais.
+                    </div>
+                  </div>
+
+                  <div class="mini-rate">
+                    <span>Não sei<b>sessão</b></span>
+                    <span>Difícil<b>1 dia</b></span>
+                    <span style="border-color: rgba(59, 130, 246, 0.55)"
+                      >Bom<b>4 dias</b></span
+                    >
+                    <span>Fácil<b>9 dias</b></span>
+                  </div>
+                </div>
+
+                <!-- Tela 4: Tutor por Deck -->
+                <div
+                  class="app-view"
+                  id="panel-tutor"
+                  role="tabpanel"
+                  aria-labelledby="tab-tutor"
+                  hidden
+                >
+                  <div class="app-screen-title">
+                    <span>Tutor · Farmacologia</span>
+                    <span style="font-size: 11px; color: var(--cyan)"
+                      >Modo Exame</span
+                    >
+                  </div>
+
+                  <span class="chat-context-pill">
+                    Conectado aos 42 cards deste deck
+                  </span>
+
+                  <div class="chat-bubble chat-user">
+                    Me teste com uma pegadinha comum sobre betabloqueadores.
+                  </div>
+
+                  <div class="chat-bubble chat-ai">
+                    <strong>Examinador · Nível intermediário</strong>
+                    Paciente asmático chega com hipertensão e taquicardia. Posso
+                    prescrever propranolol sem risco? Explique o receptor
+                    envolvido antes de responder.
+                  </div>
+
+                  <div class="chat-bubble chat-user">
+                    Não — propranolol é não seletivo e bloqueia β2 nos
+                    brônquios.
+                  </div>
+
+                  <div class="chat-bubble chat-ai">
+                    <strong>Correto</strong>
+                    Exato: o bloqueio β2 pode precipitar broncoespasmo. Se
+                    precisar da classe, prefira um β1-seletivo com cautela.
+                  </div>
+                </div>
+
+                <div class="phone-bottom-nav" aria-hidden="true">
+                  <span class="active">Dashboard</span>
+                  <span>Decks</span>
+                  <span>Perfil</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MÉTODO FSRS-6 ==================== -->
+      <section id="metodo">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <span class="kicker">Ciência aplicada</span>
+            <h2>
+              A memória cai sozinha. O
+              <span class="accent-grad" style="white-space: nowrap">FSRS&#8209;6</span>
+              entra na hora certa.
+            </h2>
+            <p>
+              Em vez de revisar tudo na véspera — ou usar fórmulas rígidas dos
+              anos 80 — o Memora usa o <strong>FSRS-6</strong>, o padrão aberto
+              moderno de repetição espaçada. Ele estima quando você está prestes
+              a esquecer cada card e agenda só o necessário.
+            </p>
+          </div>
+
+          <div class="glass-panel curve-card" data-reveal>
+            <div class="curve-toolbar">
+              <div class="curve-legend" role="group" aria-label="Destacar curva">
+                <button
+                  type="button"
+                  class="mode-chip"
+                  id="modeFsrs"
+                  aria-pressed="true"
+                >
+                  <span class="swatch"></span>
+                  Com FSRS-6
+                </button>
+                <button
+                  type="button"
+                  class="mode-chip"
+                  id="modeDecay"
+                  aria-pressed="false"
+                >
+                  <span class="swatch dashed"></span>
+                  Estudou uma vez e parou
+                </button>
+              </div>
+
+              <div
+                class="milestone-group"
+                role="group"
+                aria-label="Inspecionar marcos de revisão"
+              >
+                <button
+                  type="button"
+                  class="milestone-btn"
+                  data-m="0"
+                  aria-pressed="true"
+                >
+                  Dia 1
+                </button>
+                <button
+                  type="button"
+                  class="milestone-btn"
+                  data-m="1"
+                  aria-pressed="false"
+                >
+                  Dia 4
+                </button>
+                <button
+                  type="button"
+                  class="milestone-btn"
+                  data-m="2"
+                  aria-pressed="false"
+                >
+                  Dia 12
+                </button>
+                <button
+                  type="button"
+                  class="milestone-btn"
+                  data-m="3"
+                  aria-pressed="false"
+                >
+                  Dia 35
+                </button>
+              </div>
             </div>
 
             <svg
-              class="curve"
-              viewBox="0 0 640 268"
+              class="curve-svg"
+              id="fsrsCurve"
+              viewBox="0 0 640 264"
               role="img"
-              aria-label="Gráfico comparando a queda da retenção sem revisão com a curva sustentada por revisões espaçadas em 1 dia, 3 dias, 1 semana e 1 mês."
+              aria-label="Curva comparando a queda da memória sem revisão com as revisões agendadas pelo FSRS-6 ao longo de 35 dias."
             >
               <defs>
-                <linearGradient id="curveStroke" x1="0" y1="0" x2="1" y2="0">
+                <linearGradient id="fsrsStroke" x1="0" y1="0" x2="1" y2="0">
                   <stop offset="0%" stop-color="#135bec" />
-                  <stop offset="60%" stop-color="#4d86f5" />
-                  <stop offset="100%" stop-color="#7c5cff" />
+                  <stop offset="55%" stop-color="#3b82f6" />
+                  <stop offset="100%" stop-color="#22d3ee" />
                 </linearGradient>
-                <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#4d86f5" stop-opacity="0.28" />
-                  <stop offset="100%" stop-color="#4d86f5" stop-opacity="0" />
+                <linearGradient id="fsrsFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#135bec" stop-opacity="0" />
                 </linearGradient>
-                <filter id="curveGlow" x="-20%" y="-40%" width="140%" height="200%">
-                  <feGaussianBlur stdDeviation="6" result="blur" />
+                <filter
+                  id="fsrsGlow"
+                  x="-20%"
+                  y="-40%"
+                  width="140%"
+                  height="200%"
+                >
+                  <feGaussianBlur stdDeviation="5" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
                     <feMergeNode in="SourceGraphic" />
@@ -2503,203 +3374,159 @@
 
               <path
                 class="area"
-                d="M24,46 C60,74 92,88 120,92 L120,44 C170,70 212,82 250,86 L250,40 C310,62 356,70 400,74 L400,36 C470,54 512,60 550,64 L550,32 C580,42 600,46 616,50 L616,220 L24,220 Z"
+                d="M24,46 C60,72 92,84 120,88 L120,44 C170,68 212,78 250,82 L250,40 C310,60 356,66 400,70 L400,36 C470,52 512,58 550,62 L550,32 C580,40 600,44 616,48 L616,220 L24,220 Z"
               />
 
               <path
                 class="decay"
                 pathLength="1"
-                d="M24,44 C90,120 150,168 240,190 C340,214 460,222 616,226"
+                d="M24,44 C90,120 150,168 240,192 C340,214 460,222 616,225"
               />
 
               <path
                 class="keep"
                 pathLength="1"
-                d="M24,46 C60,74 92,88 120,92 L120,44 C170,70 212,82 250,86 L250,40 C310,62 356,70 400,74 L400,36 C470,54 512,60 550,64 L550,32 C580,42 600,46 616,50"
+                d="M24,46 C60,72 92,84 120,88 L120,44 C170,68 212,78 250,82 L250,40 C310,60 356,66 400,70 L400,36 C470,52 512,58 550,62 L550,32 C580,40 600,44 616,48"
               />
 
-              <circle class="dot" cx="120" cy="44" r="5" />
-              <circle class="dot" cx="250" cy="40" r="5" />
-              <circle class="dot" cx="400" cy="36" r="5" />
-              <circle class="dot" cx="550" cy="32" r="5" />
+              <circle class="dot active" cx="120" cy="44" r="6" data-m="0" />
+              <circle class="dot" cx="250" cy="40" r="5.5" data-m="1" />
+              <circle class="dot" cx="400" cy="36" r="5.5" data-m="2" />
+              <circle class="dot" cx="550" cy="32" r="5.5" data-m="3" />
 
               <text class="axis-label" x="120" y="248" text-anchor="middle">
-                1 DIA
+                DIA 1
               </text>
               <text class="axis-label" x="250" y="248" text-anchor="middle">
-                3 DIAS
+                DIA 4
               </text>
               <text class="axis-label" x="400" y="248" text-anchor="middle">
-                1 SEMANA
+                DIA 12
               </text>
               <text class="axis-label" x="550" y="248" text-anchor="middle">
-                1 MÊS
+                DIA 35
               </text>
             </svg>
 
-            <p class="curve-note">
-              Cada ponto azul é uma revisão. Quanto melhor você avalia o card,
-              maior o intervalo até ele voltar — e menos tempo você gasta com o
-              que já sabe.
+            <p class="curve-explain" id="curveExplain" aria-live="polite">
+              <strong>Dia 1 · Primeira revisão:</strong> o FSRS-6 testa o card
+              antes de a curva despencar. Se você marcou "Não sei", ele volta na
+              mesma sessão (3 a 10 cards adiante) sem punir seu ritmo de longo
+              prazo.
             </p>
+          </div>
+
+          <div class="facts-row" data-reveal style="--d: 0.08s">
+            <article class="glass-panel fact-card">
+              <strong>Retenção-alvo de 90%</strong>
+              <span>
+                O algoritmo equilibra esforço e memória para você não perder
+                tempo com o que já fixou.
+              </span>
+            </article>
+            <article class="glass-panel fact-card">
+              <strong>Até 20 novos por sessão</strong>
+              <span>
+                Gerou 50 cards de um PDF? O estudo limita a entrada diária para
+                sua fila não virar uma avalanche.
+              </span>
+            </article>
+            <article class="glass-panel fact-card">
+              <strong>Modo estudo livre</strong>
+              <span>
+                Tem prova amanhã? Revise o baralho inteiro fora do calendário sem
+                alterar os vencimentos reais.
+              </span>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- ---------------- como funciona ---------------- -->
-      <section id="como-funciona">
-        <div class="wrap">
-          <div class="section-head" data-reveal>
-            <span class="kicker">Como funciona</span>
-            <h2>Três passos até o primeiro estudo</h2>
-            <p>
-              Do material bruto ao card na tela, sem cadastro e sem configurar
-              servidor nenhum.
-            </p>
-          </div>
-
-          <div class="steps">
-            <article class="step" data-reveal>
-              <div class="step-n">1</div>
-              <h3>Crie um deck</h3>
-              <p>
-                Dê um nome, uma descrição e uma cor. Cada deck tem o seu próprio
-                tutor, o seu próprio agendamento e as suas próprias
-                estatísticas.
-              </p>
-            </article>
-
-            <article class="step" data-reveal style="--d: 0.12s">
-              <div class="step-n">2</div>
-              <h3>Gere os cards</h3>
-              <p>
-                Cole um texto ou envie um PDF e escolha quantos cards quer — de
-                5 a 50. Antes de salvar, você revisa e edita cada sugestão. Ou
-                escreve tudo à mão, se preferir.
-              </p>
-            </article>
-
-            <article class="step" data-reveal style="--d: 0.24s">
-              <div class="step-n">3</div>
-              <h3>Estude o que vence</h3>
-              <p>
-                A cada card você diz como foi, e o algoritmo decide quando ele
-                volta. Terminou a fila do dia? Acabou — ou siga no modo de
-                estudo livre.
-              </p>
-            </article>
-          </div>
-
-          <div class="pair">
-            <figure class="phone" data-reveal>
-              <img
-                src="./screenshots/onboarding.png"
-                alt="Tela de boas-vindas do app, apresentando a geração de decks a partir de PDFs."
-                width="390"
-                height="844"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-
-            <figure class="phone" data-reveal style="--d: 0.12s">
-              <img
-                src="./screenshots/generate.png"
-                alt="Importação de um PDF com a IA analisando o documento e gerando os cards."
-                width="390"
-                height="844"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <!-- ---------------- recursos ---------------- -->
+      <!-- ==================== RECURSOS ==================== -->
       <section id="recursos">
         <div class="wrap">
           <div class="section-head" data-reveal>
-            <span class="kicker">O que tem dentro</span>
-            <h2>Tudo isto já está no app</h2>
-            <p>Nada aqui é promessa para a próxima versão.</p>
+            <span class="kicker">O que vem no app</span>
+            <h2>Cada detalhe existe para ajudar você a fixar</h2>
+            <p>
+              Sem recursos de enfeite, sem anúncios e sem paywall escondido.
+            </p>
           </div>
 
           <div class="bento">
-            <article class="card b3" data-reveal>
-              <div class="ico">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3 2" />
-                </svg>
-              </div>
-              <h3>Repetição espaçada</h3>
-              <p>
-                Agendamento no estilo SM-2: intervalo, facilidade e data da
-                próxima revisão calculados card a card, a partir da sua própria
-                auto-avaliação.
-              </p>
-              <div class="intervals" aria-hidden="true">
-                <b>1 d</b>
-                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                <b>3 d</b>
-                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                <b>8 d</b>
-                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                <b>21 d</b>
-              </div>
-            </article>
-
-            <article class="card b3" data-reveal style="--d: 0.08s">
-              <div class="ico v">
+            <article class="glass-panel bento-card span-3" data-reveal>
+              <div class="bento-ico cyan">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path
-                    d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"
+                    d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"
                   />
-                  <path d="M18 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
+                  <path d="M14 3v5h5" />
                 </svg>
               </div>
-              <h3>Cards gerados por IA</h3>
+              <h3>PDF até 100 páginas, extraído no aparelho</h3>
               <p>
-                Texto colado ou PDF de até 20 MB e 100 páginas. Pedidos grandes
-                são divididos em lotes com progresso ao vivo, e nada é salvo sem
-                a sua revisão.
+                Extrator próprio em Dart puro (até 20 MB), sem mandar o arquivo
+                para servidor. Pedidos de 5 a 50 cards são divididos em lotes com
+                progresso ao vivo e tela de edição antes de salvar.
               </p>
-              <div class="flow" aria-hidden="true">
-                <span class="flow-box">
-                  <svg viewBox="0 0 24 24">
-                    <path
-                      d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"
-                    />
-                    <path d="M14 3v5h5" />
-                  </svg>
-                  PDF
-                </span>
-                <span class="flow-arrow">→</span>
-                <span class="flow-box">texto extraído</span>
-                <span class="flow-arrow">→</span>
-                <span class="flow-box out">28 cards</span>
+              <div class="flow-pills" aria-hidden="true">
+                <span class="flow-pill">PDF local</span>
+                <span>→</span>
+                <span class="flow-pill">Lotes com IA</span>
+                <span>→</span>
+                <span class="flow-pill hi">Você revisa e salva</span>
               </div>
             </article>
 
-            <article class="card b2" data-reveal>
-              <div class="ico v">
+            <article
+              class="glass-panel bento-card span-3"
+              data-reveal
+              style="--d: 0.06s"
+            >
+              <div class="bento-ico">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M21 12a8 8 0 1 1-3.1-6.3" />
-                  <path d="M21 4v5h-5" />
-                  <circle cx="12" cy="12" r="2.5" />
+                  <path
+                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                  />
                 </svg>
               </div>
-              <h3>Tutor por deck</h3>
+              <h3>6 perfis de tutor por deck</h3>
               <p>
-                Um chat que já conhece os cards daquele deck. Seis modelos de
-                agente — de professor de inglês a modo prova — mais idioma,
-                nível e prompt próprio.
+                Cada deck tem seu agente configurado por idioma, nível
+                (iniciante a avançado) e prompt editável — já conectado aos cards
+                que você está estudando.
+              </p>
+              <div class="tutor-tags" aria-hidden="true">
+                <span>Tutor Geral</span>
+                <span>Professor de Inglês</span>
+                <span>Mentor de Programação</span>
+                <span>Ciências</span>
+                <span>Modo Exame</span>
+                <span>Personalizado</span>
+              </div>
+            </article>
+
+            <article class="glass-panel bento-card span-2" data-reveal>
+              <div class="bento-ico mint">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5L6 9H3v6h3l5 4z" />
+                  <path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" />
+                </svg>
+              </div>
+              <h3>Voz nativa no sotaque certo</h3>
+              <p>
+                Ouça perguntas e respostas na hora do estudo em Português, Inglês
+                (EUA), Inglês (Reino Unido) ou Espanhol, seguindo o idioma do
+                tutor do deck.
               </p>
             </article>
 
-            <article class="card b2" data-reveal style="--d: 0.08s">
-              <div class="ico">
+            <article
+              class="glass-panel bento-card span-2"
+              data-reveal
+              style="--d: 0.06s"
+            >
+              <div class="bento-ico cyan">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M9 18h6M10 21h4" />
                   <path
@@ -2707,137 +3534,201 @@
                   />
                 </svg>
               </div>
-              <h3>Insight por card</h3>
+              <h3>Insights salvos para sempre</h3>
               <p>
-                Travou num card? Peça uma explicação profunda, com exemplos,
-                mnemônicos e conexões. Ela fica guardada no card para reler
-                depois, sem internet.
+                Travou num conceito? Peça uma explicação detalhada com exemplos e
+                mnemônicos uma vez — ela fica gravada no card para reler offline.
               </p>
             </article>
 
-            <article class="card b2" data-reveal style="--d: 0.16s">
-              <div class="ico m">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M11 5L6 9H3v6h3l5 4z" />
-                  <path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" />
-                </svg>
-              </div>
-              <h3>Ouvir o card</h3>
-              <p>
-                Leitura em voz alta na hora do estudo, com o idioma detectado
-                pelo conteúdo do deck. Útil para vocabulário e para revisar sem
-                olhar a tela.
-              </p>
-            </article>
-
-            <article class="card b4" data-reveal>
-              <div class="ico">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-                </svg>
-              </div>
-              <h3>Estatísticas de verdade</h3>
-              <p>
-                Sequência de dias, taxa de acerto, revisões de hoje, os últimos
-                30 dias em barras e a previsão do que vence nos próximos 7 —
-                tudo do seu histórico real.
-              </p>
-              <div class="bars" data-bars aria-hidden="true">
-                <i style="--h: 28"></i><i style="--h: 52"></i>
-                <i style="--h: 40"></i><i style="--h: 71"></i>
-                <i style="--h: 46"></i><i style="--h: 88"></i>
-                <i style="--h: 60"></i><i style="--h: 34"></i>
-                <i style="--h: 76"></i><i style="--h: 55"></i>
-                <i style="--h: 92"></i><i style="--h: 64"></i>
-                <i style="--h: 100"></i><i style="--h: 78"></i>
-                <i style="--h: 48"></i><i style="--h: 84"></i>
-              </div>
-            </article>
-
-            <article class="card b2" data-reveal style="--d: 0.08s">
-              <div class="ico m">
+            <article
+              class="glass-panel bento-card span-2"
+              data-reveal
+              style="--d: 0.12s"
+            >
+              <div class="bento-ico">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                   <path d="M7 10l5 5 5-5M12 15V3" />
                 </svg>
               </div>
-              <h3>Backup na sua mão</h3>
+              <h3>Importação em lote &amp; Backup</h3>
               <p>
-                Exporte tudo num arquivo <code>.json</code> e importe de volta
-                quando quiser. A importação mescla pelo mais recente: nada é
-                apagado.
+                Importe vários decks JSON de uma vez (até 500 cards por arquivo,
+                sem duplicatas) e exporte seu backup completo com lembrete a cada
+                30 dias.
               </p>
             </article>
 
-            <article class="card b3" data-reveal>
-              <div class="ico">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3a9 9 0 0 0 0 18z" />
-                  <circle cx="12" cy="12" r="9" />
-                </svg>
-              </div>
-              <h3>Claro e escuro</h3>
-              <p>
-                Tema completo nos dois modos, seguindo o sistema, com layout que
-                se adapta de celular a tela grande — o app roda em Android, iOS
-                e web.
-              </p>
-            </article>
+            <article class="glass-panel bento-card span-6" data-reveal>
+              <div class="bento-split">
+                <div>
+                  <div class="bento-ico mint">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+                    </svg>
+                  </div>
+                  <h3>Estatísticas reais &amp; Claro/Escuro</h3>
+                  <p>
+                    Sequência justa (que não zera às 00:01 se você ainda vai
+                    estudar hoje), taxa de acerto, histórico real dos últimos 30
+                    dias e previsão de vencimentos dos próximos 7 dias. Tema
+                    claro e escuro completos no Android, iOS e Web.
+                  </p>
+                </div>
 
-            <article class="card b3" data-reveal style="--d: 0.08s">
-              <div class="ico m">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 13l4 4L19 7" />
-                  <path d="M3 20h18" />
-                </svg>
+                <div class="stats-preview" aria-hidden="true">
+                  <div class="stats-top-kpis">
+                    <div><b class="tnum">12 dias</b><span>Sequência</span></div>
+                    <div><b class="tnum">91%</b><span>Acerto (30d)</span></div>
+                    <div><b class="tnum">28</b><span>Próx. 7 dias</span></div>
+                  </div>
+                  <div class="bars" data-bars>
+                    <i style="--h: 26"></i><i style="--h: 48"></i>
+                    <i style="--h: 38"></i><i style="--h: 72"></i>
+                    <i style="--h: 44"></i><i style="--h: 86"></i>
+                    <i style="--h: 62"></i><i style="--h: 35"></i>
+                    <i style="--h: 74"></i><i style="--h: 58"></i>
+                    <i style="--h: 92"></i><i style="--h: 66"></i>
+                    <i style="--h: 100"></i><i style="--h: 80"></i>
+                    <i style="--h: 52"></i><i style="--h: 88"></i>
+                  </div>
+                </div>
               </div>
-              <h3>Funciona sem IA</h3>
-              <p>
-                Sem chave cadastrada, o app continua inteiro para criar cards à
-                mão e estudar. Só a geração, o tutor e o insight ficam
-                desligados.
-              </p>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- ---------------- privacidade ---------------- -->
-      <section id="privacidade" class="privacy">
+      <!-- ==================== SEM ASSINATURA ==================== -->
+      <section id="custo">
+        <div class="wrap">
+          <div class="section-head" data-reveal>
+            <span class="kicker">Sem mensalidade</span>
+            <h2>
+              O app é gratuito. A IA é <span class="accent-grad">sua</span>.
+            </h2>
+            <p>
+              Outros apps de flashcards com IA cobram assinatura todo mês para
+              revender chamadas de API. No Memora você nunca paga mensalidade —
+              usa de graça no modo manual ou conecta sua própria chave da
+              DeepSeek.
+            </p>
+          </div>
+
+          <div class="cost-grid">
+            <article class="glass-panel cost-card" data-reveal>
+              <div class="cost-head">
+                <strong>Modo manual e offline</strong>
+                <span class="cost-badge">Padrão</span>
+              </div>
+              <div class="cost-price">R$ 0 para sempre</div>
+              <p class="cost-sub">
+                Funciona do início ao fim sem cadastrar nenhuma chave de API.
+              </p>
+              <ul class="check-list">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Decks e cards ilimitados + importação JSON em lote
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Algoritmo FSRS-6 completo, estudo livre e estatísticas reais
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Leitura em voz alta (TTS) e backup em arquivo único
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Zero chamadas de rede: perfeito para avião, ônibus ou metrô
+                </li>
+              </ul>
+            </article>
+
+            <article
+              class="glass-panel cost-card featured"
+              data-reveal
+              style="--d: 0.08s"
+            >
+              <div class="cost-head">
+                <strong>Com sua chave DeepSeek</strong>
+                <span class="cost-badge">Opcional · BYOK</span>
+              </div>
+              <div class="cost-price">Centavos direto na API</div>
+              <p class="cost-sub">
+                Cole sua chave de <code>platform.deepseek.com</code> quando
+                quiser ligar a IA.
+              </p>
+              <ul class="check-list">
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Gera de 5 a 50 flashcards direto de texto colado ou PDF
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Libera o chat com o tutor configurável de cada deck
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Gera insights por card salvos offline para reler sempre
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6L9 17l-5-5" />
+                  </svg>
+                  Pagamento direto à DeepSeek — zero intermediário ou comissão
+                </li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PRIVACIDADE ==================== -->
+      <section id="privacidade" class="privacy-section">
         <div class="wrap privacy-grid">
           <div data-reveal>
-            <span class="kicker">Privacidade</span>
-            <h2>Seus dados não saem daqui</h2>
-            <p class="intro">
-              Não é uma política de privacidade generosa: é a arquitetura do
-              app. Não existe servidor para onde mandar os seus dados, e você
-              pode conferir isso no código.
+            <span class="kicker">Privacidade por arquitetura</span>
+            <h2>Seus dados não saem do seu aparelho</h2>
+            <p class="privacy-intro">
+              Não dependemos da sua confiança num termo de uso: simplesmente não
+              existe servidor do Memora. Decks, cards, revisões e conversas
+              ficam no banco SQLite local (Drift) do seu dispositivo.
             </p>
 
-            <div class="nopath">
-              <span class="node here">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="6" y="2" width="12" height="20" rx="3" />
-                  <path d="M11 18h2" />
-                </svg>
-                seu aparelho
-              </span>
-              <span class="cut" aria-hidden="true"><span>✕</span></span>
-              <span class="node gone">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M17.5 19H7a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.75 4.75 0 0 1-.5 9.5z"
-                  />
-                </svg>
-                nosso servidor
-              </span>
+            <div class="glass-panel diagram-panel">
+              <div class="diagram-row">
+                <span class="d-node local">Seu aparelho<br />(SQLite local)</span>
+                <span class="d-link cut">✕ Sem servidor nosso</span>
+                <span class="d-node blocked">Nuvem Memora</span>
+              </div>
+              <div class="diagram-row">
+                <span class="d-node local">Texto / dúvida</span>
+                <span class="d-link direct">Só se você pedir IA →</span>
+                <span class="d-node api">API DeepSeek<br />(sua chave)</span>
+              </div>
             </div>
 
             <div class="caveat">
-              <strong>A contrapartida, dita na cara:</strong> se você perder o
-              aparelho sem ter exportado um backup, os dados vão junto. Não há
-              cópia em nuvem para restaurar — por isso o backup fica a um toque
-              de distância, na tela de perfil.
+              <strong>Transparência real:</strong> sem nuvem, o backup está na
+              sua mão. Se você trocar ou perder o celular sem exportar, os dados
+              vão junto — por isso a exportação em <code>.json</code> fica na
+              aba de perfil e o dashboard te lembra a cada 30 dias.
             </div>
 
             <a class="privacy-link" href="./politica-de-privacidade.html">
@@ -2846,15 +3737,14 @@
             </a>
           </div>
 
-          <ul class="claims" data-reveal style="--d: 0.1s">
+          <ul class="claims" data-reveal style="--d: 0.08s">
             <li>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M20 6L9 17l-5-5" />
               </svg>
               <span>
                 <strong>Sem conta e sem cadastro</strong>
-                Você abre o app e usa. Não pedimos e-mail, telefone ou login
-                social.
+                Abriu, usou. Não pedimos e-mail, telefone ou login social.
               </span>
             </li>
             <li>
@@ -2862,9 +3752,8 @@
                 <path d="M20 6L9 17l-5-5" />
               </svg>
               <span>
-                <strong>Sem servidor e sem telemetria</strong>
-                Decks, cards, histórico e estatísticas ficam num banco local no
-                aparelho. Nenhum evento de uso é enviado a lugar nenhum.
+                <strong>Sem telemetria nem rastreadores</strong>
+                Nenhum evento de uso ou identificador de anúncio sai do app.
               </span>
             </li>
             <li>
@@ -2872,9 +3761,9 @@
                 <path d="M20 6L9 17l-5-5" />
               </svg>
               <span>
-                <strong>Uma única permissão</strong>
-                O app pede acesso à internet, e só. Nada de contatos,
-                localização, câmera ou identificadores de anúncio.
+                <strong>O arquivo PDF nunca sai do aparelho</strong>
+                A extração de texto acontece localmente; apenas o texto extraído
+                segue para a DeepSeek quando você solicita geração.
               </span>
             </li>
             <li>
@@ -2882,9 +3771,9 @@
                 <path d="M20 6L9 17l-5-5" />
               </svg>
               <span>
-                <strong>O PDF nunca sai do aparelho</strong>
-                A extração do texto acontece localmente. Só o texto extraído
-                segue para a IA — o arquivo em si não é enviado.
+                <strong>Permissões mínimas</strong>
+                Sem acesso a contatos, localização ou câmera. Só rede, e apenas
+                quando você aciona a IA.
               </span>
             </li>
             <li>
@@ -2892,76 +3781,95 @@
                 <path d="M20 6L9 17l-5-5" />
               </svg>
               <span>
-                <strong>A chave da IA é sua</strong>
-                Você cadastra a sua chave da DeepSeek e a cobrança vai direto
-                para a sua conta lá. O Memora não cobra nada e não intermedia a
-                chamada.
+                <strong>Auditável linha a linha</strong>
+                Um teste automatizado de arquitetura no repositório impede
+                inclusive que qualquer SDK de nuvem entre no projeto.
               </span>
             </li>
           </ul>
         </div>
       </section>
 
-      <!-- ---------------- código aberto ---------------- -->
-      <section class="oss">
+      <!-- ==================== CTA FINAL & OPEN SOURCE ==================== -->
+      <section id="baixar">
         <div class="wrap">
-          <div class="section-head" data-reveal>
-            <span class="kicker">Código aberto</span>
-            <h2>Dá para conferir cada linha</h2>
+          <div class="glass-panel download-panel" data-reveal>
+            <img
+              class="app-icon-hero"
+              src="./assets/icon-512.png"
+              alt="Ícone oficial do Memora"
+              width="72"
+              height="72"
+            />
+            <span class="kicker">Comece agora</span>
+            <h2>Seu próximo deck a um minuto de distância</h2>
             <p>
-              Feito em Flutter e publicado sob a licença MIT. Tudo o que está
-              escrito nesta página pode ser conferido no repositório — sem
-              depender da nossa palavra.
+              Baixe o APK oficial para Android no GitHub Releases ou rode o
+              código aberto direto em Flutter. Lançamento na Google Play e App
+              Store em breve.
             </p>
-          </div>
 
-          <div class="term" data-reveal>
-            <div class="term-bar">
-              <i aria-hidden="true"></i><i aria-hidden="true"></i
-              ><i aria-hidden="true"></i>
-              <b>bash — memora</b>
-              <button class="term-copy" type="button" id="copy">Copiar</button>
+            <div class="cta-row">
+              <a
+                class="btn btn-neon"
+                href="https://github.com/matheusz-nied/Memora/releases"
+              >
+                Baixar APK (Android)
+              </a>
+              <a
+                class="btn btn-glass"
+                href="https://github.com/matheusz-nied/Memora"
+              >
+                Ver código no GitHub
+              </a>
             </div>
-            <pre class="term-body" id="cmds"><span class="p">$</span> git clone <b>https://github.com/matheusz-nied/Memora.git</b>
-<span class="p">$</span> flutter pub get
-<span class="p">$</span> flutter run <span class="caret" aria-hidden="true"></span></pre>
+
+            <div class="soon-badges">
+              <span>Google Play · Em breve</span>
+              <span>App Store · Em breve</span>
+              <span>Web · Em breve</span>
+            </div>
           </div>
 
-          <div class="cta-row" data-reveal>
-            <a
-              class="btn btn-primary"
-              href="https://github.com/matheusz-nied/Memora"
-              >Abrir o repositório</a
-            >
-            <a
-              class="btn btn-ghost"
-              href="https://github.com/matheusz-nied/Memora/issues"
-              >Reportar um problema</a
-            >
+          <div class="oss-bar" data-reveal style="--d: 0.08s">
+            <p class="oss-cmd" id="cloneCmd">
+              git clone <b>https://github.com/matheusz-nied/Memora.git</b>
+              &amp;&amp; cd Memora &amp;&amp; flutter pub get &amp;&amp; flutter
+              run
+            </p>
+            <button class="copy-btn" type="button" id="copyBtn">Copiar</button>
           </div>
 
-          <p class="fineprint" data-reveal>
-            A licença MIT cobre o código escrito aqui, não as dependências de
-            terceiros. Em especial, a
-            <code>syncfusion_flutter_pdf</code>, usada para extrair o texto dos
-            PDFs, não é open source: exige a Community License da Syncfusion
-            (gratuita, com registro, para organizações com receita anual abaixo
-            de US$ 1 milhão e menos de 5 desenvolvedores) ou uma licença
-            comercial. Se você não se enquadra, precisa contratar a comercial ou
-            trocar o extrator.
+          <p class="oss-note" data-reveal style="--d: 0.12s">
+            Publicado sob a licença MIT. Todas as dependências de runtime são
+            livres (MIT, BSD e Apache-2.0), incluindo o extrator próprio de PDF
+            em Dart puro.
           </p>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p class="watermark" aria-hidden="true">Memora</p>
       <div class="wrap">
-        <span>© 2026 Matheus Nied · Memora</span>
-        <nav class="foot-links">
+        <span class="foot-brand">
+          <img
+            src="./assets/icon-192.png"
+            alt=""
+            width="24"
+            height="24"
+          />
+          <span>© 2026 Matheus Nied · Memora · Licença MIT</span>
+        </span>
+
+        <nav class="foot-links" aria-label="Links do rodapé">
           <a href="./politica-de-privacidade.html">Política de Privacidade</a>
+          <a href="https://github.com/matheusz-nied/Memora/releases"
+            >Releases (APK)</a
+          >
           <a href="https://github.com/matheusz-nied/Memora">GitHub</a>
-          <a href="https://github.com/matheusz-nied/Memora/issues">Suporte</a>
+          <a href="https://github.com/matheusz-nied/Memora/issues"
+            >Reportar problema</a
+          >
           <a href="mailto:matheusz.nied@gmail.com">matheusz.nied@gmail.com</a>
         </nav>
       </div>
@@ -2973,7 +3881,7 @@
           "(prefers-reduced-motion: reduce)"
         ).matches;
 
-        /* ---- entradas no scroll + gráficos que animam ao aparecer ---- */
+        /* ---- 1. Reveal no scroll ---- */
         if ("IntersectionObserver" in window) {
           var io = new IntersectionObserver(
             function (entries) {
@@ -2983,22 +3891,22 @@
                 io.unobserve(e.target);
               });
             },
-            { threshold: 0.15, rootMargin: "0px 0px -6% 0px" }
+            { threshold: 0.14, rootMargin: "0px 0px -6% 0px" }
           );
           document
-            .querySelectorAll("[data-reveal], .curve, [data-bars]")
+            .querySelectorAll("[data-reveal], #fsrsCurve, [data-bars]")
             .forEach(function (el) {
               io.observe(el);
             });
         } else {
           document
-            .querySelectorAll("[data-reveal], .curve, [data-bars]")
+            .querySelectorAll("[data-reveal], #fsrsCurve, [data-bars]")
             .forEach(function (el) {
               el.classList.add("in");
             });
         }
 
-        /* ---- cabeçalho grudado + barra de progresso ---- */
+        /* ---- 2. Header sticky + progresso de rolagem ---- */
         var header = document.getElementById("header");
         var bar = document.getElementById("progress");
         var ticking = false;
@@ -3019,9 +3927,9 @@
         window.addEventListener("scroll", onScroll, { passive: true });
         onScroll();
 
-        /* ---- holofote nos cards do bento ---- */
+        /* ---- 3. Brilho nos cards do bento ---- */
         if (window.matchMedia("(hover: hover)").matches) {
-          document.querySelectorAll(".card").forEach(function (card) {
+          document.querySelectorAll(".bento-card").forEach(function (card) {
             card.addEventListener("pointermove", function (ev) {
               var r = card.getBoundingClientRect();
               card.style.setProperty(
@@ -3036,108 +3944,311 @@
           });
         }
 
-        /* ---- o card que vira ----
-           Três exemplos, com os mesmos rótulos de avaliação do app
-           (lib/features/study/study_text.dart). */
-        var deck = [
+        /* ---- 4. Flashcard interativo do Hero ---- */
+        var demoDeck = [
           {
             deck: "Cardiologia",
+            lang: "pt-BR",
             q: "O que dispara a fase 0 do potencial de ação no miócito cardíaco?",
             a: "A abertura rápida dos canais de sódio dependentes de voltagem, que despolariza a membrana e inverte o potencial.",
+            insight:
+              'Pense em "Fase 0 = Sódio Sobe rápido". O influxo de Na⁺ leva a célula de −90 mV para +20 mV num instante; os canais de cálcio lentos só dominam depois, no platô (fase 2).',
           },
           {
             deck: "Direito Constitucional",
+            lang: "pt-BR",
             q: "O que o art. 5º, LXIII, da CF/88 garante ao preso?",
             a: "O direito de permanecer calado, além da assistência da família e de advogado.",
+            insight:
+              "O direito ao silêncio deriva do princípio de não autoincriminação (nemo tenetur se detegere). O preso deve ser informado disso no momento da abordagem ou prisão.",
           },
           {
-            deck: "Espanhol",
-            q: "Como se diz “sentir saudade de alguém” em espanhol?",
-            a: "«Echar de menos a alguien» — ou, mais coloquial na América Latina, «extrañar a alguien».",
+            deck: "Inglês · EN-US",
+            lang: "en-US",
+            q: 'What does the idiom "to get the ball rolling" mean in a meeting?',
+            a: "Iniciar uma atividade ou discussão para dar impulso ao trabalho.",
+            insight:
+              'Exemplo pronto: "Let’s get the ball rolling on tomorrow’s launch." — útil em reuniões de equipe, sem soar rígido.',
           },
         ];
 
-        var card = document.getElementById("card");
-        var qText = document.getElementById("qText");
-        var aText = document.getElementById("aText");
+        var demoCard = document.getElementById("demoCard");
         var deckFront = document.getElementById("deckFront");
         var deckBack = document.getElementById("deckBack");
-        var flash = document.getElementById("flash");
-        var i = 0;
-        var busy = false;
+        var qText = document.getElementById("qText");
+        var aText = document.getElementById("aText");
+        var insightText = document.getElementById("insightText");
+        var insightBox = document.getElementById("insightBox");
+        var insightToggle = document.getElementById("insightToggle");
+        var insightBtnLabel = document.getElementById("insightBtnLabel");
+        var cardCounter = document.getElementById("cardCounter");
+        var cardStatus = document.getElementById("cardStatus");
+        var revealBtn = document.getElementById("revealBtn");
+        var dotBtns = document.querySelectorAll("[data-card-index]");
+        var ttsFront = document.getElementById("ttsFront");
+        var ttsBack = document.getElementById("ttsBack");
 
-        function flip() {
-          if (busy) return;
-          card.classList.toggle("flipped");
+        var currentIndex = 0;
+        var isBusy = false;
+
+        function setInsightOpen(open) {
+          insightBox.hidden = !open;
+          insightToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          insightBtnLabel.textContent = open
+            ? "Ocultar Insight da IA"
+            : "Ver Insight da IA";
         }
 
-        /* clicar em qualquer lugar do card gira; o botão "Toque para revelar"
-           cobre o teclado, e os botões de avaliação são a exceção */
-        card.addEventListener("click", function (ev) {
-          if (ev.target.closest(".rate")) return;
-          flip();
+        function renderCard(idx) {
+          currentIndex = idx;
+          var item = demoDeck[idx];
+          deckFront.textContent = item.deck;
+          deckBack.textContent = item.deck;
+          qText.textContent = item.q;
+          aText.textContent = item.a;
+          insightText.textContent = item.insight;
+          cardCounter.textContent = idx + 1 + " / " + demoDeck.length;
+          setInsightOpen(false);
+          dotBtns.forEach(function (btn, n) {
+            btn.setAttribute("aria-current", n === idx ? "true" : "false");
+          });
+        }
+
+        function flipCard() {
+          if (isBusy) return;
+          var flipped = demoCard.classList.toggle("flipped");
+          cardStatus.textContent = flipped
+            ? "Avalie o quanto você lembrou ou abra o Insight da IA"
+            : 'Clique no card ou em "Toque para revelar"';
+        }
+
+        revealBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          flipCard();
         });
 
-        document.querySelectorAll(".rate button").forEach(function (btn) {
+        demoCard
+          .querySelector(".fc-front")
+          .addEventListener("click", function (ev) {
+            if (ev.target.closest("button")) return;
+            flipCard();
+          });
+
+        insightToggle.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          setInsightOpen(insightBox.hidden);
+        });
+
+        dotBtns.forEach(function (btn) {
           btn.addEventListener("click", function () {
-            if (busy) return;
-            busy = true;
-
-            flash.textContent = "Próxima revisão em " + btn.dataset.i;
-            flash.classList.add("on");
-
+            if (isBusy) return;
+            var nextIdx = Number(btn.dataset.cardIndex);
+            if (nextIdx === currentIndex) return;
+            demoCard.classList.remove("flipped");
             setTimeout(
               function () {
-                card.classList.remove("flipped");
-                flash.classList.remove("on");
-
-                /* troca o conteúdo só depois que a face da frente voltou */
-                setTimeout(
-                  function () {
-                    i = (i + 1) % deck.length;
-                    qText.textContent = deck[i].q;
-                    aText.textContent = deck[i].a;
-                    deckFront.textContent = deck[i].deck;
-                    deckBack.textContent = deck[i].deck;
-                    busy = false;
-                  },
-                  reduce ? 0 : 420
-                );
+                renderCard(nextIdx);
+                cardStatus.textContent = 'Clique no card ou em "Toque para revelar"';
               },
-              reduce ? 200 : 950
+              reduce ? 0 : 180
             );
           });
         });
 
-        /* ---- inclinação leve do card seguindo o ponteiro ---- */
-        var stage = card.parentElement;
+        document.querySelectorAll(".rate-bar button").forEach(function (btn) {
+          btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (isBusy) return;
+            isBusy = true;
+            cardStatus.textContent = btn.dataset.msg;
+
+            setTimeout(
+              function () {
+                demoCard.classList.remove("flipped");
+                setTimeout(
+                  function () {
+                    renderCard((currentIndex + 1) % demoDeck.length);
+                    cardStatus.textContent =
+                      'Card avançado · toque para revelar a resposta';
+                    isBusy = false;
+                  },
+                  reduce ? 0 : 340
+                );
+              },
+              reduce ? 220 : 880
+            );
+          });
+        });
+
+        /* Leitura em voz alta (TTS real do navegador ou fallback visual) */
+        function speakText(text, lang, btn) {
+          btn.classList.add("speaking");
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            var utter = new SpeechSynthesisUtterance(text);
+            utter.lang = lang;
+            utter.onend = function () {
+              btn.classList.remove("speaking");
+            };
+            utter.onerror = function () {
+              btn.classList.remove("speaking");
+            };
+            window.speechSynthesis.speak(utter);
+            cardStatus.textContent = "Lendo em voz alta (" + lang + ")";
+          } else {
+            cardStatus.textContent =
+              "No app, a leitura usa a voz nativa (" + lang + ")";
+            setTimeout(function () {
+              btn.classList.remove("speaking");
+            }, 900);
+          }
+        }
+
+        ttsFront.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var item = demoDeck[currentIndex];
+          speakText(item.q, item.lang, ttsFront);
+        });
+
+        ttsBack.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var item = demoDeck[currentIndex];
+          speakText(item.a, item.lang, ttsBack);
+        });
+
+        /* Inclinação sutil seguindo o ponteiro (só na frente para não atrapalhar clique) */
+        var cardStage = demoCard.parentElement;
         if (!reduce && window.matchMedia("(hover: hover)").matches) {
-          stage.addEventListener("pointermove", function (ev) {
-            var r = stage.getBoundingClientRect();
+          cardStage.addEventListener("pointermove", function (ev) {
+            if (demoCard.classList.contains("flipped")) {
+              demoCard.style.setProperty("--ry", "0deg");
+              demoCard.style.setProperty("--rx", "0deg");
+              return;
+            }
+            var r = cardStage.getBoundingClientRect();
             var x = (ev.clientX - r.left) / r.width - 0.5;
             var y = (ev.clientY - r.top) / r.height - 0.5;
-            card.style.setProperty("--ry", x * 9 + "deg");
-            card.style.setProperty("--rx", -y * 9 + "deg");
+            demoCard.style.setProperty("--ry", x * 7 + "deg");
+            demoCard.style.setProperty("--rx", -y * 7 + "deg");
           });
-          stage.addEventListener("pointerleave", function () {
-            card.style.setProperty("--ry", "0deg");
-            card.style.setProperty("--rx", "0deg");
+          cardStage.addEventListener("pointerleave", function () {
+            demoCard.style.setProperty("--ry", "0deg");
+            demoCard.style.setProperty("--rx", "0deg");
           });
         }
 
-        /* ---- copiar os comandos ---- */
-        var copy = document.getElementById("copy");
-        copy.addEventListener("click", function () {
-          var text = document
-            .getElementById("cmds")
-            .innerText.replace(/^\$ /gm, "");
-          if (!navigator.clipboard) return;
-          navigator.clipboard.writeText(text.trim()).then(function () {
-            copy.textContent = "Copiado";
-            setTimeout(function () {
-              copy.textContent = "Copiar";
-            }, 1800);
+        /* ---- 5. Vitrine interativa em 4 abas ---- */
+        var tabButtons = Array.prototype.slice.call(
+          document.querySelectorAll('[role="tab"][data-view]')
+        );
+        var tabPanels = document.querySelectorAll(".app-view[role='tabpanel']");
+
+        function activateTab(tab) {
+          var targetId = tab.getAttribute("aria-controls");
+          tabButtons.forEach(function (b) {
+            b.setAttribute("aria-selected", b === tab ? "true" : "false");
           });
+          tabPanels.forEach(function (panel) {
+            panel.hidden = panel.id !== targetId;
+          });
+        }
+
+        tabButtons.forEach(function (tab, idx) {
+          tab.addEventListener("click", function () {
+            activateTab(tab);
+          });
+          tab.addEventListener("keydown", function (ev) {
+            if (ev.key === "ArrowDown" || ev.key === "ArrowRight") {
+              ev.preventDefault();
+              var next = tabButtons[(idx + 1) % tabButtons.length];
+              activateTab(next);
+              next.focus();
+            } else if (ev.key === "ArrowUp" || ev.key === "ArrowLeft") {
+              ev.preventDefault();
+              var prev =
+                tabButtons[(idx - 1 + tabButtons.length) % tabButtons.length];
+              activateTab(prev);
+              prev.focus();
+            }
+          });
+        });
+
+        /* ---- 6. Controles do gráfico FSRS-6 ---- */
+        var curveSvg = document.getElementById("fsrsCurve");
+        var modeFsrs = document.getElementById("modeFsrs");
+        var modeDecay = document.getElementById("modeDecay");
+        var milestoneBtns = document.querySelectorAll(".milestone-btn[data-m]");
+        var dots = curveSvg.querySelectorAll(".dot[data-m]");
+        var curveExplain = document.getElementById("curveExplain");
+
+        var milestoneCopy = [
+          '<strong>Dia 1 · Primeira revisão:</strong> o FSRS-6 testa o card antes de a curva despencar. Se você marcou "Não sei", ele volta na mesma sessão (3 a 10 cards adiante) sem punir seu ritmo de longo prazo.',
+          '<strong>Dia 4 · Estabilidade crescendo:</strong> se você respondeu "Bom", o algoritmo já estimou maior estabilidade da memória e alongou o intervalo automaticamente.',
+          '<strong>Dia 12 · Menos ruído na fila:</strong> cards fáceis deixam de ocupar seu tempo todo dia enquanto você foca apenas nos pontos em que costuma hesitar.',
+          '<strong>Dia 35 · Retenção sustentada:</strong> com poucas revisões rápidas no momento certo, a lembrança segue acima de 90% em vez de cair para perto de zero.',
+        ];
+
+        function selectMilestone(idx) {
+          milestoneBtns.forEach(function (btn) {
+            btn.setAttribute(
+              "aria-pressed",
+              Number(btn.dataset.m) === idx ? "true" : "false"
+            );
+          });
+          dots.forEach(function (dot) {
+            var active = Number(dot.dataset.m) === idx;
+            dot.classList.toggle("active", active);
+            dot.setAttribute("r", active ? "6.5" : "5");
+          });
+          curveSvg.classList.remove("focus-decay");
+          modeFsrs.setAttribute("aria-pressed", "true");
+          modeDecay.setAttribute("aria-pressed", "false");
+          curveExplain.innerHTML = milestoneCopy[idx];
+        }
+
+        milestoneBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            selectMilestone(Number(btn.dataset.m));
+          });
+        });
+
+        dots.forEach(function (dot) {
+          dot.addEventListener("click", function () {
+            selectMilestone(Number(dot.dataset.m));
+          });
+        });
+
+        modeFsrs.addEventListener("click", function () {
+          curveSvg.classList.remove("focus-decay");
+          modeFsrs.setAttribute("aria-pressed", "true");
+          modeDecay.setAttribute("aria-pressed", "false");
+          var activeBtn = document.querySelector(
+            '.milestone-btn[aria-pressed="true"]'
+          );
+          selectMilestone(activeBtn ? Number(activeBtn.dataset.m) : 0);
+        });
+
+        modeDecay.addEventListener("click", function () {
+          curveSvg.classList.add("focus-decay");
+          modeFsrs.setAttribute("aria-pressed", "false");
+          modeDecay.setAttribute("aria-pressed", "true");
+          curveExplain.innerHTML =
+            "<strong>Sem revisão espaçada:</strong> grande parte do que você leu hoje desaparece nos primeiros dias — obrigando você a reler o capítulo inteiro antes da prova.";
+        });
+
+        /* ---- 7. Copiar comando git/flutter ---- */
+        var copyBtn = document.getElementById("copyBtn");
+        var cloneCmd = document.getElementById("cloneCmd");
+        copyBtn.addEventListener("click", function () {
+          if (!navigator.clipboard) return;
+          navigator.clipboard
+            .writeText(cloneCmd.textContent.trim().replace(/\s+/g, " "))
+            .then(function () {
+              copyBtn.textContent = "Copiado";
+              setTimeout(function () {
+                copyBtn.textContent = "Copiar";
+              }, 1800);
+            });
         });
       })();
     </script>
