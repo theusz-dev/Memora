@@ -15,9 +15,13 @@ void main() {
   /// Quem pode escolher a implementação ativa. Qualquer outro arquivo
   /// alcançando um adaptador significa que a troca deixou de ser um ponto só.
   const allowedAdapterConsumers = {'lib/core/backend/gateway_providers.dart'};
+  const googleAuthorizationPackages = [
+    'package:google_sign_in/',
+    'package:google_identity_services_web/',
+  ];
 
-  /// SDKs de nuvem que o app não usa mais e não deve voltar a usar sem uma
-  /// decisão explícita. O app é local: sem contas, sem sync, sem servidor.
+  /// O app usa o Drive do usuário para entrega de conteúdo e não depende
+  /// de um serviço de banco ou de um backend próprio.
   const forbiddenPackages = [
     'supabase_flutter',
     'supabase',
@@ -71,10 +75,8 @@ void main() {
       reason:
           'Estes arquivos importam um SDK de nuvem:\n  '
           '${offenders.join('\n  ')}\n\n'
-          'O Memora é local: decks, cards e histórico ficam no aparelho, e a '
-          'única chamada que sai é para a DeepSeek, com a chave do usuário. '
-          'Voltar a depender de um backend é decisão de produto, não '
-          'consequência de um import.',
+          'As integrações autorizadas são DeepSeek e Google Drive. '
+          'Novos fornecedores exigem uma decisão de produto.',
     );
   });
 
@@ -83,12 +85,20 @@ void main() {
 
     for (final file in dartFiles) {
       final path = normalize(file.path);
+      final imports = importsOf(file);
+      if (!path.startsWith('${adapterDirectory}drive/') &&
+          imports.any(
+            (target) => googleAuthorizationPackages.any(target.startsWith),
+          )) {
+        offenders.add('$path -> Google OAuth');
+      }
+
       if (path.startsWith(adapterDirectory) ||
           allowedAdapterConsumers.contains(path)) {
         continue;
       }
 
-      if (importsOf(file).any((target) => target.contains('backend/local/'))) {
+      if (imports.any((target) => target.contains('backend/local/'))) {
         offenders.add(path);
       }
     }
@@ -114,7 +124,12 @@ void main() {
 
     for (final file in contractFiles) {
       final source = file.readAsStringSync().toLowerCase();
-      for (final vendor in const ['supabase', 'deepseek', 'syncfusion']) {
+      for (final vendor in const [
+        'supabase',
+        'deepseek',
+        'syncfusion',
+        'google',
+      ]) {
         expect(
           source.contains(vendor),
           isFalse,

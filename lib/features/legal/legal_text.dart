@@ -14,11 +14,11 @@ class LegalText {
   /// Versão do texto aceita pelo usuário. Incrementar quando a política mudar
   /// de forma relevante faz o aviso reaparecer, que é o que a LGPD espera de
   /// uma alteração material.
-  static const int acceptedVersion = 1;
+  static const int acceptedVersion = 2;
 
   static const String privacyTitle = 'Privacidade';
   static const String privacyHint =
-      'O que fica no aparelho e o que é enviado à IA.';
+      'Como os dados locais, a IA e o Google Drive funcionam.';
   static const String openPolicy = 'Ler a política de privacidade';
   static const String openPolicyFailed =
       'Não foi possível abrir a política. Acesse $privacyPolicyUrl pelo navegador.';
@@ -27,8 +27,9 @@ class LegalText {
   /// a entrada num app que não coleta nada seria teatro.
   static const String consent =
       'Ao continuar, você concorda com a política de privacidade. '
-      'Resumo: seus dados ficam neste aparelho; só o texto que você mandar '
-      'para a IA sai daqui, direto para a DeepSeek, com a sua chave.';
+      'Os dados do estudo ficam no aparelho. A IA envia o conteúdo solicitado '
+      'à DeepSeek. O Drive pode transferir decks e cards da Web para o '
+      'celular e disponibilizar na Web os títulos dos decks do celular.';
 
   // --- Conteúdo gerado por IA ---
 

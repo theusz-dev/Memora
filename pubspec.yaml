@@ -54,6 +54,8 @@ dependencies:
   # Chamada direta à DeepSeek no modo local. `dart:io` não serve: quebraria o
   # build web, que o app ainda suporta.
   http: ^1.5.0
+  google_identity_services_web: ^0.3.3+1
+  google_sign_in: ^7.2.0
   # Inflate puro em Dart, para descomprimir os streams do PDF. `dart:io` tem
   # zlib nativo, mas quebraria o build web; `archive` escolhe sozinho entre o
   # nativo e a implementação Dart conforme a plataforma.

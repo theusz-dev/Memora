@@ -2,7 +2,7 @@
 
 Você é um desenvolvedor Flutter sênior. **Memora** é uma plataforma de aprendizado com IA: decks de flashcards, geração via texto/PDF, estudo com autoavaliação, insights por card e chat com agente configurável por deck.
 
-**Plataformas:** Web, Android, iOS | **Backend:** nenhum (tudo no aparelho) | **IA:** DeepSeek-chat com chave do usuário. Offline-first no estudo. **Não avance de etapa sem confirmação explícita.**
+**Plataformas:** Web, Android, iOS | **Backend próprio:** nenhum | **IA:** DeepSeek-chat com chave do usuário. Offline-first no estudo. **Não avance de etapa sem confirmação explícita.**
 
 Referência visual em `memora_view_design/` — manter direção UX/design system, sem copiar literalmente.
 
@@ -10,12 +10,12 @@ Referência visual em `memora_view_design/` — manter direção UX/design syste
 
 Flutter, go_router, flutter_riverpod, Inter (assets), flutter_tts, file_picker, pdfx, shimmer, drift, drift_flutter, shared_preferences, connectivity_plus, http, syncfusion_flutter_pdf, url_launcher. Dev: drift_dev, build_runner.
 
-**Sem SDK de nuvem, contas ou sync.** Só fala com a API DeepSeek. `test/architecture/backend_boundary_test.dart` barra violação.
+**Integrações externas** são a DeepSeek e o Google Drive opcional. O Drive leva conteúdo publicado na Web ao celular e os títulos e IDs de decks do celular à biblioteca Web. O app usa a conta Google só para autorizar o Drive. `test/architecture/backend_boundary_test.dart` protege essa fronteira.
 
 ## Estrutura
 
 - `lib/core/` — constants, backend (contratos + `local/`), identity, theme, utils, widgets, database
-- `lib/features/` — onboarding, profile, decks, cards, generate, agent, study, backup
+- `lib/features/` — onboarding, profile, decks, cards, generate, agent, study, backup, drive_sync
 
 ## Regras invioláveis
 
@@ -23,25 +23,27 @@ Flutter, go_router, flutter_riverpod, Inter (assets), flutter_tts, file_picker, 
 2. Telas com dados remotos: loading → error → data
 3. Responsivo: `maxWidth: kContentMaxWidth` (≥640px); `Responsive.isMobile/isTablet/isDesktop`
 4. Inputs `fontSize: 16`; touch targets ≥48px; widgets >100 linhas → `widgets/` da feature
-5. **Local-first:** Drift é a fonte da verdade. Só gerar cards, chat e insight precisam de rede — cada um avisa sozinho. Não bloquear estudo offline
+5. **Local-first:** Drift é a fonte da verdade. Geração, chat, insight e transferência pelo Drive precisam de rede e informam o estado separadamente. Não bloquear estudo offline
 6. **Drift:** nunca editar `.g.dart` à mão. Após mudar tabelas:
    1. incrementar `AppDatabase.latestSchemaVersion`
    2. passo em `migration.onUpgrade` com `from` **e** `to`
    3. `dart run drift_dev schema dump lib/core/database/app_database.dart drift_schemas/`
    4. `dart run drift_dev schema generate --data-classes --companions drift_schemas/ test/drift/generated/`
    5. `dart run build_runner build --delete-conflicting-outputs`
-7. **Backend desacoplado:** features usam `AiGateway` / `PdfTextGateway`; só `gateway_providers.dart` escolhe a implementação. Fluxo: `UI → Repository → Contract → Gateway → API`
-8. Sem nuvem, telemetria ou analytics. Sem API key no código — só em `shared_preferences` via usuário
+7. **Backend desacoplado:** features usam contratos em `core/backend/contracts/`; só `gateway_providers.dart` escolhe a implementação. Fluxo: `UI → Repository → Contract → Gateway → API`
+8. Mantenha o estudo local. O envio da Web leva título, descrição, IDs e texto dos cards publicados. O catálogo do celular leva apenas títulos e IDs dos decks. Sem telemetria ou analytics. Sem API key no código — só em `shared_preferences` via usuário
 
 Constantes, tema e schema: ver `app_constants.dart`, `core/theme/` e `core/database/tables/`.
 
-## Dados (tudo no aparelho)
+## Dados
 
 | Dado | Onde |
 |---|---|
 | Decks, cards, reviews, chat | Drift (`deletedAt` = soft-delete real; reviews append-only) |
 | Identidade, chave IA, onboarding | `shared_preferences` |
-| Cópia externa | JSON via `BackupRepository` (import soma; conflito: `updatedAt` mais recente; respeita tombstones) |
+| Backup manual | JSON via `BackupRepository` (import soma; conflito: `updatedAt` mais recente; respeita tombstones) |
+| Envio Web → celular | Pacotes de criação publicados na pasta do Memora no Drive e importados pelos IDs originais |
+| Catálogo celular → Web | Títulos e IDs dos decks ativos sincronizados pelo Drive |
 
 `userId` em decks isola backups de instalações diferentes. DAOs: `Stream<>` para listas, `Future<>` para pontuais.
 
@@ -51,7 +53,7 @@ Prompts em `lib/core/ai/deepseek_prompts.dart`. Sempre `max_tokens` + teto de en
 
 ## Rotas e portão
 
-`/onboarding`, `/home`, `/settings/api-key`, `/settings/backup`, `/deck/:deckId` (+ `/study`, `/generate`, `/import`, `/cards/review`, `/chat`, `/agent-config`). Onboarding é o único portão (`kOnboardingKey`). Sem login.
+`/onboarding`, `/home`, `/settings/api-key`, `/settings/backup`, `/deck/:deckId` (+ `/study`, `/generate`, `/import`, `/cards/review`, `/chat`, `/agent-config`). Onboarding é o único portão (`kOnboardingKey`). A autorização do Drive é opcional.
 
 ## Features (essencial)
 

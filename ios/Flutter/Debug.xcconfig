@@ -1,2 +1,4 @@
 #include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"
 #include "Generated.xcconfig"
+MEMORA_GOOGLE_IOS_URL_SCHEME = memora-google-sign-in-disabled
+#include? "GoogleDrive.xcconfig"

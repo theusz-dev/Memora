@@ -70,7 +70,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         onDeleteDeck: (deck) =>
                             _confirmDeleteDeck(context: context, deck: deck),
                       ),
-                      ProfileTab(isDark: isDark),
+                      ProfileTab(
+                        isDark: isDark,
+                        onOpenDecksTab: () => _setTab(_decksTab),
+                      ),
                     ],
                   ),
                 ),

@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/backend/gateway_providers.dart';
 import 'core/constants/app_constants.dart';
 import 'core/constants/route_constants.dart';
 import 'core/theme/app_theme.dart';
@@ -12,6 +14,7 @@ import 'features/backup/backup_screen.dart';
 import 'features/decks/deck_screen.dart';
 import 'features/decks/home_screen.dart';
 import 'features/cards/card_import_screen.dart';
+import 'features/drive_sync/widgets/drive_sync_lifecycle.dart';
 import 'features/generate/card_review_args.dart';
 import 'features/generate/import_content_screen.dart';
 import 'features/generate/review_cards_screen.dart';
@@ -164,6 +167,9 @@ class MemoraApp extends ConsumerWidget {
       themeMode: themeMode,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
+      builder: !kIsWeb && ref.watch(deckTransferConfiguredProvider)
+          ? (context, child) => DriveSyncLifecycle(child: child!)
+          : null,
     );
   }
 }

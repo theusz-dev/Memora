@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/backend/gateway_providers.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimensions.dart';
@@ -9,6 +11,7 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_state.dart';
 import '../../../../core/widgets/glass_search_field.dart';
 import '../../../../core/widgets/loading_state.dart';
+import '../../../drive_sync/widgets/drive_catalog_button.dart';
 import '../../deck_model.dart';
 import '../../deck_repository.dart';
 import '../../deck_text.dart';
@@ -65,6 +68,21 @@ class _DecksLibraryTabState extends ConsumerState<DecksLibraryTab> {
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
+        if (kIsWeb && ref.watch(deckTransferConfiguredProvider))
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppDimensions.xl,
+              AppDimensions.md,
+              AppDimensions.xl,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: DriveCatalogButton(),
+              ),
+            ),
+          ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
             AppDimensions.xl,

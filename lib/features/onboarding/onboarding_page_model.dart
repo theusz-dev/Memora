@@ -22,11 +22,6 @@ class OnboardingText {
   static const String setupKey = 'Cadastrar minha chave';
   static const String skipKey = 'Depois, quero só criar cards';
 
-  /// A primeira impressão do app.
-  ///
-  /// Prometer o que ele não faz — conta, sync, IA inclusa — é o jeito mais
-  /// rápido de perder quem acabou de baixar. As quatro páginas dizem
-  /// exatamente o que existe.
   static const List<OnboardingPageModel> pages = [
     OnboardingPageModel(
       visualType: OnboardingVisualType.study,
@@ -47,11 +42,11 @@ class OnboardingText {
     ),
     OnboardingPageModel(
       visualType: OnboardingVisualType.privacy,
-      title: 'Seus dados não saem daqui',
-      titleAccent: 'não saem daqui',
+      title: 'Estude com seus dados locais',
+      titleAccent: 'dados locais',
       description:
-          'Sem conta, sem servidor, sem nuvem: decks, cards e histórico ficam '
-          'neste aparelho. Por isso, exporte um backup de vez em quando.',
+          'Decks, cards e histórico ficam neste aparelho. Você pode exportar '
+          'um backup e conectar o Drive para receber cards cadastrados na Web.',
     ),
     OnboardingPageModel(
       visualType: OnboardingVisualType.apiKey,

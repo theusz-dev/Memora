@@ -65,6 +65,9 @@ app.*.map.json
 /android/app/key.properties
 /android/*.jks
 
+# Credenciais OAuth baixadas do Google Cloud
+/client_secret_*.apps.googleusercontent.com.json
+
 # FVM Version Cache
 .fvm/
 

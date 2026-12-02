@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import 'app_backdrop.dart';
 
 /// Full-screen shell with the animated app backdrop behind content.
@@ -24,7 +25,7 @@ class ScaffoldShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: isDark ? AppColors.depthDark : AppColors.background,
       extendBody: extendBody,
       appBar: appBar,
       floatingActionButton: floatingActionButton,

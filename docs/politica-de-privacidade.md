@@ -5,17 +5,16 @@ title: Política de Privacidade
 
 # Política de Privacidade — Memora
 
-**Última atualização:** 8 de agosto de 2026
-**Versão do app a que se aplica:** 1.0.0 (modo local)
+**Última atualização:** 2 de dezembro de 2026
+**Versão do app a que se aplica:** versões com envio opcional pelo Google Drive
 
 ---
 
 ## Resumo
 
-O Memora não tem servidor, não tem conta de usuário e não coleta seus dados.
-Seus decks, cards e histórico de estudo ficam **apenas no seu aparelho**.
+O Memora guarda seus dados de estudo no aparelho. Você pode conectar uma conta Google para enviar decks e cards da Web ao celular e mostrar uma lista dos seus decks do celular na Web pelo Drive. O Memora funciona sem conta própria e sem servidor próprio.
 
-A única exceção é a inteligência artificial: quando você pede para gerar cards,
+Quando você pede à inteligência artificial para gerar cards,
 conversar com o agente ou ver um insight, o texto envolvido nessa operação é
 enviado para a **DeepSeek**, usando a chave de API que **você** cadastrou. Nós
 não intermediamos, não recebemos cópia e não vemos o conteúdo.
@@ -43,7 +42,7 @@ de fazer é verificável linha a linha, sem depender da nossa palavra.
 
 ---
 
-## 2. O que fica só no seu aparelho
+## 2. Armazenamento no aparelho
 
 Tudo isto é gravado no armazenamento privado do aplicativo e **nunca é
 transmitido para nós**:
@@ -58,9 +57,7 @@ transmitido para nós**:
   organizar os dados dentro do próprio aparelho. Ele não é enviado a lugar
   nenhum e não permite identificar você.
 
-Não há login, não há cadastro, não há e-mail, não há telemetria, não há
-analytics e não há publicidade. Nós não temos como saber que você instalou o
-aplicativo, quantas vezes o abriu ou o que estudou.
+O estudo dispensa login. Ao conectar o Drive no celular, o Memora guarda o e-mail e o identificador da conta Google no aparelho para identificar a conta vinculada. O Memora funciona sem telemetria, analytics ou publicidade.
 
 O backup automático do sistema operacional está **desativado** no Android
 (`allowBackup="false"`), justamente para que esses dados — inclusive a sua
@@ -111,13 +108,27 @@ política de privacidade dele (Google, Apple, Samsung ou outro).
 O aplicativo consulta o sistema operacional para saber se há conexão. É uma
 consulta local ao aparelho, sem requisição de rede e sem envio de dados.
 
-### 3.4 E nada além disso
+### 3.4 Envio opcional pelo Google Drive
 
-A DeepSeek é o **único** destino de rede do aplicativo. Não há servidor de
-analytics, de anúncios, de configuração remota nem de fontes: a tipografia
-usada na interface vem empacotada dentro do aplicativo, justamente para não
-haver uma conexão a mais. Instalado e sem a chave de IA cadastrada, o Memora
-não faz uma única requisição à internet.
+Ao escolher **Enviar para o celular** na Web, o Memora envia para a pasta de
+dados do próprio aplicativo no seu Google Drive os IDs, o título e a descrição
+do deck, e as frentes e versos dos cards do deck. O app mobile consulta essa
+pasta com a sua autorização e guarda uma cópia local dos decks e cards recebidos.
+Se o Drive estiver conectado no celular, o Memora também copia os títulos e os IDs
+dos decks ativos para que você possa escolher um deck na Web. O catálogo mantém
+o ID do deck para os cards enviados chegarem ao lugar certo.
+
+O histórico de estudo, o agendamento, as conversas, a chave da DeepSeek e o
+conteúdo dos cards criados no celular ficam no armazenamento local durante a
+sincronização pelo Drive.
+
+Na Web, o serviço de autorização do Google disponibiliza a conexão com o Drive.
+O Google processa os dados armazenados na sua conta conforme a sua política
+de privacidade. Você pode interromper a sincronização no perfil do Memora,
+revogar a autorização na conta Google e apagar os dados do aplicativo
+nas configurações do Drive.
+
+[Política de Privacidade do Google](https://policies.google.com/privacy)
 
 ---
 
@@ -161,7 +172,7 @@ cards conforme a seção 3.1.
 
 ## 7. Backup e portabilidade
 
-A tela de **Backup** exporta todo o seu conteúdo em um arquivo `.json` que
+A tela de **Backup** exporta decks, cards e revisões em um arquivo `.json` que
 **você** escolhe onde salvar. O arquivo não é criptografado e não é enviado a
 lugar nenhum: o destino é você quem define. Guarde-o com o mesmo cuidado que
 daria ao conteúdo original, especialmente se salvá-lo em um serviço de nuvem.
@@ -230,7 +241,7 @@ Você também pode reclamar à **Autoridade Nacional de Proteção de Dados (ANP
 
 Seus dados permanecem no aparelho pelo tempo que você quiser, e são apagados
 quando você os apaga ou desinstala o aplicativo. Não há retenção do nosso lado
-porque não há cópia do nosso lado.
+porque não há cópia do nosso lado. Os envios já feitos ao Drive ficam na sua conta Google até você apagar os dados do aplicativo no Drive.
 
 Mensagens de suporte são mantidas pelo tempo necessário para responder e para
 cumprir prazos legais aplicáveis.

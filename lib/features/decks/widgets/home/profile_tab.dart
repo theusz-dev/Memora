@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/ai/deepseek_key_store.dart';
+import '../../../../core/backend/gateway_providers.dart';
 import '../../../../core/constants/route_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimensions.dart';
@@ -13,6 +15,8 @@ import '../../../../core/utils/connectivity_service.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../../core/identity/device_user_id.dart';
 import '../../../backup/backup_text.dart';
+import '../../../drive_sync/widgets/drive_catalog_button.dart';
+import '../../../drive_sync/widgets/drive_sync_panel.dart';
 import '../../../legal/legal_links.dart';
 import '../../../legal/legal_text.dart';
 import '../../../profile/profile_text.dart';
@@ -22,7 +26,13 @@ import '../../../settings/api_key_text.dart';
 import '../../deck_repository.dart';
 
 class ProfileTab extends ConsumerWidget {
-  const ProfileTab({super.key, required this.isDark});
+  const ProfileTab({
+    super.key,
+    required this.isDark,
+    required this.onOpenDecksTab,
+  });
+
+  final VoidCallback onOpenDecksTab;
 
   final bool isDark;
 
@@ -55,6 +65,14 @@ class ProfileTab extends ConsumerWidget {
                     isDark: isDark,
                   ),
                   const SizedBox(height: AppDimensions.xl),
+
+                  if (ref.watch(deckTransferConfiguredProvider)) ...[
+                    if (kIsWeb)
+                      DriveCatalogButton(onSynced: onOpenDecksTab)
+                    else
+                      DriveSyncPanel(isDark: isDark),
+                    const SizedBox(height: AppDimensions.lg),
+                  ],
 
                   // Live Interactive Stats Grid Row
                   Row(
