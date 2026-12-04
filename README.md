@@ -1,41 +1,10 @@
 # Memora
 
-**Flashcards com repetição espaçada e um tutor de IA configurável por deck.**
+O Memora é um app de flashcards para criar decks, estudar offline e revisar cada card de acordo com a dificuldade. Você pode cadastrar as perguntas e respostas no navegador e estudar no celular. A IA é opcional e ajuda a gerar cards a partir de textos ou PDFs, explicar uma resposta e tirar dúvidas com o tutor do deck.
 
-Crie decks, gere cards a partir de texto ou PDF, estude com auto-avaliação, peça insights por card e converse com um agente tutor — tudo no mesmo app. Android, iOS e web.
+[Abrir o Memora Web](https://memora-web.matheustae.workers.dev/) · [Baixar o APK para Android](https://github.com/matheusz-nied/Memora/releases)
 
----
-
-## Baixar
-
-**Site oficial:** [matheusz-nied.github.io/Memora](https://matheusz-nied.github.io/Memora/)
-
-Lá você encontra os links de download, a política de privacidade e suporte.
-
-| Plataforma | Onde baixar |
-|---|---|
-| **Android** | [GitHub Releases](https://github.com/matheusz-nied/Memora/releases) (APK) · Google Play *(em breve)* |
-| **iOS** | App Store *(em breve)* |
-| **Web** | Em breve no site |
-
-> O histórico de estudo fica no aparelho. O Google Drive é opcional. Ele leva os decks e cards enviados pela Web ao celular e disponibiliza à Web uma lista com títulos dos decks do celular. Os pedidos de IA vão direto à DeepSeek com a sua chave. O Memora funciona sem conta própria, servidor próprio ou telemetria.
-
----
-
-## O que o app faz
-
-- **Decks e cards** — organize o que quer aprender em baralhos com título, descrição e agente tutor próprio.
-- **Geração com IA** — cole um texto ou envie um PDF e receba flashcards prontos para revisar antes de salvar.
-- **Estudo offline** — repetição espaçada simplificada (Não sei / Difícil / Bom / Fácil), TTS no idioma do deck e sessão completa sem internet.
-- **Insights por card** — explicação aprofundada gerada uma vez e guardada para sempre.
-- **Chat com o tutor** — pratique inglês, biologia, programação ou qualquer tema com um agente configurável por deck.
-- **Backup** — exporte e importe um `.json` para recuperar decks, cards e revisões se trocar de aparelho.
-
-Para usar geração, chat e insights, cadastre sua chave da [DeepSeek](https://platform.deepseek.com/) no fim do onboarding. Sem ela o app funciona normalmente para criar decks, estudar e fazer backup — só as funções de IA ficam indisponíveis.
-
----
-
-## Telas
+Mais informações e canais de distribuição estão no [site oficial](https://matheusz-nied.github.io/Memora/).
 
 <p align="center">
   <img src="docs/screenshots/onboarding.png" alt="Onboarding" width="180" />
@@ -45,71 +14,48 @@ Para usar geração, chat e insights, cadastre sua chave da [DeepSeek](https://p
   <img src="docs/screenshots/chat.png" alt="Chat com tutor" width="180" />
 </p>
 
----
+## Tecnologias
 
-## Como foi construído
+| Tecnologia | Papel no projeto |
+| --- | --- |
+| Flutter e Dart | Interface para Android, iOS e Web, com Riverpod para estado e go_router para navegação. |
+| Drift e SQLite | Armazenamento local dos decks, cards, revisões e conversas com o tutor. |
+| FSRS e flutter_tts | Agendamento das revisões e leitura dos cards em voz alta. |
+| DeepSeek | Geração de cards, explicações e chat com a chave de API do usuário. O texto de PDFs é extraído no aparelho. |
+| Google Drive API | Transferência opcional de conteúdo entre navegador e celular, autorizada pela conta Google. |
 
-Resumo técnico para quem quiser entender o projeto antes de abrir o código.
+## Como usar
 
-**Flutter** em três plataformas (Android, iOS, web), com **Riverpod** para estado, **go_router** para navegação e **Drift** como banco local offline-first — toda escrita vai primeiro para o aparelho.
+Você pode começar a estudar assim que concluir a apresentação inicial. A chave de IA e a conexão com o Drive são opcionais.
 
-A IA roda via **DeepSeek** com a chave do próprio usuário; nada passa por servidor nosso. PDFs são lidos no dispositivo; o chat e os insights também saem direto do app para a API.
+1. **Crie um deck.** Abra a aba **Decks**, toque em **+** e dê um nome ao tema que vai estudar.
+2. **Adicione cards.** Abra o deck e toque em **+**. Escreva a pergunta na frente e a resposta no verso. Se já tiver material em JSON, use a opção de importação no menu de criação.
+3. **Estude.** Toque em **Estudar Agora**, tente responder e vire o card. Avalie sua resposta com **Não sei**, **Difícil**, **Bom** ou **Fácil**. O Memora usa essa avaliação para agendar a próxima revisão.
 
-**Persistência local.** Drift é a fonte da verdade. O Google Drive leva o conteúdo cadastrado na Web para o celular e disponibiliza o catálogo local de decks na Web. O backup JSON guarda o histórico de estudo.
+### Estudar com o tutor e gerar cards
 
-Design system próprio (`AppColors`, `AppTypography`, `AppDimensions`), textos centralizados por feature, CI com testes e análise estática. Código aberto sob licença MIT.
+Cadastre sua chave no fim da apresentação inicial ou em **Perfil → Chave da DeepSeek**. Os recursos de IA usam internet e enviam o conteúdo da solicitação diretamente à DeepSeek. [Obter uma chave da DeepSeek](https://platform.deepseek.com/)
 
-Detalhes de arquitetura, schema do banco e regras de contribuição: [`AGENTS.md`](AGENTS.md).
+- **Gerar IA** permite colar suas anotações ou selecionar um PDF. Revise as perguntas e respostas sugeridas antes de adicioná-las ao deck.
+- **Tutor IA** abre uma conversa sobre o tema do deck. Em **Configurar**, você pode ajustar o idioma e o nível do tutor para aquele assunto.
+- **Durante o estudo**, peça uma explicação para o card que gerou dúvida. Depois de salva, ela fica disponível para consulta offline. Você também pode ouvir o card em voz alta.
 
----
+### Cadastrar na Web e estudar no celular
 
-## Enviar decks da Web para o celular
+1. No celular, abra **Perfil → Google Drive**, conecte sua conta e toque em **Sincronizar agora** para disponibilizar os títulos dos seus decks na Web.
+2. No navegador, clique em **Sincronizar com o Google Drive** e autorize a mesma conta. Na aba **Decks**, abra um deck existente ou crie um novo.
+3. Adicione os cards e clique em **Enviar para o celular**. Ao abrir o app ou voltar a ele com internet, os novos cards aparecem no deck correspondente.
 
-No celular, abra **Perfil → Google Drive** e conecte sua conta Google. O celular disponibiliza à Web os títulos e IDs dos decks. Na Web, abra **Sincronizar com o Google Drive**, autorize a mesma conta e abra o deck pela aba **Decks**. Você também pode criar um deck novo na Web.
+Do celular para a Web, o Drive envia os títulos e identificadores dos decks. Da Web para o celular, cada envio acrescenta os cards novos ao deck correspondente. Para alterar um card já recebido, edite-o no celular.
 
-Cadastre os cards e escolha **Enviar para o celular**. O celular busca novos decks e cards ao abrir o Memora, voltar ao app ou recuperar a conexão. O perfil oferece **Sincronizar agora** para atualizar a lista e buscar novos cards imediatamente.
+### Fazer backup e trocar de aparelho
 
-O envio acrescenta decks e cards pelos IDs originais. Revisões e exclusões locais são preservadas. Edite no aparelho os decks e cards que já tiver recebido. Exporte um backup JSON do celular para guardar o progresso de estudo.
+O histórico de estudo fica no aparelho. Para guardá-lo ou trocar de celular, exporte um arquivo JSON em **Perfil → Backup dos seus dados** e restaure-o pelo mesmo menu no novo aparelho.
 
-### Configurar o Google Drive para desenvolvimento
+## Privacidade, suporte e licença
 
-A integração foi verificada com Flutter 3.44.9.
+O Memora funciona sem conta própria ou telemetria. Para relatar um problema, abra uma issue ou escreva para matheusz.nied@gmail.com.
 
-1. Em um projeto Google Cloud, habilite a Drive API, configure a tela de consentimento e solicite o escopo `https://www.googleapis.com/auth/drive.appdata`. Em modo de teste, cadastre os e-mails que vão autorizar o acesso.
-2. Crie clientes OAuth Web, Android e iOS no mesmo projeto. No cliente Web, informe a origem HTTPS da publicação e a origem local usada nos testes, por exemplo `http://localhost:7357`. No Android, cadastre `app.theusz.dev.memora` com o SHA-1 do certificado usado no build. Cadastre o certificado de assinatura da Play para os builds distribuídos pela loja.
-3. No iOS, crie `ios/Flutter/GoogleDrive.xcconfig` com `MEMORA_GOOGLE_IOS_URL_SCHEME = com.googleusercontent.apps.123-abc`, substituindo o exemplo pelo identificador invertido do cliente iOS. Compile com `--dart-define=MEMORA_GOOGLE_IOS_CLIENT_ID=<cliente-iOS>`. Para Android e Web, compile com `--dart-define=MEMORA_GOOGLE_WEB_CLIENT_ID=<cliente-Web>`. Use os IDs públicos dos clientes OAuth.
+[Política de privacidade](https://matheusz-nied.github.io/Memora/politica-de-privacidade) · [Suporte](https://github.com/matheusz-nied/Memora/issues) · [Licença MIT do código](LICENSE)
 
-Teste a Web em uma porta fixa, cadastrada na origem autorizada:
-
-```bash
-flutter run -d chrome --web-hostname=localhost --web-port=7357 --dart-define=MEMORA_GOOGLE_WEB_CLIENT_ID=SEU_ID_WEB
-```
-
-### Publicar o Flutter Web
-
-Gere a pasta estática `build/web`:
-
-```bash
-flutter build web --release --dart-define=MEMORA_GOOGLE_WEB_CLIENT_ID=SEU_ID_WEB
-```
-
-Publique a pasta na raiz de um site estático. No Cloudflare Workers Static Assets, use o envio de arquivos estáticos e cadastre a origem HTTPS final no cliente OAuth Web. Se usar GitHub Pages em um subdiretório, acrescente o argumento `--base-href=/NOME_DO_REPO/` ao build.
-
-- [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/get-started/)
-- [Flutter Web em subdiretório](https://docs.flutter.dev/ui/navigation/url-strategies#hosting-a-flutter-app-at-a-non-root-location)
-- [Configuração OAuth por plataforma](https://developers.google.com/identity/siwg/best-practices)
-
-## Privacidade e suporte
-
-- [Política de Privacidade](https://matheusz-nied.github.io/Memora/politica-de-privacidade)
-- Dúvidas, erros e sugestões: [issues no GitHub](https://github.com/matheusz-nied/Memora/issues) ou matheusz.nied@gmail.com
-
----
-
-## Licença
-
-O código do Memora está sob a licença [MIT](LICENSE).
-
-Todas as dependências de runtime são livres (MIT, BSD ou Apache-2.0), sem registro nem licença de uso. A extração de texto de PDF é feita por um extrator próprio, em `lib/core/backend/local/pdf/` — Dart puro, sem binário nativo e igual nas três plataformas.
-
-Os mockups em `memora_view_design/` são referência visual gerada no Stitch e não fazem parte do software licenciado acima.
+Os mockups em `memora_view_design/` são referências visuais e ficam fora da licença do código.
