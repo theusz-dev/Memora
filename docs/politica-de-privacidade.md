@@ -27,7 +27,7 @@ onde.
 ## 1. Quem é o controlador dos dados
 
 **Matheus Nied** — pessoa física, desenvolvedor independente
-GitHub: [@matheusz-nied](https://github.com/matheusz-nied)
+GitHub: [@theusz-dev](https://github.com/theusz-dev)
 Contato para assuntos de privacidade: **matheusz.nied@gmail.com**
 
 Para os fins da Lei Geral de Proteção de Dados (Lei 13.709/2018), este é o
@@ -36,7 +36,7 @@ remoto, o tratamento realizado pelo controlador é mínimo — está descrito na
 seção 4.
 
 O Memora é um projeto de código aberto. O código-fonte completo está em
-<https://github.com/matheusz-nied/Memora> e pode ser auditado por qualquer
+<https://github.com/theusz-dev/Memora> e pode ser auditado por qualquer
 pessoa: tudo o que esta política afirma sobre o que o aplicativo faz ou deixa
 de fazer é verificável linha a linha, sem depender da nossa palavra.
 
@@ -303,4 +303,4 @@ aplicativo avisará você antes que a mudança entre em vigor.
 **Matheus Nied** — **matheusz.nied@gmail.com**
 
 Dúvidas técnicas, relatos de erro e sugestões também são bem-vindos como
-issues públicas em <https://github.com/matheusz-nied/Memora/issues>.
+issues públicas em <https://github.com/theusz-dev/Memora/issues>.

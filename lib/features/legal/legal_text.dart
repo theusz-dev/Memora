@@ -6,7 +6,7 @@ class LegalText {
   /// Store e da App Store: uma vez submetido, mudá-lo exige reenviar o app
   /// para revisão, então esta constante não muda sem esse custo.
   static const String privacyPolicyUrl =
-      'https://matheusz-nied.github.io/Memora/politica-de-privacidade.html';
+      'https://theusz-dev.github.io/Memora/politica-de-privacidade.html';
 
   /// Para onde vai um relato de conteúdo problemático gerado pela IA.
   static const String contactEmail = 'matheusz.nied@gmail.com';

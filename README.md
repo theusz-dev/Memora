@@ -2,9 +2,9 @@
 
 O Memora é um app de flashcards para criar decks, estudar offline e revisar cada card de acordo com a dificuldade. Você pode cadastrar as perguntas e respostas no navegador e estudar no celular, com tudo sincronizado pelo seu Google Drive. A IA é opcional e ajuda a gerar cards a partir de textos ou PDFs, explicar uma resposta e tirar dúvidas com o tutor do deck.
 
-[Abrir o Memora Web](https://memora-web.matheustae.workers.dev/) · [Baixar o APK para Android](https://github.com/matheusz-nied/Memora/releases)
+[Abrir o Memora Web](https://memora-web.matheustae.workers.dev/) · [Baixar o APK para Android](https://github.com/theusz-dev/Memora/releases)
 
-Mais informações e canais de distribuição estão no [site oficial](https://matheusz-nied.github.io/Memora/).
+Mais informações e canais de distribuição estão no [site oficial](https://theusz-dev.github.io/Memora/).
 
 <p align="center">
   <img src="docs/screenshots/onboarding.png" alt="Onboarding" width="180" />
@@ -59,6 +59,6 @@ Com o Drive conectado, basta instalar o Memora no novo aparelho e conectar a mes
 
 O Memora funciona sem conta própria ou telemetria. Para relatar um problema, abra uma issue ou escreva para matheusz.nied@gmail.com.
 
-[Política de privacidade](https://matheusz-nied.github.io/Memora/politica-de-privacidade) · [Suporte](https://github.com/matheusz-nied/Memora/issues) · [Licença MIT do código](LICENSE)
+[Política de privacidade](https://theusz-dev.github.io/Memora/politica-de-privacidade) · [Suporte](https://github.com/theusz-dev/Memora/issues) · [Licença MIT do código](LICENSE)
 
 Os mockups em `memora_view_design/` são referências visuais e ficam fora da licença do código.

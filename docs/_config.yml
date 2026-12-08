@@ -4,7 +4,7 @@
 # a branch → main → /docs). Só o que está nesta pasta é publicado; o restante
 # do repositório continua sendo apenas código.
 #
-# URL: https://matheusz-nied.github.io/Memora/
+# URL: https://theusz-dev.github.io/Memora/
 
 title: Memora
 description: Flashcards com repetição espaçada e IA — seus dados ficam no seu aparelho.
@@ -13,7 +13,7 @@ theme: jekyll-theme-cayman
 # Endereço canônico das páginas legais. As lojas exigem uma URL estável: uma
 # vez submetida à Play Store e à App Store, mudá-la significa reenviar o app
 # para revisão.
-url: https://matheusz-nied.github.io
+url: https://theusz-dev.github.io
 baseurl: /Memora
 
 exclude:
