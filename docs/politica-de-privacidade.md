@@ -5,14 +5,14 @@ title: Política de Privacidade
 
 # Política de Privacidade — Memora
 
-**Última atualização:** 2 de dezembro de 2026
-**Versão do app a que se aplica:** versões com envio opcional pelo Google Drive
+**Última atualização:** 8 de dezembro de 2026
+**Versão do app a que se aplica:** versões com sincronização opcional pelo Google Drive
 
 ---
 
 ## Resumo
 
-O Memora guarda seus dados de estudo no aparelho. Você pode conectar uma conta Google para enviar decks e cards da Web ao celular e mostrar uma lista dos seus decks do celular na Web pelo Drive. O Memora funciona sem conta própria e sem servidor próprio.
+O Memora guarda seus dados de estudo no aparelho. Você pode conectar uma conta Google para sincronizar tudo entre os seus aparelhos pelo seu Google Drive: decks, cards, histórico de estudo, conversas com o agente, a chave da DeepSeek e o tema. O Memora funciona sem conta própria e sem servidor próprio.
 
 Quando você pede à inteligência artificial para gerar cards,
 conversar com o agente ou ver um insight, o texto envolvido nessa operação é
@@ -45,7 +45,8 @@ de fazer é verificável linha a linha, sem depender da nossa palavra.
 ## 2. Armazenamento no aparelho
 
 Tudo isto é gravado no armazenamento privado do aplicativo e **nunca é
-transmitido para nós**:
+transmitido para nós**. Se você conectar o Google Drive, uma cópia vai para a
+sua própria conta Google, conforme a seção 3.4:
 
 - Seus decks, cards, frentes, versos e insights salvos
 - Todo o seu histórico de estudo: cada revisão, a nota que você deu, os
@@ -57,7 +58,7 @@ transmitido para nós**:
   organizar os dados dentro do próprio aparelho. Ele não é enviado a lugar
   nenhum e não permite identificar você.
 
-O estudo dispensa login. Ao conectar o Drive no celular, o Memora guarda o e-mail e o identificador da conta Google no aparelho para identificar a conta vinculada. O Memora funciona sem telemetria, analytics ou publicidade.
+O estudo dispensa login. Ao conectar o Drive, o Memora guarda o e-mail e o identificador da conta Google no aparelho para identificar a conta vinculada. O Memora funciona sem telemetria, analytics ou publicidade.
 
 O backup automático do sistema operacional está **desativado** no Android
 (`allowBackup="false"`), justamente para que esses dados — inclusive a sua
@@ -108,19 +109,25 @@ política de privacidade dele (Google, Apple, Samsung ou outro).
 O aplicativo consulta o sistema operacional para saber se há conexão. É uma
 consulta local ao aparelho, sem requisição de rede e sem envio de dados.
 
-### 3.4 Envio opcional pelo Google Drive
+### 3.4 Sincronização opcional pelo Google Drive
 
-Ao escolher **Enviar para o celular** na Web, o Memora envia para a pasta de
-dados do próprio aplicativo no seu Google Drive os IDs, o título e a descrição
-do deck, e as frentes e versos dos cards do deck. O app mobile consulta essa
-pasta com a sua autorização e guarda uma cópia local dos decks e cards recebidos.
-Se o Drive estiver conectado no celular, o Memora também copia os títulos e os IDs
-dos decks ativos para que você possa escolher um deck na Web. O catálogo mantém
-o ID do deck para os cards enviados chegarem ao lugar certo.
+Se você conectar uma conta Google, o Memora mantém todos os seus aparelhos
+com o mesmo conteúdo. Cada aparelho grava na pasta de dados do próprio
+aplicativo no seu Google Drive (uma área oculta, que só o Memora acessa e que
+não aparece em "Meu Drive"):
 
-O histórico de estudo, o agendamento, as conversas, a chave da DeepSeek e o
-conteúdo dos cards criados no celular ficam no armazenamento local durante a
-sincronização pelo Drive.
+- um arquivo por deck, com o deck, a configuração do agente, os cards, os
+  insights, o histórico de revisões, as conversas com o agente e a marcação do
+  que você apagou;
+- um arquivo de configurações, com a **chave de API da DeepSeek** e o tema.
+
+Os arquivos ficam compactados, mas **não são criptografados**: quem tiver
+acesso à sua conta Google pode lê-los. Cada aparelho lê os arquivos dos
+outros e junta o conteúdo ao que tem localmente. A sincronização acontece
+quando você abre o app, volta a ele, recupera a conexão ou altera algum dado.
+
+A permissão pedida ao Google (`drive.appdata`) dá acesso apenas a essa pasta,
+e não aos seus outros arquivos do Drive.
 
 Na Web, o serviço de autorização do Google disponibiliza a conexão com o Drive.
 O Google processa os dados armazenados na sua conta conforme a sua política
@@ -152,12 +159,15 @@ Isso significa que ela está protegida do acesso de outros aplicativos pelo
 isolamento do sistema operacional, mas **não está criptografada**: alguém com
 acesso físico e privilégio de root/jailbreak no aparelho poderia lê-la.
 
-A chave nunca é enviada a nós. Ela viaja apenas do seu aparelho para a
-DeepSeek, por HTTPS, para autenticar as suas próprias requisições. Todo o
+A chave nunca é enviada a nós. Ela viaja do seu aparelho para a DeepSeek, por
+HTTPS, para autenticar as suas próprias requisições. Se o Google Drive estiver
+conectado, uma cópia também fica na pasta do aplicativo no seu Drive, para os
+seus outros aparelhos a usarem (seção 3.4). Todo o
 consumo é cobrado na sua conta DeepSeek, e você pode revogar a chave a qualquer
 momento no painel deles.
 
 Você pode remover a chave do aplicativo em **Perfil → Chave da IA → Remover**.
+Com o Drive conectado, a remoção também chega aos outros aparelhos.
 
 ---
 
@@ -241,7 +251,9 @@ Você também pode reclamar à **Autoridade Nacional de Proteção de Dados (ANP
 
 Seus dados permanecem no aparelho pelo tempo que você quiser, e são apagados
 quando você os apaga ou desinstala o aplicativo. Não há retenção do nosso lado
-porque não há cópia do nosso lado. Os envios já feitos ao Drive ficam na sua conta Google até você apagar os dados do aplicativo no Drive.
+porque não há cópia do nosso lado. Com o Drive conectado, a cópia sincronizada
+fica na sua conta Google até você apagar os dados ocultos do aplicativo nas
+configurações do Drive (**Configurações → Gerenciar apps → Memora**).
 
 Mensagens de suporte são mantidas pelo tempo necessário para responder e para
 cumprir prazos legais aplicáveis.
@@ -263,7 +275,8 @@ O aplicativo se apoia no isolamento de armazenamento do sistema operacional,
 usa HTTPS em todas as requisições e mantém desativado o backup automático da
 plataforma. Não podemos, contudo, proteger dados contra alguém com acesso
 físico e privilegiado ao seu aparelho — mantenha a tela bloqueada e o sistema
-atualizado.
+atualizado. Se você usa a sincronização, a cópia no Drive fica tão protegida
+quanto a sua conta Google: use uma senha forte e a verificação em duas etapas.
 
 ---
 

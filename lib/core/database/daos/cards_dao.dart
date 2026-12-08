@@ -49,6 +49,14 @@ class CardsDao extends DatabaseAccessor<AppDatabase> with _$CardsDaoMixin {
         .get();
   }
 
+  /// Inclui os apagados: a sincronização precisa levar as tombstones.
+  Future<List<LocalCard>> getCardsForDeckIncludingDeleted(String deckId) {
+    return (select(cardsTable)
+          ..where((table) => table.deckId.equals(deckId))
+          ..orderBy([(table) => OrderingTerm.asc(table.id)]))
+        .get();
+  }
+
   Future<LocalCard?> getCardById(String id) {
     return (select(cardsTable)
           ..where((table) => table.id.equals(id) & table.deletedAt.isNull()))

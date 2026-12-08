@@ -24,8 +24,11 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 
   Future<void> setMode(ThemeMode mode) async {
     state = mode;
-    await ref
-        .read(sharedPreferencesProvider)
-        .setString(AppConstants.kThemeModeKey, mode.name);
+    final preferences = ref.read(sharedPreferencesProvider);
+    await preferences.setString(AppConstants.kThemeModeKey, mode.name);
+    await preferences.setInt(
+      AppConstants.kThemeModeUpdatedAtKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
   }
 }

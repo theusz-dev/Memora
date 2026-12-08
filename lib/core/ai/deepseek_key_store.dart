@@ -11,6 +11,10 @@ import '../storage/preferences_provider.dart';
 class DeepSeekKeyNotifier extends Notifier<String?> {
   static const String storageKey = 'deepseek_api_key';
 
+  /// Quando a chave mudou neste aparelho (epoch ms), para a sincronização
+  /// saber qual aparelho tem a versão mais recente.
+  static const String updatedAtKey = 'deepseek_api_key_updated_at';
+
   @override
   String? build() =>
       _normalize(ref.watch(sharedPreferencesProvider).getString(storageKey));
@@ -24,12 +28,21 @@ class DeepSeekKeyNotifier extends Notifier<String?> {
     } else {
       await preferences.setString(storageKey, normalized);
     }
+    await preferences.setInt(
+      updatedAtKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
 
     state = normalized;
   }
 
   Future<void> clear() async {
-    await ref.read(sharedPreferencesProvider).remove(storageKey);
+    final preferences = ref.read(sharedPreferencesProvider);
+    await preferences.remove(storageKey);
+    await preferences.setInt(
+      updatedAtKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
     state = null;
   }
 

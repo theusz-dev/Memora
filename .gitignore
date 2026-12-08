@@ -75,3 +75,6 @@ app.*.map.json
 # acabou aqui uma vez. Repositório público: nada de config de ferramenta com
 # credencial dentro.
 /orbit-config.json
+
+# Configuração local do build (IDs OAuth do Drive)
+/dart_defines.local.json

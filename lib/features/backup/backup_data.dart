@@ -72,6 +72,11 @@ BackupData decodeBackup(String source) {
     );
   }
 
+  return backupFromJson(parsed);
+}
+
+/// Valida um backup já decodificado de JSON — ver [decodeBackup].
+BackupData backupFromJson(Object? parsed) {
   if (parsed is! Map<String, dynamic>) {
     throw const BackupException('Arquivo inválido: conteúdo inesperado.');
   }

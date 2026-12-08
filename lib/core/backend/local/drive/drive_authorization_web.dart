@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:google_identity_services_web/oauth2.dart' as gis;
+import 'package:http/http.dart' as http;
 
 import '../../contracts/deck_transfer_gateway.dart';
 
@@ -54,9 +56,44 @@ class _WebDriveAuthorization implements DeckTransferAuthorization {
       return null;
     }
 
+    final user = await _user(token);
+    if (user == null) {
+      return null;
+    }
+
     final seconds = response.expires_in ?? 0;
     _expiresAt = DateTime.now().add(Duration(seconds: seconds - 30));
-    return _session = DeckTransferSession(accessToken: token);
+    return _session = DeckTransferSession(
+      accessToken: token,
+      accountId: user.id,
+      email: user.email,
+    );
+  }
+
+  /// Identifica a conta: o token do navegador não diz de quem é, e a
+  /// sincronização guarda o estado por conta.
+  Future<({String id, String email})?> _user(String token) async {
+    try {
+      final response = await http
+          .get(
+            Uri.https('www.googleapis.com', '/drive/v3/about', {
+              'fields': 'user(permissionId,emailAddress)',
+            }),
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(const Duration(seconds: 30));
+      if (response.statusCode != 200) {
+        return null;
+      }
+      final user =
+          (jsonDecode(response.body) as Map<String, dynamic>)['user'] as Map;
+      return (
+        id: user['permissionId'] as String,
+        email: user['emailAddress'] as String,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   @override

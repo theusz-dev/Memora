@@ -1,22 +1,40 @@
 abstract interface class DeckTransferGateway {
-  Future<void> publish(String payload, {required String accessToken});
-
+  /// Packages from the retired Web → phone transfer, read once by the
+  /// migration to full sync.
   Stream<String> listPackageIds({required String accessToken});
 
-  Future<String> readPackage(String id, {required String accessToken});
+  /// Deck catalogs from the retired phone → Web listing, read once by the
+  /// migration to full sync.
+  Stream<String> listCatalogIds({required String accessToken});
 
-  Future<String> reserveCatalogId({required String accessToken});
+  Future<String> readFile(String id, {required String accessToken});
 
-  /// Returns false when an existing catalog is no longer present.
-  Future<bool> saveCatalog(
+  /// Reserves an ID so a retried creation reuses it instead of duplicating.
+  Future<String> reserveFileId({required String accessToken});
+
+  /// Writes one of this installation's sync snapshots.
+  ///
+  /// [name] is only used when the file is created. Returns false when an
+  /// existing snapshot is no longer present.
+  Future<bool> saveSnapshot(
     String id,
-    String payload, {
+    List<int> content, {
+    required String name,
     required String accessToken,
     required bool create,
   });
 
-  Stream<String> listCatalogIds({required String accessToken});
+  /// Lists every installation's sync snapshots, this one's included.
+  Stream<SyncSnapshotFile> listSnapshots({required String accessToken});
+
+  Future<List<int>> readSnapshot(String id, {required String accessToken});
 }
+
+/// A sync snapshot stored in Drive.
+///
+/// [checksum] changes whenever the content does, so an unchanged snapshot
+/// does not need to be downloaded again.
+typedef SyncSnapshotFile = ({String id, String checksum});
 
 abstract interface class DeckTransferAuthorization {
   Future<DeckTransferSession?> request({required bool interactive});

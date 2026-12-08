@@ -20,7 +20,7 @@ void main() {
     'package:google_identity_services_web/',
   ];
 
-  /// O app usa o Drive do usuário para entrega de conteúdo e não depende
+  /// O app usa o Drive do usuário para sincronizar os aparelhos e não depende
   /// de um serviço de banco ou de um backend próprio.
   const forbiddenPackages = [
     'supabase_flutter',

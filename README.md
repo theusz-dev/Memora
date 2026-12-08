@@ -1,6 +1,6 @@
 # Memora
 
-O Memora é um app de flashcards para criar decks, estudar offline e revisar cada card de acordo com a dificuldade. Você pode cadastrar as perguntas e respostas no navegador e estudar no celular. A IA é opcional e ajuda a gerar cards a partir de textos ou PDFs, explicar uma resposta e tirar dúvidas com o tutor do deck.
+O Memora é um app de flashcards para criar decks, estudar offline e revisar cada card de acordo com a dificuldade. Você pode cadastrar as perguntas e respostas no navegador e estudar no celular, com tudo sincronizado pelo seu Google Drive. A IA é opcional e ajuda a gerar cards a partir de textos ou PDFs, explicar uma resposta e tirar dúvidas com o tutor do deck.
 
 [Abrir o Memora Web](https://memora-web.matheustae.workers.dev/) · [Baixar o APK para Android](https://github.com/matheusz-nied/Memora/releases)
 
@@ -22,7 +22,7 @@ Mais informações e canais de distribuição estão no [site oficial](https://m
 | Drift e SQLite | Armazenamento local dos decks, cards, revisões e conversas com o tutor. |
 | FSRS e flutter_tts | Agendamento das revisões e leitura dos cards em voz alta. |
 | DeepSeek | Geração de cards, explicações e chat com a chave de API do usuário. O texto de PDFs é extraído no aparelho. |
-| Google Drive API | Transferência opcional de conteúdo entre navegador e celular, autorizada pela conta Google. |
+| Google Drive API | Sincronização opcional de tudo entre os aparelhos, na pasta privada do app no Drive do usuário. |
 
 ## Como usar
 
@@ -40,17 +40,20 @@ Cadastre sua chave no fim da apresentação inicial ou em **Perfil → Chave da 
 - **Tutor IA** abre uma conversa sobre o tema do deck. Em **Configurar**, você pode ajustar o idioma e o nível do tutor para aquele assunto.
 - **Durante o estudo**, peça uma explicação para o card que gerou dúvida. Depois de salva, ela fica disponível para consulta offline. Você também pode ouvir o card em voz alta.
 
-### Cadastrar na Web e estudar no celular
+### Usar no celular e na Web
 
-1. No celular, abra **Perfil → Google Drive**, conecte sua conta e toque em **Sincronizar agora** para disponibilizar os títulos dos seus decks na Web.
-2. No navegador, clique em **Sincronizar com o Google Drive** e autorize a mesma conta. Na aba **Decks**, abra um deck existente ou crie um novo.
-3. Adicione os cards e clique em **Enviar para o celular**. Ao abrir o app ou voltar a ele com internet, os novos cards aparecem no deck correspondente.
+A versão Web fica em [memora-web.matheustae.workers.dev](https://memora-web.matheustae.workers.dev).
 
-Do celular para a Web, o Drive envia os títulos e identificadores dos decks. Da Web para o celular, cada envio acrescenta os cards novos ao deck correspondente. Para alterar um card já recebido, edite-o no celular.
+1. Em cada aparelho, abra **Perfil → Google Drive** e conecte a mesma conta Google.
+2. Pronto: decks, cards, progresso de estudo, conversas com o tutor, a chave da IA e o tema ficam iguais em todos os aparelhos. O app sincroniza ao abrir, ao voltar a ele, quando a internet volta e logo depois de cada alteração. O botão **Sincronizar agora** força uma sincronização.
+
+O estudo continua funcionando offline: o que você fizer sem internet é enviado quando a conexão voltar. Se o mesmo card for editado em dois aparelhos, vale a edição mais recente; as revisões dos dois se somam. Na Web, depois de recarregar a página, toque em **Reconectar Google Drive** para autorizar de novo.
+
+Os arquivos ficam numa pasta oculta do seu Drive, que só o Memora acessa. Para apagá-los, use **Configurações → Gerenciar apps → Memora** no Google Drive pela Web.
 
 ### Fazer backup e trocar de aparelho
 
-O histórico de estudo fica no aparelho. Para guardá-lo ou trocar de celular, exporte um arquivo JSON em **Perfil → Backup dos seus dados** e restaure-o pelo mesmo menu no novo aparelho.
+Com o Drive conectado, basta instalar o Memora no novo aparelho e conectar a mesma conta. Sem o Drive, exporte um arquivo JSON em **Perfil → Backup dos seus dados** e restaure-o pelo mesmo menu no novo aparelho.
 
 ## Privacidade, suporte e licença
 

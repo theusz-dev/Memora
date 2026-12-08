@@ -29,6 +29,13 @@ class DriveSyncPanel extends ConsumerWidget {
           Text(DriveSyncText.title, style: AppTypography.headingMedium),
           const SizedBox(height: AppDimensions.sm),
           Text(account?.email ?? DriveSyncText.setup),
+          if (account != null && state.lastSyncedAt != null) ...[
+            const SizedBox(height: AppDimensions.xs),
+            Text(
+              DriveSyncText.lastSynced(state.lastSyncedAt!),
+              style: AppTypography.bodySmall,
+            ),
+          ],
           if (state.message case final message?) ...[
             const SizedBox(height: AppDimensions.sm),
             Text(message),

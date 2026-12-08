@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,7 +11,6 @@ import '../../../../core/widgets/error_state.dart';
 import '../../../../core/widgets/loading_state.dart';
 import '../../../../core/widgets/neon_button.dart';
 import '../../../backup/widgets/backup_reminder_card.dart';
-import '../../../drive_sync/widgets/drive_catalog_button.dart';
 import '../../../drive_sync/widgets/drive_sync_panel.dart';
 import '../../../settings/widgets/missing_api_key_card.dart';
 import '../../../stats/widgets/study_stats_card.dart';
@@ -59,13 +57,7 @@ class DashboardTab extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppDimensions.xxl),
                   if (ref.watch(deckTransferConfiguredProvider)) ...[
-                    if (kIsWeb)
-                      SizedBox(
-                        width: double.infinity,
-                        child: DriveCatalogButton(onSynced: onOpenDecksTab),
-                      )
-                    else
-                      DriveSyncPanel(isDark: isDark),
+                    DriveSyncPanel(isDark: isDark),
                     const SizedBox(height: AppDimensions.lg),
                   ],
                   decksAsync.when(

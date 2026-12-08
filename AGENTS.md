@@ -10,7 +10,7 @@ Referência visual em `memora_view_design/` — manter direção UX/design syste
 
 Flutter, go_router, flutter_riverpod, Inter (assets), flutter_tts, file_picker, pdfx, shimmer, drift, drift_flutter, shared_preferences, connectivity_plus, http, syncfusion_flutter_pdf, url_launcher. Dev: drift_dev, build_runner.
 
-**Integrações externas** são a DeepSeek e o Google Drive opcional. O Drive leva conteúdo publicado na Web ao celular e os títulos e IDs de decks do celular à biblioteca Web. O app usa a conta Google só para autorizar o Drive. `test/architecture/backend_boundary_test.dart` protege essa fronteira.
+**Integrações externas** são a DeepSeek e o Google Drive opcional. O Drive sincroniza tudo entre os aparelhos da mesma conta Google (celular, Web, tablet). O app usa a conta Google só para autorizar o Drive. `test/architecture/backend_boundary_test.dart` protege essa fronteira.
 
 ## Estrutura
 
@@ -23,7 +23,7 @@ Flutter, go_router, flutter_riverpod, Inter (assets), flutter_tts, file_picker, 
 2. Telas com dados remotos: loading → error → data
 3. Responsivo: `maxWidth: kContentMaxWidth` (≥640px); `Responsive.isMobile/isTablet/isDesktop`
 4. Inputs `fontSize: 16`; touch targets ≥48px; widgets >100 linhas → `widgets/` da feature
-5. **Local-first:** Drift é a fonte da verdade. Geração, chat, insight e transferência pelo Drive precisam de rede e informam o estado separadamente. Não bloquear estudo offline
+5. **Local-first:** Drift é a fonte da verdade. Geração, chat, insight e sincronização pelo Drive precisam de rede e informam o estado separadamente. Não bloquear estudo offline
 6. **Drift:** nunca editar `.g.dart` à mão. Após mudar tabelas:
    1. incrementar `AppDatabase.latestSchemaVersion`
    2. passo em `migration.onUpgrade` com `from` **e** `to`
@@ -31,7 +31,7 @@ Flutter, go_router, flutter_riverpod, Inter (assets), flutter_tts, file_picker, 
    4. `dart run drift_dev schema generate --data-classes --companions drift_schemas/ test/drift/generated/`
    5. `dart run build_runner build --delete-conflicting-outputs`
 7. **Backend desacoplado:** features usam contratos em `core/backend/contracts/`; só `gateway_providers.dart` escolhe a implementação. Fluxo: `UI → Repository → Contract → Gateway → API`
-8. Mantenha o estudo local. O envio da Web leva título, descrição, IDs e texto dos cards publicados. O catálogo do celular leva apenas títulos e IDs dos decks. Sem telemetria ou analytics. Sem API key no código — só em `shared_preferences` via usuário
+8. O estudo funciona sem rede. Com o Drive conectado, cada instalação guarda na pasta privada do app (`appDataFolder`) um arquivo por deck (deck, cards, revisões, conversas, tombstones) e um de configurações (chave da DeepSeek e tema), e lê os dos outros aparelhos. Nada vai para servidor próprio. Sem telemetria ou analytics. Sem API key no código — só em `shared_preferences` via usuário
 
 Constantes, tema e schema: ver `app_constants.dart`, `core/theme/` e `core/database/tables/`.
 
@@ -40,10 +40,9 @@ Constantes, tema e schema: ver `app_constants.dart`, `core/theme/` e `core/datab
 | Dado | Onde |
 |---|---|
 | Decks, cards, reviews, chat | Drift (`deletedAt` = soft-delete real; reviews append-only) |
-| Identidade, chave IA, onboarding | `shared_preferences` |
-| Backup manual | JSON via `BackupRepository` (import soma; conflito: `updatedAt` mais recente; respeita tombstones) |
-| Envio Web → celular | Pacotes de criação publicados na pasta do Memora no Drive e importados pelos IDs originais |
-| Catálogo celular → Web | Títulos e IDs dos decks ativos sincronizados pelo Drive |
+| Identidade, chave IA, onboarding | `shared_preferences` (chave e tema guardam quando mudaram, para a sincronização) |
+| Backup manual | JSON via `BackupRepository` (import soma; conflito: `updatedAt` mais recente, empate pelo `createdAt` mais antigo; respeita tombstones) |
+| Sincronização | `SyncRepository`: arquivos gzip `memora-sync-v1_<instalação>_<deck\|settings>.json` no Drive; baixa os dos outros aparelhos, mescla com as regras do backup e envia só o que mudou |
 
 `userId` em decks isola backups de instalações diferentes. DAOs: `Stream<>` para listas, `Future<>` para pontuais.
 
@@ -54,6 +53,16 @@ Prompts em `lib/core/ai/deepseek_prompts.dart`. Sempre `max_tokens` + teto de en
 ## Rotas e portão
 
 `/onboarding`, `/home`, `/settings/api-key`, `/settings/backup`, `/deck/:deckId` (+ `/study`, `/generate`, `/import`, `/cards/review`, `/chat`, `/agent-config`). Onboarding é o único portão (`kOnboardingKey`). A autorização do Drive é opcional.
+
+**Sincronização:** `DriveSyncLifecycle` sincroniza ao abrir, ao voltar ao app, ao reconectar e 10 s após qualquer escrita no Drift. Na Web o token não renova sozinho: depois de recarregar, o painel pede reconexão.
+
+## Publicação
+
+| Onde | Como |
+|---|---|
+| Web — https://memora-web.matheustae.workers.dev | `scripts/gerar-web.sh` gera `build/web` com o client ID OAuth da Web. O dono publica à mão no Cloudflare (Workers & Pages → `memora-web`), enviando **a pasta** `build/web` ou um `.zip` dela, nunca os arquivos soltos. Rotas usam `#/`, sem configuração de servidor. A origem precisa estar autorizada no client OAuth da Web no Google Cloud |
+| iPhone (conta Apple gratuita) | `scripts/instalar-iphone.sh` instala por cima e mantém os dados; renovar a cada 7 dias; nunca apagar o app. Client ID iOS em `dart_defines.local.json` e esquema de URL em `ios/Flutter/GoogleDrive.xcconfig` (ambos fora do git) |
+| Páginas legais | GitHub Pages a partir de `docs/` na `main` (ver `docs/_config.yml`) |
 
 ## Features (essencial)
 

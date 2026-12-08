@@ -43,4 +43,7 @@ class AppConstants {
   static const double kContentMaxWidth = 640.0;
   static const String kOnboardingKey = 'onboarding_complete';
   static const String kThemeModeKey = 'theme_mode';
+
+  /// Quando o tema mudou neste aparelho (epoch ms), para a sincronização.
+  static const String kThemeModeUpdatedAtKey = 'theme_mode_updated_at';
 }

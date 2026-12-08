@@ -78,13 +78,6 @@ String _text(Object? value) {
 
 typedef CatalogDeck = ({String id, String title});
 
-String encodeDeckCatalog(Iterable<CatalogDeck> decks) => jsonEncode({
-  'version': 1,
-  'decks': [
-    for (final deck in decks) {'id': deck.id, 'title': deck.title},
-  ],
-});
-
 List<CatalogDeck> decodeDeckCatalog(String source) {
   final data = _object(jsonDecode(source));
   final decks = data['decks'];

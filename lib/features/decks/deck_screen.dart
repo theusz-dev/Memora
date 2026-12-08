@@ -1,9 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/backend/gateway_providers.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/route_constants.dart';
 import '../../core/theme/app_colors.dart';
@@ -24,7 +22,6 @@ import '../cards/card_repository.dart';
 import '../cards/card_text.dart';
 import '../cards/widgets/card_form_modal.dart';
 import '../cards/widgets/card_list_item.dart';
-import '../drive_sync/widgets/drive_publish_button.dart';
 import '../study/study_text.dart';
 import 'deck_card_counts_provider.dart';
 import 'deck_model.dart';
@@ -176,8 +173,6 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
                           isOnline: isOnline,
                           isDark: isDark,
                         ),
-                        if (kIsWeb && ref.watch(deckTransferConfiguredProvider))
-                          DrivePublishButton(deckId: deck.id),
                         const SizedBox(height: AppDimensions.xl),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -60,6 +60,16 @@ class DecksDao extends DatabaseAccessor<AppDatabase> with _$DecksDaoMixin {
         .get();
   }
 
+  /// Inclui os apagados: a sincronização precisa levar as tombstones.
+  Future<List<LocalDeck>> getAllDecksIncludingDeleted({
+    required String userId,
+  }) {
+    return (select(decksTable)
+          ..where((table) => table.userId.equals(userId))
+          ..orderBy([(table) => OrderingTerm.asc(table.id)]))
+        .get();
+  }
+
   Future<LocalDeck?> getDeckById(String id) {
     return (select(decksTable)
           ..where((table) => table.id.equals(id) & table.deletedAt.isNull()))

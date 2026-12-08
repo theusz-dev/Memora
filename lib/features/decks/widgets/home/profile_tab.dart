@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +14,6 @@ import '../../../../core/utils/connectivity_service.dart';
 import '../../../../core/utils/responsive.dart';
 import '../../../../core/identity/device_user_id.dart';
 import '../../../backup/backup_text.dart';
-import '../../../drive_sync/widgets/drive_catalog_button.dart';
 import '../../../drive_sync/widgets/drive_sync_panel.dart';
 import '../../../legal/legal_links.dart';
 import '../../../legal/legal_text.dart';
@@ -67,10 +65,7 @@ class ProfileTab extends ConsumerWidget {
                   const SizedBox(height: AppDimensions.xl),
 
                   if (ref.watch(deckTransferConfiguredProvider)) ...[
-                    if (kIsWeb)
-                      DriveCatalogButton(onSynced: onOpenDecksTab)
-                    else
-                      DriveSyncPanel(isDark: isDark),
+                    DriveSyncPanel(isDark: isDark),
                     const SizedBox(height: AppDimensions.lg),
                   ],
 

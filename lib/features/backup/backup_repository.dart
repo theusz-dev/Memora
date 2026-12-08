@@ -68,17 +68,31 @@ class BackupRepository {
   ///    backup velho não pode desfazer o estudo feito depois dele. A comparação
   ///    enxerga também o que foi apagado: apagar é uma edição como outra
   ///    qualquer, e ignorar a tombstone ressuscitaria o que o usuário tirou.
+  ///    No empate, vence o `createdAt` mais antigo — o original, e não uma
+  ///    cópia — para dois aparelhos escolherem a mesma versão.
   /// 3. Os decks são re-atribuídos ao usuário atual: o `userId` do arquivo é
   ///    de outra instalação, e mantê-lo deixaria os decks invisíveis.
-  Future<BackupSummary> applyImport(String source) async {
-    final backup = decodeBackup(source);
+  Future<BackupSummary> applyImport(String source) async =>
+      applyBackup(decodeBackup(source));
 
+  /// Aplica um backup já lido, com as regras de [applyImport].
+  ///
+  /// Roda numa transação só: além de não deixar um import pela metade, gravar
+  /// linha a linha fora dela fazia um ano de revisões levar mais de 10 s.
+  Future<BackupSummary> applyBackup(BackupData backup) =>
+      _database.transaction(() => _apply(backup));
+
+  Future<BackupSummary> _apply(BackupData backup) async {
     var importedDecks = 0;
     for (final deck in backup.decks) {
       final existing = await _database.decksDao.getDeckByIdIncludingDeleted(
         deck.id,
       );
-      if (existing != null && existing.updatedAt >= deck.updatedAt) {
+      if (existing != null &&
+          _keepsExisting(
+            (existing.updatedAt, existing.createdAt),
+            (deck.updatedAt, deck.createdAt),
+          )) {
         continue;
       }
 
@@ -106,7 +120,11 @@ class BackupRepository {
       final existing = await _database.cardsDao.getCardByIdIncludingDeleted(
         card.id,
       );
-      if (existing != null && existing.updatedAt >= card.updatedAt) {
+      if (existing != null &&
+          _keepsExisting(
+            (existing.updatedAt, existing.createdAt),
+            (card.updatedAt, card.createdAt),
+          )) {
         continue;
       }
 
@@ -169,4 +187,9 @@ class BackupRepository {
       reviews: importedReviews,
     );
   }
+
+  /// Compara `(updatedAt, createdAt)` — ver a regra 2 de [applyImport].
+  bool _keepsExisting((int, int) existing, (int, int) incoming) =>
+      existing.$1 > incoming.$1 ||
+      (existing.$1 == incoming.$1 && existing.$2 <= incoming.$2);
 }

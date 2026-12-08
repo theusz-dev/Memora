@@ -10,18 +10,17 @@ class GoogleDriveDeckGateway implements DeckTransferGateway {
   static const _folder = 'appDataFolder';
   static const _packageName = 'memora-deck-transfer-v1.json';
   static const _catalogName = 'memora-deck-catalog-v1.json';
+  // Os arquivos de sincronização têm nomes diferentes (instalação e deck),
+  // então a listagem os encontra por esta propriedade, e não pelo nome.
+  static const _snapshotTag = 'memora';
+  static const _snapshotTagValue = 'sync-v1';
   static const _host = 'www.googleapis.com';
   static const _timeout = Duration(seconds: 30);
 
   final http.Client _client;
 
   @override
-  Future<void> publish(String payload, {required String accessToken}) async {
-    _check(await _createFile(_packageName, payload, accessToken));
-  }
-
-  @override
-  Future<String> reserveCatalogId({required String accessToken}) async {
+  Future<String> reserveFileId({required String accessToken}) async {
     final response = await _client
         .get(
           Uri.https(_host, '/drive/v3/files/generateIds', {
@@ -36,26 +35,47 @@ class GoogleDriveDeckGateway implements DeckTransferGateway {
   }
 
   @override
-  Future<bool> saveCatalog(
+  Future<bool> saveSnapshot(
     String id,
-    String payload, {
+    List<int> content, {
+    required String name,
     required String accessToken,
     required bool create,
   }) async {
     if (create) {
-      final response = await _createFile(
-        _catalogName,
-        payload,
-        accessToken,
-        id: id,
-      );
+      // Cria só os metadados e envia o conteúdo depois: o gzip é binário e
+      // poderia conter a fronteira de um corpo multipart.
+      final response = await _client
+          .post(
+            Uri.https(_host, '/drive/v3/files', {'fields': 'id'}),
+            headers: {
+              ..._authorization(accessToken),
+              'Content-Type': 'application/json; charset=UTF-8',
+            },
+            body: jsonEncode({
+              'id': id,
+              'name': name,
+              'parents': [_folder],
+              'mimeType': 'application/gzip',
+              'appProperties': {_snapshotTag: _snapshotTagValue},
+            }),
+          )
+          .timeout(_timeout);
+      // 409: a criação já chegou ao Drive numa tentativa anterior.
       if (response.statusCode != 409) {
         _check(response);
-        return true;
       }
-      // A criação com este ID já chegou ao Drive numa tentativa anterior.
     }
+    return _upload(id, content, 'application/gzip', accessToken);
+  }
 
+  /// Returns false when the file is no longer present.
+  Future<bool> _upload(
+    String id,
+    List<int> content,
+    String contentType,
+    String accessToken,
+  ) async {
     final response = await _client
         .patch(
           Uri.https(
@@ -65,9 +85,9 @@ class GoogleDriveDeckGateway implements DeckTransferGateway {
           ),
           headers: {
             ..._authorization(accessToken),
-            'Content-Type': 'application/json; charset=UTF-8',
+            'Content-Type': contentType,
           },
-          body: utf8.encode(payload),
+          body: content,
         )
         .timeout(_timeout);
     if (response.statusCode == 404) {
@@ -77,55 +97,36 @@ class GoogleDriveDeckGateway implements DeckTransferGateway {
     return true;
   }
 
-  Future<http.Response> _createFile(
-    String name,
-    String payload,
-    String accessToken, {
-    String? id,
-  }) {
-    // JSON cannot contain a literal CRLF in a string, so this MIME boundary
-    // cannot appear at the start of a line inside either JSON part.
-    const boundary = 'memora_deck_transfer';
-    final metadata = jsonEncode({
-      if (id != null) 'id': id,
-      'name': name,
-      'parents': [_folder],
-      'mimeType': 'application/json',
-    });
-    final body =
-        '--$boundary\r\n'
-        'Content-Type: application/json; charset=UTF-8\r\n\r\n'
-        '$metadata\r\n'
-        '--$boundary\r\n'
-        'Content-Type: application/json; charset=UTF-8\r\n\r\n'
-        '$payload\r\n'
-        '--$boundary--\r\n';
-
-    return _client
-        .post(
-          Uri.https(_host, '/upload/drive/v3/files', {
-            'uploadType': 'multipart',
-            'fields': 'id',
-          }),
-          headers: {
-            ..._authorization(accessToken),
-            'Content-Type': 'multipart/related; boundary=$boundary',
-          },
-          body: utf8.encode(body),
-        )
-        .timeout(_timeout);
-  }
+  @override
+  Stream<String> listPackageIds({required String accessToken}) => _listFiles(
+    "name = '$_packageName'",
+    accessToken,
+    orderBy: 'createdTime',
+  ).map((file) => file['id'] as String);
 
   @override
-  Stream<String> listPackageIds({required String accessToken}) =>
-      _listIds(_packageName, accessToken, orderBy: 'createdTime');
+  Stream<String> listCatalogIds({required String accessToken}) => _listFiles(
+    "name = '$_catalogName'",
+    accessToken,
+    orderBy: 'modifiedTime desc',
+  ).map((file) => file['id'] as String);
 
   @override
-  Stream<String> listCatalogIds({required String accessToken}) =>
-      _listIds(_catalogName, accessToken, orderBy: 'modifiedTime desc');
+  Stream<SyncSnapshotFile> listSnapshots({required String accessToken}) =>
+      _listFiles(
+        "appProperties has { key='$_snapshotTag' and "
+        "value='$_snapshotTagValue' }",
+        accessToken,
+        orderBy: 'createdTime',
+      ).map(
+        (file) => (
+          id: file['id'] as String,
+          checksum: file['md5Checksum'] as String? ?? '',
+        ),
+      );
 
-  Stream<String> _listIds(
-    String name,
+  Stream<Map<String, dynamic>> _listFiles(
+    String query,
     String accessToken, {
     required String orderBy,
   }) async* {
@@ -135,8 +136,8 @@ class GoogleDriveDeckGateway implements DeckTransferGateway {
           .get(
             Uri.https(_host, '/drive/v3/files', {
               'spaces': _folder,
-              'q': "name = '$name' and trashed = false",
-              'fields': 'nextPageToken,files(id)',
+              'q': '$query and trashed = false',
+              'fields': 'nextPageToken,files(id,md5Checksum)',
               'orderBy': orderBy,
               'pageSize': '100',
               if (pageToken != null) 'pageToken': pageToken,
@@ -147,14 +148,21 @@ class GoogleDriveDeckGateway implements DeckTransferGateway {
       _check(response);
       final page = _json(response);
       for (final file in page['files'] as List? ?? const []) {
-        yield (file as Map)['id'] as String;
+        yield file as Map<String, dynamic>;
       }
       pageToken = page['nextPageToken'] as String?;
     } while (pageToken != null);
   }
 
   @override
-  Future<String> readPackage(String id, {required String accessToken}) async {
+  Future<String> readFile(String id, {required String accessToken}) async =>
+      utf8.decode(await readSnapshot(id, accessToken: accessToken));
+
+  @override
+  Future<List<int>> readSnapshot(
+    String id, {
+    required String accessToken,
+  }) async {
     final response = await _client
         .get(
           Uri.https(_host, '/drive/v3/files/${Uri.encodeComponent(id)}', {
@@ -164,7 +172,7 @@ class GoogleDriveDeckGateway implements DeckTransferGateway {
         )
         .timeout(_timeout);
     _check(response);
-    return utf8.decode(response.bodyBytes);
+    return response.bodyBytes;
   }
 
   Map<String, dynamic> _json(http.Response response) =>
