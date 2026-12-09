@@ -84,7 +84,7 @@ class AppearanceTile extends ConsumerWidget {
       maxDialogWidth: 420,
       wrapDialogSurface: true,
       builder: (sheetContext) => Consumer(
-        builder: (context, sheetRef, child) => Padding(
+        builder: (context, sheetRef, child) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             AppDimensions.lg,
             isWebDesktop ? AppDimensions.xl : 0,
