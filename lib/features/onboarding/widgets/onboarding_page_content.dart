@@ -21,11 +21,9 @@ class OnboardingPageContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secondaryColor =
-        isDark ? AppColors.textSecDark : AppColors.textSecondary;
-    final primaryTextColor =
-        isDark ? AppColors.textPrimaryDark : AppColors.textPrimary;
-    final accentColor = isDark ? AppColors.neonCyan : AppColors.primary;
+    final secondaryColor = AppColors.textSecondary;
+    final primaryTextColor = AppColors.textPrimary;
+    final accentColor = isDark ? AppColors.accent : AppColors.primary;
 
     return LayoutBuilder(
       builder: (context, constraints) {

@@ -78,10 +78,73 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isWebDesktop = Responsive.isWebDesktop(context);
+
+    final chatColumn = Column(
+      children: [
+        // Offline banner
+        if (!isOnline)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppDimensions.lg,
+              AppDimensions.sm,
+              AppDimensions.lg,
+              0,
+            ),
+            child: OfflineBanner(message: AgentText.offline),
+          ),
+
+        // Messages area
+        Expanded(child: _buildBody(agentName)),
+
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppDimensions.lg),
+          child: AiDisclaimerNote(showReport: false),
+        ),
+
+        // Message limit warning
+        if (_isAtLimit)
+          _MessageLimitBanner(onNewConversation: _startNewConversation),
+
+        // Send error
+        if (_sendError != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.lg,
+              vertical: AppDimensions.xs,
+            ),
+            child: Text(
+              _sendError!,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppColors.error),
+            ),
+          ),
+
+        // Input bar
+        Padding(
+          padding: isWebDesktop
+              ? const EdgeInsets.fromLTRB(
+                  AppDimensions.lg,
+                  AppDimensions.sm,
+                  AppDimensions.lg,
+                  AppDimensions.lg,
+                )
+              : EdgeInsets.zero,
+          child: ChatInputBar(
+            isDark: isDark,
+            controller: _inputController,
+            enabled: isOnline && !_isAtLimit,
+            isSending: _isSending,
+            onSend: _sendMessage,
+          ),
+        ),
+      ],
+    );
 
     return ScaffoldShell(
       isDark: isDark,
-      extendBody: true,
+      extendBody: !isWebDesktop,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -129,59 +192,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         ],
       ),
-      body: Responsive.constrainedContent(
-        child: Column(
-          children: [
-            // Offline banner
-            if (!isOnline)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppDimensions.lg,
-                  AppDimensions.sm,
-                  AppDimensions.lg,
-                  0,
-                ),
-                child: const OfflineBanner(message: AgentText.offline),
+      body: isWebDesktop
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppDimensions.xl,
+                AppDimensions.xs,
+                AppDimensions.xl,
+                AppDimensions.xl,
               ),
-
-            // Messages area
-            Expanded(child: _buildBody(agentName)),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppDimensions.lg),
-              child: const AiDisclaimerNote(showReport: false),
-            ),
-
-            // Message limit warning
-            if (_isAtLimit)
-              _MessageLimitBanner(onNewConversation: _startNewConversation),
-
-            // Send error
-            if (_sendError != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimensions.lg,
-                  vertical: AppDimensions.xs,
-                ),
-                child: Text(
-                  _sendError!,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: AppColors.error),
+              child: Responsive.constrainedWebContent(
+                maxWidth: 840,
+                child: GlassPanel(
+                  isDark: isDark,
+                  showGlow: false,
+                  borderRadius: BorderRadius.circular(AppDimensions.radius2Xl),
+                  child: chatColumn,
                 ),
               ),
-
-            // Input bar
-            ChatInputBar(
-              isDark: isDark,
-              controller: _inputController,
-              enabled: isOnline && !_isAtLimit,
-              isSending: _isSending,
-              onSend: _sendMessage,
-            ),
-          ],
-        ),
-      ),
+            )
+          : Responsive.constrainedContent(child: chatColumn),
     );
   }
 
@@ -377,40 +406,40 @@ class _MessageLimitBanner extends StatelessWidget {
         borderColor: AppColors.primary.withValues(alpha: 0.25),
         padding: const EdgeInsets.all(AppDimensions.md),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.info_outline,
-                color: AppColors.primary,
-                size: AppDimensions.xl,
-              ),
-              const SizedBox(width: AppDimensions.sm),
-              Expanded(
-                child: Text(
-                  AgentText.messageLimitTitle,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  color: AppColors.primary,
+                  size: AppDimensions.xl,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppDimensions.xs),
-          Text(
-            AgentText.messageLimitMessage,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: AppDimensions.sm),
-          TextButton.icon(
-            onPressed: onNewConversation,
-            icon: const Icon(Icons.refresh, size: 18),
-            label: const Text(AgentText.newConversation),
-          ),
-        ],
+                const SizedBox(width: AppDimensions.sm),
+                Expanded(
+                  child: Text(
+                    AgentText.messageLimitTitle,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppDimensions.xs),
+            Text(
+              AgentText.messageLimitMessage,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: AppDimensions.sm),
+            TextButton.icon(
+              onPressed: onNewConversation,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text(AgentText.newConversation),
+            ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }

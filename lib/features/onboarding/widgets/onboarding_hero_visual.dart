@@ -53,7 +53,7 @@ class _GlowBackdrop extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  AppColors.primary.withValues(alpha: isDark ? 0.28 : 0.16),
+                  AppColors.glowAlpha(isDark ? 0.28 : 0.16),
                   Colors.transparent,
                 ],
               ),
@@ -98,28 +98,21 @@ class _MiniCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: isDark
-                  ? [
-                      AppColors.surfaceDeep,
-                      AppColors.backgroundDark,
-                    ]
+                  ? [AppColors.surfaceMuted, AppColors.background]
                   : [
                       AppColors.surface,
-                      AppColors.primaryLight.withValues(alpha: 0.35),
+                      AppColors.primarySoft.withValues(alpha: 0.35),
                     ],
             ),
             border: Border.all(
               color: accent
                   ? AppColors.primary.withValues(alpha: 0.45)
-                  : (isDark
-                      ? AppColors.glassBorderDark
-                      : AppColors.glassBorderLight),
+                  : (AppColors.border),
             ),
             boxShadow: accent
                 ? [
                     BoxShadow(
-                      color: AppColors.neonGlow.withValues(
-                        alpha: isDark ? 0.45 : 0.25,
-                      ),
+                      color: AppColors.glowAlpha(isDark ? 0.45 : 0.25),
                       blurRadius: AppDimensions.glowBlur,
                       spreadRadius: -4,
                     ),
@@ -137,10 +130,10 @@ class _MiniCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: accent
                         ? AppColors.primary
-                        : (isDark
-                            ? AppColors.textTertDark
-                            : AppColors.textTertiary),
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                        : (AppColors.textTertiary),
+                    borderRadius: BorderRadius.circular(
+                      AppDimensions.radiusFull,
+                    ),
                   ),
                 ),
                 const Spacer(),
@@ -148,10 +141,10 @@ class _MiniCard extends StatelessWidget {
                   width: 48,
                   height: 3,
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.borderDarkStrong
-                        : AppColors.border,
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                    color: isDark ? AppColors.borderStrong : AppColors.border,
+                    borderRadius: BorderRadius.circular(
+                      AppDimensions.radiusFull,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppDimensions.xs),
@@ -159,10 +152,10 @@ class _MiniCard extends StatelessWidget {
                   width: 36,
                   height: 3,
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.borderDarkStrong
-                        : AppColors.border,
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                    color: isDark ? AppColors.borderStrong : AppColors.border,
+                    borderRadius: BorderRadius.circular(
+                      AppDimensions.radiusFull,
+                    ),
                   ),
                 ),
               ],
@@ -210,17 +203,14 @@ class _StudyVisual extends StatelessWidget {
             ),
           ),
           _MiniCard(isDark: isDark, accent: true),
-          Positioned(
-            bottom: 0,
-            child: _DueBadge(isDark: isDark),
-          ),
+          Positioned(bottom: 0, child: _DueBadge(isDark: isDark)),
           Positioned(
             top: 0,
             right: 20,
             child: _FloatingChip(
               isDark: isDark,
               icon: Icons.schedule_rounded,
-              color: AppColors.neonCyan,
+              color: AppColors.accent,
             ),
           ),
         ],
@@ -243,12 +233,10 @@ class _DueBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isDark
-            ? AppColors.surfaceDeep.withValues(alpha: 0.9)
+            ? AppColors.surfaceMuted.withValues(alpha: 0.9)
             : AppColors.surface.withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-        border: Border.all(
-          color: AppColors.neonCyan.withValues(alpha: 0.35),
-        ),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -256,16 +244,16 @@ class _DueBadge extends StatelessWidget {
           Container(
             width: 8,
             height: 8,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.neonCyan,
+              color: AppColors.accent,
             ),
           ),
           const SizedBox(width: AppDimensions.sm),
           Text(
             '3 para hoje',
             style: AppTypography.labelMedium.copyWith(
-              color: isDark ? AppColors.neonCyan : AppColors.primary,
+              color: isDark ? AppColors.accent : AppColors.primary,
               fontSize: 12,
             ),
           ),
@@ -334,17 +322,11 @@ class _DocIcon extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
         color: isDark
-            ? AppColors.surfaceDeep.withValues(alpha: 0.8)
+            ? AppColors.surfaceMuted.withValues(alpha: 0.8)
             : AppColors.surface.withValues(alpha: 0.9),
-        border: Border.all(
-          color: isDark ? AppColors.glassBorderDark : AppColors.border,
-        ),
+        border: Border.all(color: AppColors.border),
       ),
-      child: Icon(
-        icon,
-        size: 24,
-        color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
-      ),
+      child: Icon(icon, size: 24, color: AppColors.textSecondary),
     );
   }
 }
@@ -365,7 +347,7 @@ class _FlowArrow extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              isDark ? AppColors.borderDarkStrong : AppColors.border,
+              isDark ? AppColors.borderStrong : AppColors.border,
               AppColors.primary.withValues(alpha: 0.6),
             ],
           ),
@@ -398,18 +380,13 @@ class _PrivacyVisual extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: isDark
-                    ? [AppColors.surfaceDeep, AppColors.depthDark]
+                    ? [AppColors.surfaceMuted, AppColors.background]
                     : [AppColors.surface, AppColors.background],
               ),
-              border: Border.all(
-                color: isDark
-                    ? AppColors.glassBorderDark
-                    : AppColors.glassBorderLight,
-                width: 1.5,
-              ),
+              border: Border.all(color: AppColors.border, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: isDark ? 0.15 : 0.08),
+                  color: AppColors.glowAlpha(isDark ? 0.15 : 0.08),
                   blurRadius: AppDimensions.glowBlur,
                   offset: const Offset(0, 12),
                 ),
@@ -422,23 +399,23 @@ class _PrivacyVisual extends StatelessWidget {
                   width: 44,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.borderDarkStrong
-                        : AppColors.border,
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                    color: isDark ? AppColors.borderStrong : AppColors.border,
+                    borderRadius: BorderRadius.circular(
+                      AppDimensions.radiusFull,
+                    ),
                   ),
                 ),
                 const Spacer(),
                 Icon(
                   Icons.folder_outlined,
                   size: 36,
-                  color: isDark ? AppColors.neonCyan : AppColors.primary,
+                  color: isDark ? AppColors.accent : AppColors.primary,
                 ),
                 const SizedBox(height: AppDimensions.sm),
                 Text(
                   'Local',
                   style: AppTypography.labelMedium.copyWith(
-                    color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
+                    color: AppColors.textSecondary,
                     fontSize: 11,
                   ),
                 ),
@@ -454,7 +431,7 @@ class _PrivacyVisual extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isDark
-                    ? AppColors.surfaceDeep.withValues(alpha: 0.95)
+                    ? AppColors.surfaceMuted.withValues(alpha: 0.95)
                     : AppColors.surface,
                 border: Border.all(
                   color: AppColors.success.withValues(alpha: 0.5),
@@ -467,7 +444,7 @@ class _PrivacyVisual extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.lock_outline_rounded,
                 color: AppColors.success,
                 size: 26,
@@ -480,7 +457,7 @@ class _PrivacyVisual extends StatelessWidget {
             child: _FloatingChip(
               isDark: isDark,
               icon: Icons.cloud_off_outlined,
-              color: AppColors.neonBlue,
+              color: AppColors.accent,
             ),
           ),
         ],
@@ -508,7 +485,7 @@ class _ApiKeyVisual extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  AppColors.primary.withValues(alpha: isDark ? 0.35 : 0.2),
+                  AppColors.glowAlpha(isDark ? 0.35 : 0.2),
                   Colors.transparent,
                 ],
               ),
@@ -519,7 +496,7 @@ class _ApiKeyVisual extends StatelessWidget {
             child: Icon(
               Icons.key_rounded,
               size: 44,
-              color: isDark ? AppColors.neonCyan : AppColors.primary,
+              color: isDark ? AppColors.accent : AppColors.primary,
             ),
           ),
           const SizedBox(height: AppDimensions.lg),
@@ -531,7 +508,7 @@ class _ApiKeyVisual extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
               color: isDark
-                  ? AppColors.surfaceDeep.withValues(alpha: 0.85)
+                  ? AppColors.surfaceMuted.withValues(alpha: 0.85)
                   : AppColors.surface.withValues(alpha: 0.95),
               border: Border.all(
                 color: AppColors.primary.withValues(alpha: 0.3),
@@ -540,7 +517,7 @@ class _ApiKeyVisual extends StatelessWidget {
             child: Text(
               'DeepSeek API',
               style: AppTypography.labelMedium.copyWith(
-                color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+                color: AppColors.textPrimary,
                 fontSize: 12,
               ),
             ),
@@ -570,11 +547,9 @@ class _FloatingChip extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
         color: isDark
-            ? AppColors.glassDark.withValues(alpha: 0.9)
-            : AppColors.glassLight,
-        border: Border.all(
-          color: color.withValues(alpha: 0.25),
-        ),
+            ? AppColors.surface.withValues(alpha: 0.9)
+            : AppColors.surface,
+        border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Icon(icon, size: 18, color: color),
     );

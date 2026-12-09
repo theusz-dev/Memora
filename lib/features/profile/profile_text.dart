@@ -6,12 +6,9 @@ class ProfileText {
   static const String name = 'Nome';
   static const String appearance = 'Aparência';
   static const String chooseTheme = 'Escolha o tema do app';
-  static const String darkTheme = 'Escuro';
-  static const String darkThemeHint = 'Visual escuro em todo o app';
-  static const String lightTheme = 'Claro';
-  static const String lightThemeHint = 'Visual claro em todo o app';
-  static const String systemTheme = 'Sistema';
-  static const String systemThemeHint = 'Acompanha o tema do aparelho';
+  static const String systemTheme = 'Automático';
+  static String systemThemeHint(String light, String dark) =>
+      '$light no modo claro do aparelho, $dark no escuro';
 
   /// Substitui o e-mail no cabeçalho: sem conta, o que define o perfil é o
   /// aparelho em que ele mora.

@@ -20,9 +20,8 @@ class QuantitySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final options = AppConstants.kCardQuantityOptions;
-    final dividerColor =
-        isDark ? AppColors.borderDarkStrong : AppColors.borderStrong;
+    const options = AppConstants.kCardQuantityOptions;
+    final dividerColor = AppColors.borderStrong;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,7 +29,7 @@ class QuantitySelector extends StatelessWidget {
         Text(
           GenerateText.quantity,
           style: AppTypography.labelMedium.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            color: AppColors.textPrimary,
           ),
         ),
         const SizedBox(height: AppDimensions.sm),
@@ -85,8 +84,8 @@ class _QuantityOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelColor = isSelected
-        ? Colors.white
-        : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimary);
+        ? AppColors.onPrimary
+        : (AppColors.textPrimary);
 
     return PressableScale(
       onTap: onTap,

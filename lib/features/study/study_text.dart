@@ -55,4 +55,8 @@ class StudyText {
       'Volte para o estudo e gere uma explicação para este card.';
   static const String insightQuestion = 'Pergunta';
   static const String insightAnswer = 'Resposta';
+  static const String webClickOrSpaceToReveal =
+      'Clique ou pressione Espaço para revelar';
+  static const String webShortcutsHint =
+      'Espaço virar  ·  1–4 avaliar  ·  A ouvir  ·  Esc sair';
 }

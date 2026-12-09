@@ -79,8 +79,12 @@ class _UserBubble extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        AppColors.primary.withValues(alpha: isDark ? 0.82 : 0.88),
-                        AppColors.primaryHover.withValues(alpha: isDark ? 0.72 : 0.78),
+                        AppColors.primary.withValues(
+                          alpha: isDark ? 0.82 : 0.88,
+                        ),
+                        AppColors.primaryStrong.withValues(
+                          alpha: isDark ? 0.72 : 0.78,
+                        ),
                       ],
                     ),
                     border: Border.all(
@@ -95,7 +99,7 @@ class _UserBubble extends StatelessWidget {
                     child: Text(
                       message.content,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                         height: 1.4,
                       ),
                     ),
@@ -109,7 +113,7 @@ class _UserBubble extends StatelessWidget {
               child: Text(
                 'Você',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: isDark ? AppColors.textTertDark : AppColors.textTertiary,
+                  color: AppColors.textTertiary,
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
                 ),
@@ -157,9 +161,7 @@ class _AssistantBubble extends StatelessWidget {
                 agentName,
                 style: theme.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? AppColors.textPrimaryDark
-                      : AppColors.textPrimary,
+                  color: AppColors.textPrimary,
                   fontSize: 13,
                 ),
               ),
@@ -179,41 +181,33 @@ class _AssistantBubble extends StatelessWidget {
                   styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
                     p: theme.textTheme.bodyLarge?.copyWith(
                       color: isDark
-                          ? AppColors.textSecDark
+                          ? AppColors.textSecondary
                           : AppColors.textPrimary,
                       height: 1.5,
                       fontSize: 15,
                     ),
                     strong: theme.textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                       fontSize: 15,
                     ),
                     h1: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                     ),
                     h2: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                     ),
                     listBullet: theme.textTheme.bodyLarge?.copyWith(
                       color: AppColors.primary,
                       fontSize: 15,
                     ),
                     code: TextStyle(
-                      color: isDark
-                          ? const Color(0xFFF43F5E)
-                          : const Color(0xFFBE123C),
+                      color: AppColors.accent,
                       backgroundColor: isDark
-                          ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.black.withValues(alpha: 0.04),
+                          ? AppColors.textPrimary.withValues(alpha: 0.06)
+                          : AppColors.textPrimary.withValues(alpha: 0.04),
                       fontFamily: 'monospace',
                       fontSize: 13,
                     ),
@@ -245,17 +239,15 @@ class _AgentAvatar extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             AppColors.primary.withValues(alpha: 0.9),
-            AppColors.neonBlue.withValues(alpha: 0.75),
+            AppColors.accent.withValues(alpha: 0.75),
           ],
         ),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
       ),
-      child: const Icon(
+      child: Icon(
         Icons.smart_toy_outlined,
-        color: Colors.white,
+        color: AppColors.onPrimary,
         size: 18,
       ),
     );

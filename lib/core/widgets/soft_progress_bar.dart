@@ -28,7 +28,7 @@ class SoftProgressBar extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 color: isDark
-                    ? AppColors.glassBorderDark
+                    ? AppColors.border
                     : AppColors.textPrimary.withValues(alpha: 0.06),
               ),
             ),
@@ -41,7 +41,7 @@ class SoftProgressBar extends StatelessWidget {
                     colors: isDark
                         ? [
                             AppColors.primary.withValues(alpha: 0.78),
-                            AppColors.neonBlue.withValues(alpha: 0.68),
+                            AppColors.accent.withValues(alpha: 0.68),
                           ]
                         : [
                             AppColors.primary.withValues(alpha: 0.88),

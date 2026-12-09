@@ -61,12 +61,6 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final deckAsync = ref.watch(deckStreamProvider(widget.deckId));
 
-    // Custom slate shades
-    const slate300 = Color(0xFFCBD5E1);
-    const slate400 = Color(0xFF94A3B8);
-    const slate600 = Color(0xFF475569);
-    const slate800 = Color(0xFF1E293B);
-
     return ScaffoldShell(
       isDark: isDark,
       appBar: AppBar(
@@ -74,18 +68,17 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
           AgentText.configTitle,
           style: AppTypography.headingMedium.copyWith(
             fontWeight: FontWeight.bold,
-            color: isDark ? Colors.white : AppColors.textPrimary,
+            color: AppColors.textPrimary,
           ),
         ),
         elevation: 0,
         scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
-        iconTheme: IconThemeData(
-          color: isDark ? Colors.white : AppColors.textPrimary,
-        ),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       body: SafeArea(
-        child: Responsive.constrainedContent(
+        child: Responsive.adaptiveReadingContent(
+          context: context,
           child: deckAsync.when(
             loading: () => const LoadingState(),
             error: (_, __) =>
@@ -130,7 +123,7 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
                         Text(
                           AgentText.agentNameLabel,
                           style: AppTypography.labelSmall.copyWith(
-                            color: isDark ? slate400 : slate600,
+                            color: AppColors.textSecondary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -139,35 +132,29 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
                           controller: _nameController,
                           maxLength: AppConstants.kMaxDeckTitle,
                           style: AppTypography.bodyLarge.copyWith(
-                            color: isDark
-                                ? Colors.white
-                                : AppColors.textPrimary,
+                            color: AppColors.textPrimary,
                           ),
                           decoration: InputDecoration(
                             hintText: AgentText.agentNameHint,
                             hintStyle: AppTypography.bodyLarge.copyWith(
-                              color: isDark ? slate600 : slate400,
+                              color: AppColors.textTertiary,
                             ),
                             filled: true,
                             fillColor: isDark
-                                ? const Color(0xFF1A2230)
+                                ? AppColors.surfaceMuted
                                 : AppColors.primary.withValues(alpha: 0.01),
                             prefixIcon: Icon(
                               Icons.smart_toy_outlined,
-                              color: isDark ? slate400 : slate600,
+                              color: AppColors.textSecondary,
                               size: 20,
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(
-                                color: isDark
-                                    ? slate800
-                                    : Colors.black.withValues(alpha: 0.06),
-                              ),
+                              borderSide: BorderSide(color: AppColors.border),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
+                              borderSide: BorderSide(
                                 color: AppColors.primary,
                                 width: 2,
                               ),
@@ -199,27 +186,18 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
                         Text(
                           AgentText.templateLabel,
                           style: AppTypography.labelSmall.copyWith(
-                            color: isDark ? slate400 : slate600,
+                            color: AppColors.textSecondary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: AppDimensions.sm),
                         DropdownButtonFormField<AgentTemplate>(
                           initialValue: _selectedTemplate,
-                          dropdownColor: isDark
-                              ? const Color(0xFF1A2230)
-                              : Colors.white,
+                          dropdownColor: AppColors.surfaceMuted,
                           style: AppTypography.bodyLarge.copyWith(
-                            color: isDark
-                                ? Colors.white
-                                : AppColors.textPrimary,
+                            color: AppColors.textPrimary,
                           ),
-                          decoration: _inputDecoration(
-                            isDark,
-                            slate800,
-                            slate400,
-                            slate600,
-                          ),
+                          decoration: _inputDecoration(isDark),
                           items: AgentTemplate.values
                               .map(
                                 (t) => DropdownMenuItem(
@@ -240,27 +218,18 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
                         Text(
                           AgentText.languageLabel,
                           style: AppTypography.labelSmall.copyWith(
-                            color: isDark ? slate400 : slate600,
+                            color: AppColors.textSecondary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: AppDimensions.sm),
                         DropdownButtonFormField<String>(
                           initialValue: _selectedLanguage,
-                          dropdownColor: isDark
-                              ? const Color(0xFF1A2230)
-                              : Colors.white,
+                          dropdownColor: AppColors.surfaceMuted,
                           style: AppTypography.bodyLarge.copyWith(
-                            color: isDark
-                                ? Colors.white
-                                : AppColors.textPrimary,
+                            color: AppColors.textPrimary,
                           ),
-                          decoration: _inputDecoration(
-                            isDark,
-                            slate800,
-                            slate400,
-                            slate600,
-                          ),
+                          decoration: _inputDecoration(isDark),
                           items: kAgentLanguages
                               .map(
                                 (lang) => DropdownMenuItem(
@@ -283,27 +252,18 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
                         Text(
                           AgentText.levelLabel,
                           style: AppTypography.labelSmall.copyWith(
-                            color: isDark ? slate400 : slate600,
+                            color: AppColors.textSecondary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: AppDimensions.sm),
                         DropdownButtonFormField<String>(
                           initialValue: _selectedLevel,
-                          dropdownColor: isDark
-                              ? const Color(0xFF1A2230)
-                              : Colors.white,
+                          dropdownColor: AppColors.surfaceMuted,
                           style: AppTypography.bodyLarge.copyWith(
-                            color: isDark
-                                ? Colors.white
-                                : AppColors.textPrimary,
+                            color: AppColors.textPrimary,
                           ),
-                          decoration: _inputDecoration(
-                            isDark,
-                            slate800,
-                            slate400,
-                            slate600,
-                          ),
+                          decoration: _inputDecoration(isDark),
                           items: kAgentLevels
                               .map(
                                 (lvl) => DropdownMenuItem(
@@ -334,7 +294,7 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
                           Text(
                             AgentText.customPromptLabel,
                             style: AppTypography.labelSmall.copyWith(
-                              color: isDark ? slate400 : slate600,
+                              color: AppColors.textSecondary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -345,31 +305,25 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
                             maxLines: 8,
                             maxLength: AppConstants.kMaxTextInput,
                             style: AppTypography.bodyLarge.copyWith(
-                              color: isDark
-                                  ? Colors.white
-                                  : AppColors.textPrimary,
+                              color: AppColors.textPrimary,
                               fontSize: 14,
                             ),
                             decoration: InputDecoration(
                               hintText: AgentText.customPromptHint,
                               hintStyle: AppTypography.bodyMedium.copyWith(
-                                color: isDark ? slate600 : slate400,
+                                color: AppColors.textTertiary,
                               ),
                               filled: true,
                               fillColor: isDark
-                                  ? const Color(0xFF1A2230)
+                                  ? AppColors.surfaceMuted
                                   : AppColors.primary.withValues(alpha: 0.01),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide(
-                                  color: isDark
-                                      ? slate800
-                                      : Colors.black.withValues(alpha: 0.06),
-                                ),
+                                borderSide: BorderSide(color: AppColors.border),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                borderSide: const BorderSide(
+                                borderSide: BorderSide(
                                   color: AppColors.primary,
                                   width: 2,
                                 ),
@@ -421,7 +375,7 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
                                   '• {language} - Idioma escolhido\n'
                                   '• {level} - Nível selecionado',
                                   style: AppTypography.bodySmall.copyWith(
-                                    color: isDark ? slate300 : slate600,
+                                    color: AppColors.textSecondary,
                                     height: 1.4,
                                     fontSize: 11,
                                   ),
@@ -458,26 +412,19 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
     );
   }
 
-  InputDecoration _inputDecoration(
-    bool isDark,
-    Color slate800,
-    Color slate400,
-    Color slate600,
-  ) {
+  InputDecoration _inputDecoration(bool isDark) {
     return InputDecoration(
       filled: true,
       fillColor: isDark
-          ? const Color(0xFF1A2230)
+          ? AppColors.surfaceMuted
           : AppColors.primary.withValues(alpha: 0.01),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: isDark ? slate800 : Colors.black.withValues(alpha: 0.06),
-        ),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 2),
+        borderSide: BorderSide(color: AppColors.primary, width: 2),
       ),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.md,
@@ -511,8 +458,8 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(
-              children: const [
-                Icon(Icons.check_circle, color: Colors.white, size: 20),
+              children: [
+                Icon(Icons.check_circle, color: AppColors.onPrimary, size: 20),
                 SizedBox(width: 8),
                 Text(AgentText.saveSuccess),
               ],
@@ -531,8 +478,8 @@ class _AgentConfigScreenState extends ConsumerState<AgentConfigScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Row(
-              children: const [
-                Icon(Icons.error_outline, color: Colors.white, size: 20),
+              children: [
+                Icon(Icons.error_outline, color: AppColors.onPrimary, size: 20),
                 SizedBox(width: 8),
                 Text(AgentText.saveError),
               ],
@@ -588,7 +535,7 @@ class _FormSectionCard extends StatelessWidget {
                 title,
                 style: AppTypography.headingMedium.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  color: AppColors.textPrimary,
                   fontSize: 16,
                 ),
               ),
@@ -641,7 +588,7 @@ class _AgentPreviewCard extends StatelessWidget {
               gradient: LinearGradient(
                 colors: [
                   AppColors.primary.withValues(alpha: 0.9),
-                  AppColors.neonBlue.withValues(alpha: 0.75),
+                  AppColors.accent.withValues(alpha: 0.75),
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -651,9 +598,9 @@ class _AgentPreviewCard extends StatelessWidget {
               ),
             ),
             alignment: Alignment.center,
-            child: const Icon(
+            child: Icon(
               Icons.auto_awesome,
-              color: Colors.white,
+              color: AppColors.onPrimary,
               size: 28,
             ),
           ),
@@ -688,7 +635,7 @@ class _AgentPreviewCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.headingLarge.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: isDark ? Colors.white : AppColors.textPrimary,
+                    color: AppColors.textPrimary,
                     fontSize: 20,
                   ),
                 ),
@@ -698,9 +645,7 @@ class _AgentPreviewCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodySmall.copyWith(
-                    color: isDark
-                        ? AppColors.textSecDark
-                        : AppColors.textSecondary,
+                    color: AppColors.textSecondary,
                     fontSize: 11,
                   ),
                 ),

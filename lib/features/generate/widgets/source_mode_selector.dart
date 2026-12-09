@@ -21,8 +21,7 @@ class SourceModeSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dividerColor =
-        isDark ? AppColors.borderDarkStrong : AppColors.borderStrong;
+    final dividerColor = AppColors.borderStrong;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -43,10 +42,7 @@ class SourceModeSelector extends StatelessWidget {
                   onTap: () => onChanged(GenerateSourceMode.text),
                 ),
               ),
-              ColoredBox(
-                color: dividerColor,
-                child: const SizedBox(width: 1),
-              ),
+              ColoredBox(color: dividerColor, child: const SizedBox(width: 1)),
               Expanded(
                 child: _ModeOption(
                   icon: Icons.picture_as_pdf_outlined,
@@ -82,9 +78,9 @@ class _ModeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final contentColor = isSelected
-        ? Colors.white
-        : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimary);
-    final iconColor = isSelected ? Colors.white : AppColors.primary;
+        ? AppColors.onPrimary
+        : (AppColors.textPrimary);
+    final iconColor = isSelected ? AppColors.onPrimary : AppColors.primary;
 
     return PressableScale(
       onTap: onTap,

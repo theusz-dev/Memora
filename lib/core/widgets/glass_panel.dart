@@ -30,15 +30,17 @@ class GlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? BorderRadius.circular(AppDimensions.radius2Xl);
-    final glow = glowColor ?? AppColors.neonGlow;
+    final radius =
+        borderRadius ?? BorderRadius.circular(AppDimensions.radius2Xl);
+    final glow = glowColor ?? AppColors.glow;
+    final hasGlow = showGlow && glow.a > 0;
 
     return SizedBox(
       width: double.infinity,
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: radius,
-          boxShadow: showGlow
+          boxShadow: hasGlow
               ? [
                   BoxShadow(
                     color: glow.withValues(alpha: isDark ? 0.35 : 0.18),
@@ -48,7 +50,7 @@ class GlassPanel extends StatelessWidget {
                   ),
                   if (isDark)
                     BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.08),
+                      color: AppColors.glowAlpha(0.08),
                       blurRadius: AppDimensions.glowBlurStrong,
                       spreadRadius: -8,
                     ),
@@ -70,20 +72,15 @@ class GlassPanel extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: isDark
                       ? [
-                          AppColors.glassDark.withValues(alpha: 0.85),
-                          AppColors.surfaceDeep.withValues(alpha: 0.72),
+                          AppColors.surface.withValues(alpha: 0.85),
+                          AppColors.surfaceMuted.withValues(alpha: 0.72),
                         ]
                       : [
-                          AppColors.glassLight,
+                          AppColors.surface,
                           AppColors.surface.withValues(alpha: 0.92),
                         ],
                 ),
-                border: Border.all(
-                  color: borderColor ??
-                      (isDark
-                          ? AppColors.glassBorderDark
-                          : AppColors.glassBorderLight),
-                ),
+                border: Border.all(color: borderColor ?? (AppColors.border)),
               ),
               child: Stack(
                 children: [
@@ -99,8 +96,10 @@ class GlassPanel extends StatelessWidget {
                             colors: [
                               Colors.transparent,
                               (isDark
-                                      ? AppColors.glassHighlight
-                                      : AppColors.primary.withValues(alpha: 0.12))
+                                      ? AppColors.highlight
+                                      : AppColors.primary.withValues(
+                                          alpha: 0.12,
+                                        ))
                                   .withValues(alpha: isDark ? 1 : 0.6),
                               Colors.transparent,
                             ],
@@ -108,10 +107,7 @@ class GlassPanel extends StatelessWidget {
                         ),
                       ),
                     ),
-                  Padding(
-                    padding: padding ?? EdgeInsets.zero,
-                    child: child,
-                  ),
+                  Padding(padding: padding ?? EdgeInsets.zero, child: child),
                 ],
               ),
             ),

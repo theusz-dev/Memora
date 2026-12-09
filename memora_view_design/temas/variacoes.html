@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memora — variações Biblioteca e Sépia</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #ececea; color: #1c1c1c;
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(250,250,248,.94); backdrop-filter: blur(8px);
+    border-bottom: 1px solid #ddd; padding: 14px 28px;
+    display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+  }
+  header.top h1 { font-size: 17px; font-weight: 700; margin-right: 8px; }
+  header.top nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  header.top nav a {
+    font-size: 13px; text-decoration: none; color: #333;
+    padding: 6px 12px; border-radius: 999px; border: 1px solid #d4d4d0; background: #fff;
+  }
+  header.top nav a:hover { background: #222; color: #fff; border-color: #222; }
+  header.top .mode { margin-left: auto; font-size: 13px; display: flex; gap: 6px; }
+  header.top .mode button {
+    font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #ccc;
+    background: #fff; cursor: pointer;
+  }
+  header.top .mode button.on { background: #222; color: #fff; border-color: #222; }
+
+  h2.group { max-width: 1100px; margin: 56px auto 0; padding: 0 28px; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #555; }
+  section.theme { padding: 44px 28px 56px; border-bottom: 1px solid #d8d8d4; }
+  .theme-head { max-width: 1100px; margin: 0 auto 26px; display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-end; }
+  .theme-head .info { flex: 1 1 420px; }
+  .theme-head .num { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #777; }
+  .theme-head h2 { font-size: 28px; margin: 4px 0 8px; }
+  .theme-head p { font-size: 15px; line-height: 1.55; color: #444; max-width: 620px; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sw { text-align: center; font-size: 10.5px; color: #666; width: 62px; }
+  .sw i { display: block; height: 40px; border-radius: 8px; border: 1px solid rgba(0,0,0,.12); margin-bottom: 4px; }
+  .phones { display: flex; gap: 36px; justify-content: center; flex-wrap: wrap; }
+  .phone-wrap { text-align: center; }
+  .phone-wrap .cap { font-size: 12px; color: #666; margin-top: 10px; letter-spacing: .04em; }
+  body.solo-home .phone-wrap.study, body.solo-study .phone-wrap.home { display: none; }
+
+  /* ---------- Phone frame, all colours from theme vars ---------- */
+  .phone {
+    width: 360px; height: 760px; border-radius: 40px; overflow: hidden; position: relative;
+    border: 10px solid #141414; box-shadow: 0 24px 50px rgba(0,0,0,.18);
+    background: var(--bg); color: var(--text); text-align: left;
+    font-family: var(--ui-font);
+    display: flex; flex-direction: column;
+  }
+  .phone .scroll { flex: 1; overflow: hidden; padding: 22px 20px 0; }
+  .muted { color: var(--text2); }
+  .faint { color: var(--text3); }
+
+  /* Home */
+  .greet { display: flex; align-items: center; gap: 12px; margin: 8px 0 20px; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft);
+    color: var(--accent-strong); display: grid; place-items: center; font-weight: 700; font-size: 17px;
+    border: 1px solid var(--border);
+  }
+  .greet .hi { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text2); }
+  .greet .name { font-family: var(--title-font); font-size: 22px; font-weight: 700; }
+  .greet .gear { margin-left: auto; color: var(--text2); }
+
+  .focus {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px 18px 18px; box-shadow: var(--shadow); text-align: center;
+    background-image: var(--surface-tex);
+  }
+  .ring { position: relative; width: 150px; height: 150px; margin: 0 auto 16px; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .val { position: absolute; inset: 0; display: grid; place-content: center; }
+  .ring .val b { font-family: var(--title-font); font-size: 40px; line-height: 1; }
+  .ring .val span { font-size: 12px; color: var(--text2); margin-top: 6px; }
+  .stats {
+    display: flex; background: var(--surface2); border-radius: calc(var(--radius) - 6px);
+    padding: 12px 0; margin-bottom: 16px; border: 1px solid var(--border-soft);
+  }
+  .stats div { flex: 1; }
+  .stats div + div { border-left: 1px solid var(--border); }
+  .stats small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text2); }
+  .stats b { font-size: 19px; font-family: var(--title-font); }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    height: 50px; border-radius: var(--btn-radius); font-weight: 600; font-size: 15px;
+    background: var(--btn-bg); color: var(--btn-text); box-shadow: var(--btn-shadow);
+    border: var(--btn-border);
+  }
+  .section-title { display: flex; justify-content: space-between; align-items: baseline; margin: 24px 2px 12px; }
+  .section-title h3 { font-family: var(--title-font); font-size: 17px; }
+  .section-title a { font-size: 13px; color: var(--link); text-decoration: none; font-weight: 600; }
+  .deck {
+    display: flex; gap: 14px; align-items: center; padding: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) - 4px);
+    margin-bottom: 10px; background-image: var(--surface-tex);
+  }
+  .deck .ico {
+    width: 42px; height: 42px; border-radius: 10px; flex: none; display: grid; place-items: center;
+    background: var(--icon-bg); color: var(--icon-fg); font-size: 18px; font-family: var(--title-font); font-weight: 700;
+  }
+  .deck .body { flex: 1; min-width: 0; }
+  .deck .row { display: flex; justify-content: space-between; font-size: 14.5px; font-weight: 600; }
+  .deck .row span { font-weight: 400; font-size: 12px; color: var(--text2); }
+  .bar { height: 5px; border-radius: 9px; background: var(--track); margin: 8px 0 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--progress); border-radius: 9px; }
+  .deck small { font-size: 12px; color: var(--text2); }
+
+  .bottom-nav {
+    height: 68px; flex: none; display: flex; border-top: 1px solid var(--border);
+    background: var(--nav-bg);
+  }
+  .bottom-nav div { flex: 1; display: grid; place-content: center; justify-items: center; gap: 3px; font-size: 11px; color: var(--text3); }
+  .bottom-nav div.on { color: var(--nav-on); font-weight: 600; }
+
+  /* Study */
+  .dots { display: flex; justify-content: center; gap: 5px; margin: 6px 0 12px; }
+  .dots i { width: 6px; height: 6px; border-radius: 9px; background: var(--track); }
+  .dots i.done { background: var(--progress); opacity: .45; }
+  .dots i.cur { width: 26px; background: var(--progress); }
+  .session { text-align: center; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text2); margin-bottom: 16px; }
+  .flash {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--card-shadow); padding: 20px 20px 16px; min-height: 418px;
+    display: flex; flex-direction: column; background-image: var(--card-tex);
+    background-attachment: local;
+  }
+  .flash .tags { display: flex; justify-content: space-between; align-items: center; }
+  .chip {
+    font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600;
+    padding: 5px 10px; border-radius: 999px; background: var(--chip-bg); color: var(--chip-fg);
+    border: 1px solid var(--chip-border);
+  }
+  .speak { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 5px; }
+  .flash .label { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--text3); margin: 20px 0 6px; }
+  .flash .q { font-family: var(--card-font); font-size: 19px; line-height: 1.4; font-weight: var(--q-weight); }
+  .flash hr { border: 0; border-top: 1px var(--divider-style) var(--border); margin: 18px 0 0; }
+  .flash .a { font-family: var(--card-font); font-size: 15.5px; line-height: 1.6; color: var(--text); opacity: .92; }
+  .flash .a em { font-style: normal; background: var(--hl); padding: 0 3px; border-radius: 3px; }
+  .insight {
+    margin-top: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
+    color: var(--link); padding-top: 14px;
+  }
+  .rate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 16px; }
+  .rate div {
+    border-radius: 12px; padding: 9px 0 8px; text-align: center; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface);
+  }
+  .rate div small { display: block; font-size: 10px; font-weight: 400; color: var(--text3); margin-top: 2px; }
+  .rate .r1 { color: var(--again); background: var(--again-bg); border-color: var(--again-bd); }
+  .rate .r2 { color: var(--hard); background: var(--hard-bg); border-color: var(--hard-bd); }
+  .rate .r3 { color: var(--good); background: var(--good-bg); border-color: var(--good-bd); }
+  .rate .r4 { color: var(--easy); background: var(--easy-bg); border-color: var(--easy-bd); }
+  .home-ind { height: 5px; width: 120px; background: var(--text3); opacity: .5; border-radius: 9px; margin: 12px auto 8px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Memora · variações</h1>
+  <nav id="nav"></nav>
+  <div class="mode">
+    <button data-m="both" class="on">Home + Estudo</button>
+    <button data-m="home">Só Home</button>
+    <button data-m="study">Só Estudo</button>
+  </div>
+</header>
+<main id="themes"></main>
+
+<script>
+const serif = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';
+const inter = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+const mono = '"IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace';
+
+// Each theme: name, description, CSS variables.
+const base = [
+  {
+    id: 'atual', name: 'Atual (referência)',
+    desc: 'O tema de hoje, para comparar. Azul saturado, brilho neon nos botões e no anel, superfícies azuladas.',
+    v: {
+      bg: '#101622', surface: '#1A212E', surface2: '#101622', border: '#1E293B', 'border-soft': '#1E293B',
+      text: '#FFFFFF', text2: '#94A3B8', text3: '#64748B',
+      accent: '#135BEC', 'accent-soft': '#0F2A5C', 'accent-strong': '#60A5FA',
+      'btn-bg': '#135BEC', 'btn-text': '#fff', 'btn-shadow': '0 8px 24px rgba(19,91,236,.55)', 'btn-border': '0',
+      link: '#3B82F6', track: '#1E293B', progress: '#135BEC', 'ring-glow': 'drop-shadow(0 0 8px rgba(59,130,246,.8))',
+      'icon-bg': '#2A1E36', 'icon-fg': '#F472B6',
+      'card-bg': '#1A212E', 'card-shadow': '0 20px 40px rgba(0,0,0,.4)',
+      'chip-bg': 'rgba(19,91,236,.15)', 'chip-fg': '#3B82F6', 'chip-border': 'rgba(19,91,236,.4)',
+      'nav-bg': '#0F1520', 'nav-on': '#3B82F6', hl: 'rgba(34,211,238,.18)',
+      again: '#F87171', 'again-bg': 'rgba(239,68,68,.12)', 'again-bd': 'rgba(239,68,68,.35)',
+      hard: '#FBBF24', 'hard-bg': 'rgba(245,158,11,.12)', 'hard-bd': 'rgba(245,158,11,.35)',
+      good: '#60A5FA', 'good-bg': 'rgba(19,91,236,.15)', 'good-bd': 'rgba(19,91,236,.45)',
+      easy: '#34D399', 'easy-bg': 'rgba(16,185,129,.12)', 'easy-bd': 'rgba(16,185,129,.35)',
+      radius: '22px', 'btn-radius': '14px', shadow: '0 10px 30px rgba(19,91,236,.12)',
+      'ui-font': inter, 'title-font': inter, 'card-font': inter, 'q-weight': '700', 'divider-style': 'solid',
+      'surface-tex': 'none', 'card-tex': 'none',
+    },
+    swatches: ['#101622', '#1A212E', '#135BEC', '#22D3EE', '#FFFFFF'],
+  },
+  {
+    id: 'papel', name: 'Papel antigo',
+    desc: 'Fundo creme levemente amarelado, tinta quase preta e títulos em serifa, como um livro ou caderno de estudo. Sem cor de destaque forte: o acento é um marrom-sépia discreto. Avaliações em tons terrosos.',
+    v: {
+      bg: '#F3ECDD', surface: '#FBF6EA', surface2: '#EFE6D2', border: '#E0D4BC', 'border-soft': '#E6DBC6',
+      text: '#2B2620', text2: '#6E6455', text3: '#A39883',
+      accent: '#7A5C3A', 'accent-soft': '#EADFC8', 'accent-strong': '#5C4129',
+      'btn-bg': '#2B2620', 'btn-text': '#FBF6EA', 'btn-shadow': 'none', 'btn-border': '0',
+      link: '#7A5C3A', track: '#E3D8C2', progress: '#7A5C3A', 'ring-glow': 'none',
+      'icon-bg': '#EADFC8', 'icon-fg': '#5C4129',
+      'card-bg': '#FDF9F0', 'card-shadow': '0 1px 0 #E0D4BC, 0 12px 24px rgba(90,70,40,.08)',
+      'chip-bg': 'transparent', 'chip-fg': '#7A5C3A', 'chip-border': '#D8C8A8',
+      'nav-bg': '#F7F0E2', 'nav-on': '#2B2620', hl: 'rgba(214,180,90,.28)',
+      again: '#9A3B2E', 'again-bg': '#F6E6DD', 'again-bd': '#E5C8BB',
+      hard: '#8A6420', 'hard-bg': '#F5EBD5', 'hard-bd': '#E5D3AA',
+      good: '#2B2620', 'good-bg': '#FBF6EA', 'good-bd': '#CDBFA4',
+      easy: '#4F6B3A', 'easy-bg': '#E9EDD9', 'easy-bd': '#CCD6B4',
+      radius: '14px', 'btn-radius': '10px', shadow: '0 1px 0 #E0D4BC',
+      'ui-font': inter, 'title-font': serif, 'card-font': serif, 'q-weight': '600', 'divider-style': 'solid',
+      'surface-tex': 'none',
+      'card-tex': 'radial-gradient(120% 80% at 0% 0%, rgba(200,170,110,.10), transparent 60%)',
+    },
+    swatches: ['#F3ECDD', '#FBF6EA', '#2B2620', '#7A5C3A', '#4F6B3A'],
+  },
+  {
+    id: 'caderno', name: 'Caderno pautado',
+    desc: 'Papel claro com o card em folha pautada e margem vermelha suave. Tinta azul-marinho de caneta como único acento. Remete a anotações à mão sem perder o visual limpo.',
+    v: {
+      bg: '#F5F3EE', surface: '#FFFFFF', surface2: '#F5F3EE', border: '#E2DED5', 'border-soft': '#EAE6DE',
+      text: '#1F2430', text2: '#626879', text3: '#9AA0AE',
+      accent: '#24396B', 'accent-soft': '#E4E9F4', 'accent-strong': '#24396B',
+      'btn-bg': '#24396B', 'btn-text': '#FFFFFF', 'btn-shadow': 'none', 'btn-border': '0',
+      link: '#24396B', track: '#E6E3DB', progress: '#24396B', 'ring-glow': 'none',
+      'icon-bg': '#E4E9F4', 'icon-fg': '#24396B',
+      'card-bg': '#FFFEFA', 'card-shadow': '0 10px 24px rgba(30,40,70,.07)',
+      'chip-bg': '#E4E9F4', 'chip-fg': '#24396B', 'chip-border': 'transparent',
+      'nav-bg': '#FFFFFF', 'nav-on': '#24396B', hl: 'rgba(250,220,90,.45)',
+      again: '#A33A3A', 'again-bg': '#FBEDEC', 'again-bd': '#F0D3D1',
+      hard: '#8A5B12', 'hard-bg': '#FBF2E2', 'hard-bd': '#EEDDBC',
+      good: '#24396B', 'good-bg': '#E9EDF6', 'good-bd': '#C9D2E6',
+      easy: '#2F6B4F', 'easy-bg': '#E7F2EC', 'easy-bd': '#C5DDD0',
+      radius: '12px', 'btn-radius': '10px', shadow: '0 4px 14px rgba(30,40,70,.05)',
+      'ui-font': inter, 'title-font': inter, 'card-font': serif, 'q-weight': '600', 'divider-style': 'dashed',
+      'surface-tex': 'none',
+      'card-tex': 'linear-gradient(90deg, transparent 30px, rgba(214,90,90,.35) 30px, rgba(214,90,90,.35) 31px, transparent 31px), repeating-linear-gradient(180deg, transparent 0, transparent 27px, rgba(80,110,170,.14) 27px, rgba(80,110,170,.14) 28px)',
+    },
+    swatches: ['#F5F3EE', '#FFFEFA', '#1F2430', '#24396B', '#D65A5A'],
+  },
+  {
+    id: 'grafite', name: 'Grafite & azul',
+    desc: 'Escuro neutro (preto-grafite, sem tom azulado) com o azul só nos detalhes: anel, barra de progresso e links. O botão principal fica claro, não azul, e não há brilho. Calmo para estudar à noite.',
+    v: {
+      bg: '#0E0E10', surface: '#17171A', surface2: '#111113', border: '#26262B', 'border-soft': '#1F1F23',
+      text: '#ECECEE', text2: '#9A9AA2', text3: '#62626A',
+      accent: '#5B8DEF', 'accent-soft': '#1A2235', 'accent-strong': '#8FB0F5',
+      'btn-bg': '#ECECEE', 'btn-text': '#0E0E10', 'btn-shadow': 'none', 'btn-border': '0',
+      link: '#7FA4F2', track: '#26262B', progress: '#5B8DEF', 'ring-glow': 'none',
+      'icon-bg': '#1F1F23', 'icon-fg': '#C9C9CF',
+      'card-bg': '#17171A', 'card-shadow': '0 16px 36px rgba(0,0,0,.45)',
+      'chip-bg': 'transparent', 'chip-fg': '#8FB0F5', 'chip-border': '#2B3550',
+      'nav-bg': '#0E0E10', 'nav-on': '#ECECEE', hl: 'rgba(91,141,239,.18)',
+      again: '#E07A7A', 'again-bg': '#17171A', 'again-bd': '#33262A',
+      hard: '#D2A960', 'hard-bg': '#17171A', 'hard-bd': '#332D22',
+      good: '#ECECEE', 'good-bg': '#17171A', 'good-bd': '#33333A',
+      easy: '#7FA4F2', 'easy-bg': '#17171A', 'easy-bd': '#253150',
+      radius: '18px', 'btn-radius': '12px', shadow: 'none',
+      'ui-font': inter, 'title-font': inter, 'card-font': inter, 'q-weight': '600', 'divider-style': 'solid',
+      'surface-tex': 'none', 'card-tex': 'none',
+    },
+    swatches: ['#0E0E10', '#17171A', '#ECECEE', '#5B8DEF', '#9A9AA2'],
+  },
+  {
+    id: 'tinta', name: 'Tinta (preto e branco)',
+    desc: 'Monocromático puro: branco, preto e cinzas. Bordas finas, quase sem sombra, tipografia faz todo o trabalho. A única cor aparece nas avaliações, e mesmo assim só no texto.',
+    v: {
+      bg: '#FFFFFF', surface: '#FFFFFF', surface2: '#F6F6F6', border: '#E6E6E6', 'border-soft': '#EFEFEF',
+      text: '#111111', text2: '#6B6B6B', text3: '#A8A8A8',
+      accent: '#111111', 'accent-soft': '#F0F0F0', 'accent-strong': '#111111',
+      'btn-bg': '#111111', 'btn-text': '#FFFFFF', 'btn-shadow': 'none', 'btn-border': '0',
+      link: '#111111', track: '#EDEDED', progress: '#111111', 'ring-glow': 'none',
+      'icon-bg': '#F2F2F2', 'icon-fg': '#111111',
+      'card-bg': '#FFFFFF', 'card-shadow': 'none',
+      'chip-bg': '#F2F2F2', 'chip-fg': '#111111', 'chip-border': 'transparent',
+      'nav-bg': '#FFFFFF', 'nav-on': '#111111', hl: '#F0F0F0',
+      again: '#B42318', 'again-bg': '#FFFFFF', 'again-bd': '#E6E6E6',
+      hard: '#8A6116', 'hard-bg': '#FFFFFF', 'hard-bd': '#E6E6E6',
+      good: '#111111', 'good-bg': '#FFFFFF', 'good-bd': '#E6E6E6',
+      easy: '#1F6F43', 'easy-bg': '#FFFFFF', 'easy-bd': '#E6E6E6',
+      radius: '10px', 'btn-radius': '8px', shadow: 'none',
+      'ui-font': inter, 'title-font': inter, 'card-font': inter, 'q-weight': '600', 'divider-style': 'solid',
+      'surface-tex': 'none', 'card-tex': 'none',
+    },
+    swatches: ['#FFFFFF', '#F6F6F6', '#6B6B6B', '#111111', '#B42318'],
+  },
+  {
+    id: 'sepia', name: 'Leitura noturna (sépia escuro)',
+    desc: 'Versão escura do "Papel antigo": marrom-carvão quente, texto creme e acento âmbar apagado, como modo leitura de e-reader. Cansa menos a vista que o preto frio.',
+    v: {
+      bg: '#1C1916', surface: '#25211D', surface2: '#1F1B18', border: '#36302A', 'border-soft': '#2D2823',
+      text: '#EDE4D3', text2: '#A89C88', text3: '#6F6556',
+      accent: '#C9A26B', 'accent-soft': '#3A3022', 'accent-strong': '#DDBB88',
+      'btn-bg': '#C9A26B', 'btn-text': '#1C1916', 'btn-shadow': 'none', 'btn-border': '0',
+      link: '#D2AE7A', track: '#36302A', progress: '#C9A26B', 'ring-glow': 'none',
+      'icon-bg': '#3A3022', 'icon-fg': '#DDBB88',
+      'card-bg': '#27231F', 'card-shadow': '0 16px 34px rgba(0,0,0,.35)',
+      'chip-bg': 'transparent', 'chip-fg': '#C9A26B', 'chip-border': '#4A3E2E',
+      'nav-bg': '#1A1714', 'nav-on': '#EDE4D3', hl: 'rgba(201,162,107,.22)',
+      again: '#D98A78', 'again-bg': '#2A211E', 'again-bd': '#47322B',
+      hard: '#D6B26E', 'hard-bg': '#2A2520', 'hard-bd': '#4A3F2C',
+      good: '#EDE4D3', 'good-bg': '#25211D', 'good-bd': '#433B32',
+      easy: '#A9BD8B', 'easy-bg': '#23261F', 'easy-bd': '#3B4430',
+      radius: '16px', 'btn-radius': '12px', shadow: 'none',
+      'ui-font': inter, 'title-font': serif, 'card-font': serif, 'q-weight': '600', 'divider-style': 'solid',
+      'surface-tex': 'none', 'card-tex': 'none',
+    },
+    swatches: ['#1C1916', '#25211D', '#EDE4D3', '#C9A26B', '#A9BD8B'],
+  },
+  {
+    id: 'salvia', name: 'Biblioteca (sálvia)',
+    desc: 'Off-white neutro com verde-sálvia acinzentado como acento, lembrando capa de livro de tecido e luminária de biblioteca. Suave, sem ser amarelado.',
+    v: {
+      bg: '#F2F2EE', surface: '#FBFBF8', surface2: '#EDEEE8', border: '#DEDFD7', 'border-soft': '#E6E7E0',
+      text: '#22261F', text2: '#646A5E', text3: '#9DA295',
+      accent: '#4E6B57', 'accent-soft': '#E1E8E0', 'accent-strong': '#3C5644',
+      'btn-bg': '#4E6B57', 'btn-text': '#FBFBF8', 'btn-shadow': 'none', 'btn-border': '0',
+      link: '#4E6B57', track: '#E1E2DA', progress: '#4E6B57', 'ring-glow': 'none',
+      'icon-bg': '#E1E8E0', 'icon-fg': '#3C5644',
+      'card-bg': '#FCFCFA', 'card-shadow': '0 10px 26px rgba(40,50,35,.07)',
+      'chip-bg': '#E1E8E0', 'chip-fg': '#3C5644', 'chip-border': 'transparent',
+      'nav-bg': '#FBFBF8', 'nav-on': '#3C5644', hl: 'rgba(78,107,87,.15)',
+      again: '#A04A3C', 'again-bg': '#F7EAE6', 'again-bd': '#EBD3CC',
+      hard: '#8C6A2A', 'hard-bg': '#F6EFE0', 'hard-bd': '#E8DBBD',
+      good: '#22261F', 'good-bg': '#FBFBF8', 'good-bd': '#D3D5CB',
+      easy: '#3C5644', 'easy-bg': '#E3EBE2', 'easy-bd': '#C8D6C9',
+      radius: '16px', 'btn-radius': '12px', shadow: '0 4px 14px rgba(40,50,35,.05)',
+      'ui-font': inter, 'title-font': serif, 'card-font': inter, 'q-weight': '600', 'divider-style': 'solid',
+      'surface-tex': 'none', 'card-tex': 'none',
+    },
+    swatches: ['#F2F2EE', '#FBFBF8', '#22261F', '#4E6B57', '#A04A3C'],
+  },
+];
+
+const B = base.find(t => t.id === 'salvia').v;
+const S = base.find(t => t.id === 'sepia').v;
+const themes = [
+  { group: 'Biblioteca — variações', id: 'b0', name: 'Biblioteca (original)', desc: 'A versão que você gostou, para comparar.', v: B,
+    swatches: ['#F2F2EE', '#FBFBF8', '#22261F', '#4E6B57', '#A04A3C'] },
+  { id: 'b1', name: 'Biblioteca clássica (verde-garrafa)',
+    desc: 'Verde mais fundo e sério, como capa de livro encadernado, com detalhes em latão no anel e no destaque. Fundo off-white levemente quente. Títulos em serifa.',
+    v: { ...B, bg: '#F4F2EC', surface: '#FCFBF7', surface2: '#EFECE3', border: '#E0DCD0', 'border-soft': '#E8E4DA',
+      accent: '#2F4A3A', 'accent-soft': '#E3E8E1', 'accent-strong': '#2F4A3A', 'btn-bg': '#2F4A3A',
+      link: '#2F4A3A', progress: '#2F4A3A', 'icon-bg': '#2F4A3A', 'icon-fg': '#E9D9A8',
+      'chip-bg': 'transparent', 'chip-fg': '#8A6D2F', 'chip-border': '#DCCDA4', hl: 'rgba(201,168,90,.25)',
+      'nav-on': '#2F4A3A', easy: '#2F4A3A', 'easy-bg': '#E3E8E1', 'easy-bd': '#C5D1C6' },
+    swatches: ['#F4F2EC', '#FCFBF7', '#22261F', '#2F4A3A', '#C9A85A'] },
+  { id: 'b2', name: 'Sálvia neutra (só Inter)',
+    desc: 'O mesmo espírito, mais moderno: sem serifa, fundo cinza-claro neutro e sálvia só nos detalhes. Botão principal em grafite. É a ponte entre a Biblioteca e o Tinta.',
+    v: { ...B, bg: '#F4F4F2', surface: '#FFFFFF', surface2: '#F2F3F0', border: '#E4E5E0',
+      'title-font': inter, 'btn-bg': '#1F2420', text: '#1F2420', progress: '#6B8A74', link: '#4E6B57',
+      'icon-bg': '#EEF2EC', radius: '14px' },
+    swatches: ['#F4F4F2', '#FFFFFF', '#1F2420', '#6B8A74', '#A04A3C'] },
+  { id: 'b3', name: 'Eucalipto',
+    desc: 'Um verde mais acinzentado e frio, puxando para o azul-petróleo. Calmo e com menos cara de natureza. Card com serifa para leitura.',
+    v: { ...B, bg: '#F1F3F2', surface: '#FAFBFB', surface2: '#EAEEED', border: '#DCE2E0', 'border-soft': '#E4E9E7',
+      text: '#1E2625', text2: '#5E6B69', text3: '#98A3A1',
+      accent: '#4A6F6C', 'accent-soft': '#DFE9E7', 'accent-strong': '#36524F', 'btn-bg': '#36524F',
+      link: '#3F625F', progress: '#4A6F6C', 'icon-bg': '#DFE9E7', 'icon-fg': '#36524F',
+      'chip-bg': '#DFE9E7', 'chip-fg': '#36524F', 'nav-on': '#36524F', hl: 'rgba(74,111,108,.16)',
+      'title-font': inter, 'card-font': serif,
+      easy: '#36524F', 'easy-bg': '#E1EAE8', 'easy-bd': '#C4D5D2' },
+    swatches: ['#F1F3F2', '#FAFBFB', '#1E2625', '#4A6F6C', '#A04A3C'] },
+  { id: 'b4', name: 'Biblioteca à noite (sálvia escuro)',
+    desc: 'Par escuro da Biblioteca: verde-carvão bem fechado, texto creme-acinzentado e sálvia clara nos detalhes. Combina com qualquer uma das versões claras acima.',
+    v: { ...B, bg: '#141815', surface: '#1C211D', surface2: '#171B18', border: '#2A312B', 'border-soft': '#232924',
+      text: '#E6EAE3', text2: '#9AA597', text3: '#646E62',
+      accent: '#8FB29A', 'accent-soft': '#243028', 'accent-strong': '#A9C7B2', 'btn-bg': '#8FB29A', 'btn-text': '#141815',
+      link: '#9DBFA7', track: '#2A312B', progress: '#8FB29A', 'icon-bg': '#243028', 'icon-fg': '#A9C7B2',
+      'card-bg': '#1D221E', 'card-shadow': '0 16px 34px rgba(0,0,0,.4)', shadow: 'none',
+      'chip-bg': 'transparent', 'chip-fg': '#9DBFA7', 'chip-border': '#33443A',
+      'nav-bg': '#121512', 'nav-on': '#E6EAE3', hl: 'rgba(143,178,154,.2)',
+      again: '#D98A7C', 'again-bg': '#1C211D', 'again-bd': '#44302C',
+      hard: '#D3B270', 'hard-bg': '#1C211D', 'hard-bd': '#433B29',
+      good: '#E6EAE3', 'good-bg': '#1C211D', 'good-bd': '#353D36',
+      easy: '#A9C7B2', 'easy-bg': '#1C211D', 'easy-bd': '#33443A' },
+    swatches: ['#141815', '#1C211D', '#E6EAE3', '#8FB29A', '#D98A7C'] },
+
+  { group: 'Leitura noturna — variações', id: 's0', name: 'Leitura noturna (original)', desc: 'A versão que você gostou, para comparar.', v: S,
+    swatches: ['#1C1916', '#25211D', '#EDE4D3', '#C9A26B', '#A9BD8B'] },
+  { id: 's1', name: 'Lamparina',
+    desc: 'Quase preto com um leve calor, e o âmbar só nos detalhes (anel, barras, links), no mesmo esquema do Grafite & azul. Botão principal creme, não dourado. Serifa só no card.',
+    v: { ...S, bg: '#121110', surface: '#1B1A18', surface2: '#151413', border: '#2A2825', 'border-soft': '#221F1D',
+      text: '#EEE8DD', text2: '#A39C90', text3: '#67615A',
+      'btn-bg': '#EEE8DD', 'btn-text': '#121110', track: '#2A2825', progress: '#D0A464',
+      'icon-bg': '#221F1D', 'icon-fg': '#D0A464', 'card-bg': '#1B1A18',
+      'nav-bg': '#100F0E', 'title-font': inter, 'card-font': serif },
+    swatches: ['#121110', '#1B1A18', '#EEE8DD', '#D0A464', '#A39C90'] },
+  { id: 's2', name: 'Café com leite',
+    desc: 'Marrom espresso mais profundo e texto creme mais claro, com mais contraste que o original. Acento caramelo. Títulos e card em serifa, aconchegante.',
+    v: { ...S, bg: '#17120F', surface: '#221B16', surface2: '#1B1512', border: '#352A22', 'border-soft': '#2A211B',
+      text: '#F3E9DA', text2: '#B3A28B', text3: '#76675A',
+      accent: '#D49A5C', 'accent-soft': '#3A2A1C', 'accent-strong': '#E3B07A',
+      'btn-bg': '#D49A5C', 'btn-text': '#17120F', link: '#DDA66C', track: '#352A22', progress: '#D49A5C',
+      'icon-bg': '#3A2A1C', 'icon-fg': '#E3B07A', 'card-bg': '#241D17',
+      'chip-fg': '#D49A5C', 'chip-border': '#4D3826', 'nav-bg': '#15100D', hl: 'rgba(212,154,92,.22)' },
+    swatches: ['#17120F', '#221B16', '#F3E9DA', '#D49A5C', '#A9BD8B'] },
+  { id: 's3', name: 'Sépia monocromático',
+    desc: 'Sem cor de destaque: só tons de creme sobre marrom-grafite. É o "Tinta" em versão noturna e quente. A cor fica apenas no texto das avaliações.',
+    v: { ...S, bg: '#1A1816', surface: '#22201D', surface2: '#1D1B19', border: '#33302B', 'border-soft': '#2A2723',
+      text: '#ECE5D8', text2: '#A29A8C', text3: '#6A645A',
+      accent: '#ECE5D8', 'accent-soft': '#2E2B27', 'accent-strong': '#ECE5D8',
+      'btn-bg': '#ECE5D8', 'btn-text': '#1A1816', link: '#ECE5D8', track: '#33302B', progress: '#CFC5B3',
+      'icon-bg': '#2E2B27', 'icon-fg': '#ECE5D8', 'card-bg': '#22201D',
+      'chip-bg': '#2E2B27', 'chip-fg': '#CFC5B3', 'chip-border': 'transparent', 'nav-on': '#ECE5D8',
+      hl: 'rgba(236,229,216,.12)', 'title-font': inter,
+      'again-bg': '#22201D', 'hard-bg': '#22201D', 'easy-bg': '#22201D',
+      'again-bd': '#33302B', 'hard-bd': '#33302B', 'easy-bd': '#33302B', 'good-bd': '#33302B' },
+    swatches: ['#1A1816', '#22201D', '#ECE5D8', '#CFC5B3', '#6A645A'] },
+  { id: 's4', name: 'Sépia claro (par diurno)',
+    desc: 'Contraparte clara do Leitura noturna, menos amarelada que o Papel antigo: bege acinzentado, tinta marrom-escura e o mesmo âmbar. Para usar em dupla com o noturno.',
+    v: { ...S, bg: '#F2EEE7', surface: '#FBF9F5', surface2: '#EEE9E0', border: '#E0D9CC', 'border-soft': '#E8E2D7',
+      text: '#2A241E', text2: '#6D6457', text3: '#A39A8B',
+      accent: '#9C7440', 'accent-soft': '#EFE5D3', 'accent-strong': '#7A5A30',
+      'btn-bg': '#2A241E', 'btn-text': '#FBF9F5', link: '#8A6635', track: '#E5DED1', progress: '#B88A4E',
+      'icon-bg': '#EFE5D3', 'icon-fg': '#7A5A30', 'card-bg': '#FCFAF6', 'card-shadow': '0 10px 24px rgba(70,55,35,.07)',
+      'chip-fg': '#8A6635', 'chip-border': '#E0D0B4', 'nav-bg': '#FBF9F5', 'nav-on': '#2A241E', hl: 'rgba(184,138,78,.2)',
+      again: '#9A3B2E', 'again-bg': '#F6E8E2', 'again-bd': '#E8CFC5',
+      hard: '#8A6420', 'hard-bg': '#F5ECD9', 'hard-bd': '#E6D5B0',
+      good: '#2A241E', 'good-bg': '#FBF9F5', 'good-bd': '#D6CDBD',
+      easy: '#4F6B3A', 'easy-bg': '#EAEDDD', 'easy-bd': '#CFD8BA' },
+    swatches: ['#F2EEE7', '#FBF9F5', '#2A241E', '#B88A4E', '#4F6B3A'] },
+];
+
+const icon = {
+  gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>',
+  dash: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  decks: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="13" height="16" rx="2"/><path d="M3 7v11a2 2 0 0 0 2 2"/></svg>',
+  user: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  vol: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+  bulb: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
+};
+
+function home() {
+  const r = 64, c = 2 * Math.PI * r, p = 0.62;
+  return `
+  <div class="scroll">
+    <div class="greet">
+      <div class="avatar">M</div>
+      <div><div class="hi">Boa noite</div><div class="name">Matheus</div></div>
+      <div class="gear">${icon.gear}</div>
+    </div>
+    <div class="focus">
+      <div class="ring">
+        <svg width="150" height="150" style="filter:var(--ring-glow)">
+          <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--track)" stroke-width="9"/>
+          <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--progress)" stroke-width="9"
+            stroke-linecap="round" stroke-dasharray="${c * p} ${c}"/>
+        </svg>
+        <div class="val"><b>45</b><span>Cards para revisar</span></div>
+      </div>
+      <div class="stats">
+        <div><small>Progresso</small><b>62%</b></div>
+        <div><small>Restantes</small><b>17</b></div>
+      </div>
+      <div class="btn">${icon.play} Começar Revisão</div>
+    </div>
+    <div class="section-title"><h3>Decks Recentes</h3><a href="#">Ver todos</a></div>
+    <div class="deck"><div class="ico">B</div><div class="body">
+      <div class="row">Biologia molecular <span>60%</span></div>
+      <div class="bar"><i style="width:60%"></i></div>
+      <small>120 cards · 45 para hoje</small></div></div>
+    <div class="deck"><div class="ico">D</div><div class="body">
+      <div class="row">Direito constitucional <span>30%</span></div>
+      <div class="bar"><i style="width:30%"></i></div>
+      <small>85 cards · 12 para hoje</small></div></div>
+  </div>
+  <div class="bottom-nav">
+    <div class="on">${icon.dash}Dashboard</div>
+    <div>${icon.decks}Decks</div>
+    <div>${icon.user}Perfil</div>
+  </div>`;
+}
+
+function study() {
+  const dots = Array.from({ length: 8 }, (_, i) =>
+    `<i class="${i < 2 ? 'done' : i === 2 ? 'cur' : ''}"></i>`).join('');
+  return `
+  <div class="scroll">
+    <div class="dots">${dots}</div>
+    <div class="session">Sessão: Biologia molecular</div>
+    <div class="flash">
+      <div class="tags"><span class="chip">Genética</span><span class="speak">${icon.vol} Ouvir</span></div>
+      <div class="label">Pergunta</div>
+      <div class="q">Qual é a função da RNA polimerase na transcrição?</div>
+      <hr>
+      <div class="label">Resposta</div>
+      <div class="a">Ela lê a fita molde de DNA e sintetiza uma molécula de <em>RNA complementar</em>, no sentido 5′→3′, sem precisar de um primer.</div>
+      <div class="insight">${icon.bulb} Ver explicação</div>
+    </div>
+    <div class="rate">
+      <div class="r1">Não sei<small>1 dia</small></div>
+      <div class="r2">Difícil<small>2 dias</small></div>
+      <div class="r3">Bom<small>4 dias</small></div>
+      <div class="r4">Fácil<small>7 dias</small></div>
+    </div>
+    <div class="home-ind"></div>
+  </div>`;
+}
+
+const main = document.getElementById('themes');
+const nav = document.getElementById('nav');
+themes.forEach((t, i) => {
+  nav.insertAdjacentHTML('beforeend', `<a href="#${t.id}">${t.id.toUpperCase()} · ${t.name}</a>`);
+  if (t.group) main.insertAdjacentHTML('beforeend', `<h2 class="group">${t.group}</h2>`);
+  main.insertAdjacentHTML('beforeend', `
+  <section class="theme" id="${t.id}">
+    <div class="theme-head">
+      <div class="info">
+        <div class="num">${t.id.endsWith('0') ? 'Referência' : 'Variação ' + t.id.toUpperCase()}</div>
+        <h2>${t.name}</h2>
+        <p>${t.desc}</p>
+      </div>
+      <div class="swatches">${t.swatches.map(s => `<div class="sw"><i style="background:${s}"></i>${s}</div>`).join('')}</div>
+    </div>
+    <div class="phones">
+      <div class="phone-wrap home"><div class="phone">${home()}</div><div class="cap">Página inicial</div></div>
+      <div class="phone-wrap study"><div class="phone">${study()}</div><div class="cap">Estudo (resposta revelada)</div></div>
+    </div>
+  </section>`);
+  document.querySelectorAll(`#${t.id} .phone`).forEach(el =>
+    Object.entries(t.v).forEach(([k, val]) => el.style.setProperty(`--${k}`, val)));
+});
+
+document.querySelectorAll('.mode button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.mode button').forEach(x => x.classList.toggle('on', x === b));
+  document.body.className = b.dataset.m === 'both' ? '' : 'solo-' + b.dataset.m;
+});
+</script>
+</body>
+</html>

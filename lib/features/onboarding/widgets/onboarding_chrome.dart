@@ -43,9 +43,7 @@ class OnboardingTopBar extends StatelessWidget {
                   child: Text(
                     OnboardingText.skip,
                     style: AppTypography.labelMedium.copyWith(
-                      color: isDark
-                          ? AppColors.textSecDark
-                          : AppColors.textSecondary,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -72,8 +70,7 @@ class OnboardingPageIndicators extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inactiveColor =
-        isDark ? AppColors.borderDarkStrong : AppColors.border;
+    final inactiveColor = isDark ? AppColors.borderStrong : AppColors.border;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -89,12 +86,7 @@ class OnboardingPageIndicators extends StatelessWidget {
             color: isActive ? AppColors.primary : inactiveColor,
             borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
             boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.35),
-                      blurRadius: 8,
-                    ),
-                  ]
+                ? [BoxShadow(color: AppColors.glowAlpha(0.35), blurRadius: 8)]
                 : null,
           ),
         );
@@ -121,8 +113,7 @@ class OnboardingFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tertiaryColor =
-        isDark ? AppColors.textTertDark : AppColors.textTertiary;
+    final tertiaryColor = AppColors.textTertiary;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -157,7 +148,7 @@ class OnboardingFooter extends StatelessWidget {
                 child: Text(
                   LegalText.openPolicy,
                   style: AppTypography.labelMedium.copyWith(
-                    color: isDark ? AppColors.neonCyan : AppColors.primary,
+                    color: isDark ? AppColors.accent : AppColors.primary,
                   ),
                 ),
               ),

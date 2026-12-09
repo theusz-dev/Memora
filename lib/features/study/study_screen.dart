@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:go_router/go_router.dart';
@@ -83,56 +84,130 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
         .maybeWhen(data: (counts) => counts.total > 0, orElse: () => false);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isWebDesktop = Responsive.isWebDesktop(context);
+    final deckValue = deck.asData?.value;
+
+    final bodyContent = deck.when(
+      loading: () => const LoadingState(),
+      error: (_, __) => const ErrorState(message: StudyText.loadingError),
+      data: (deckValue) {
+        if (deckValue == null) {
+          return const ErrorState(message: StudyText.loadingError);
+        }
+        return cards.when(
+          loading: () => const LoadingState(),
+          error: (_, __) => const ErrorState(message: StudyText.loadingError),
+          data: (items) => _StudyContent(
+            deck: deckValue,
+            freeStudy: widget.freeStudy,
+            deckHasCards: deckHasCards,
+            cards: _cardsForSession(items),
+            currentIndex: _currentIndex,
+            showBack: _showBack,
+            isOnline: isOnline,
+            isSavingRating: _isSavingRating,
+            reviewedCardIds: _reviewedCardIds,
+            needsReviewCardIds: _needsReviewCardIds,
+            onToggleCard: _toggleCard,
+            onSpeak: _speak,
+            onRating: _rateCurrentCard,
+            onInsightGenerated: _updateCurrentCardInsight,
+            onViewInsight: (cardId) => context.push(
+              RouteConstants.cardInsightPath(deckValue.id, cardId),
+            ),
+            totalCards: _sessionController?.totalCards ?? items.length,
+            onRestart: widget.freeStudy ? () => _restartSession(items) : null,
+            onBackToDeck: _exitStudy,
+          ),
+        );
+      },
+    );
+
+    final constrainedBody = isWebDesktop
+        ? Focus(
+            autofocus: true,
+            onKeyEvent: (node, event) => _handleWebKeyEvent(event, deckValue),
+            child: Responsive.constrainedWebContent(
+              maxWidth: Responsive.webStudyMaxWidth,
+              child: bodyContent,
+            ),
+          )
+        : Responsive.constrainedContent(child: bodyContent);
 
     return ScaffoldShell(
       isDark: isDark,
-      body: SafeArea(
-        child: Responsive.constrainedContent(
-          child: deck.when(
-            loading: () => const LoadingState(),
-            error: (_, __) => const ErrorState(message: StudyText.loadingError),
-            data: (deckValue) {
-              if (deckValue == null) {
-                return const ErrorState(message: StudyText.loadingError);
-              }
-              return cards.when(
-                loading: () => const LoadingState(),
-                error: (_, __) =>
-                    const ErrorState(message: StudyText.loadingError),
-                data: (items) => _StudyContent(
-                  deck: deckValue,
-                  freeStudy: widget.freeStudy,
-                  deckHasCards: deckHasCards,
-                  cards: _cardsForSession(items),
-                  currentIndex: _currentIndex,
-                  showBack: _showBack,
-                  isOnline: isOnline,
-                  isSavingRating: _isSavingRating,
-                  reviewedCardIds: _reviewedCardIds,
-                  needsReviewCardIds: _needsReviewCardIds,
-                  onToggleCard: () {
-                    setState(() {
-                      _showBack = !_showBack;
-                    });
-                  },
-                  onSpeak: _speak,
-                  onRating: _rateCurrentCard,
-                  onInsightGenerated: _updateCurrentCardInsight,
-                  onViewInsight: (cardId) => context.push(
-                    RouteConstants.cardInsightPath(deckValue.id, cardId),
-                  ),
-                  totalCards: _sessionController?.totalCards ?? items.length,
-                  onRestart: widget.freeStudy
-                      ? () => _restartSession(items)
-                      : null,
-                  onBackToDeck: () => context.pop(),
-                ),
-              );
-            },
-          ),
-        ),
-      ),
+      body: SafeArea(child: constrainedBody),
     );
+  }
+
+  void _toggleCard() {
+    setState(() {
+      _showBack = !_showBack;
+    });
+  }
+
+  void _exitStudy() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(RouteConstants.deckPath(widget.deckId));
+    }
+  }
+
+  KeyEventResult _handleWebKeyEvent(KeyEvent event, DeckModel? deck) {
+    if (event is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.escape) {
+      _exitStudy();
+      return KeyEventResult.handled;
+    }
+
+    final sessionCards = _sessionCards;
+    if (deck == null ||
+        sessionCards == null ||
+        sessionCards.isEmpty ||
+        _currentIndex >= sessionCards.length) {
+      return KeyEventResult.ignored;
+    }
+
+    if (key == LogicalKeyboardKey.space ||
+        key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter) {
+      _toggleCard();
+      return KeyEventResult.handled;
+    }
+
+    if (key == LogicalKeyboardKey.keyA) {
+      final currentCard = sessionCards[_currentIndex];
+      _speak(_showBack ? currentCard.back : currentCard.front, deck);
+      return KeyEventResult.handled;
+    }
+
+    if (!_showBack || _isSavingRating) {
+      return KeyEventResult.ignored;
+    }
+
+    final rating = switch (key) {
+      LogicalKeyboardKey.digit1 ||
+      LogicalKeyboardKey.numpad1 => CardRating.again,
+      LogicalKeyboardKey.digit2 ||
+      LogicalKeyboardKey.numpad2 => CardRating.hard,
+      LogicalKeyboardKey.digit3 ||
+      LogicalKeyboardKey.numpad3 => CardRating.good,
+      LogicalKeyboardKey.digit4 ||
+      LogicalKeyboardKey.numpad4 => CardRating.easy,
+      _ => null,
+    };
+
+    if (rating != null) {
+      _rateCurrentCard(rating);
+      return KeyEventResult.handled;
+    }
+
+    return KeyEventResult.ignored;
   }
 
   List<CardModel> _cardsForSession(List<CardModel> cards) {
@@ -464,6 +539,8 @@ class _StudyContent extends StatelessWidget {
     }
 
     final currentCard = cards[currentIndex];
+    final isWebDesktop = Responsive.isWebDesktop(context);
+    final stageMaxWidth = isWebDesktop ? 660.0 : 480.0;
 
     return Column(
       children: [
@@ -499,7 +576,7 @@ class _StudyContent extends StatelessWidget {
                               color: isActive || isPast
                                   ? AppColors.primary
                                   : (isDark
-                                        ? const Color(0xFF324467)
+                                        ? AppColors.borderStrong
                                         : AppColors.borderStrong),
                               borderRadius: BorderRadius.circular(
                                 AppDimensions.radiusFull,
@@ -525,22 +602,16 @@ class _StudyContent extends StatelessWidget {
                         Icon(
                           Icons.school,
                           size: 14,
-                          color:
-                              (isDark
-                                      ? AppColors.textPrimaryDark
-                                      : AppColors.textPrimary)
-                                  .withValues(alpha: 0.6),
+                          color: (AppColors.textPrimary).withValues(alpha: 0.6),
                         ),
                         const SizedBox(width: AppDimensions.xs),
                         Flexible(
                           child: Text(
                             StudyText.sessionLabel(deck.title).toUpperCase(),
                             style: AppTypography.labelSmall.copyWith(
-                              color:
-                                  (isDark
-                                          ? AppColors.textPrimaryDark
-                                          : AppColors.textPrimary)
-                                      .withValues(alpha: 0.6),
+                              color: (AppColors.textPrimary).withValues(
+                                alpha: 0.6,
+                              ),
                               letterSpacing: 1.5,
                             ),
                             maxLines: 1,
@@ -555,7 +626,7 @@ class _StudyContent extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.close),
-                color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
+                color: AppColors.textSecondary,
                 onPressed: onBackToDeck,
               ),
             ],
@@ -566,9 +637,11 @@ class _StudyContent extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppDimensions.xl),
             child: Align(
-              alignment: const Alignment(0, 0.45),
+              alignment: isWebDesktop
+                  ? Alignment.center
+                  : const Alignment(0, 0.45),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
+                constraints: BoxConstraints(maxWidth: stageMaxWidth),
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -619,14 +692,33 @@ class _StudyContent extends StatelessWidget {
             AppDimensions.xl,
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: showBack
-                ? StudyRatingBar(enabled: !isSavingRating, onRating: onRating)
-                : NeonButton(
-                    label: StudyText.revealAnswer,
-                    icon: Icons.visibility,
-                    onPressed: onToggleCard,
+            constraints: BoxConstraints(maxWidth: stageMaxWidth),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                showBack
+                    ? StudyRatingBar(
+                        enabled: !isSavingRating,
+                        onRating: onRating,
+                      )
+                    : NeonButton(
+                        label: StudyText.revealAnswer,
+                        icon: Icons.visibility,
+                        onPressed: onToggleCard,
+                      ),
+                if (isWebDesktop) ...[
+                  const SizedBox(height: AppDimensions.md),
+                  Text(
+                    StudyText.webShortcutsHint,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.textTertiary,
+                      fontSize: 11,
+                    ),
                   ),
+                ],
+              ],
+            ),
           ),
         ),
       ],

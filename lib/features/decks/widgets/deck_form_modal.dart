@@ -6,6 +6,7 @@ import '../../../core/constants/route_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/glass_panel.dart';
 import '../../../core/widgets/neon_button.dart';
 import '../deck_model.dart';
@@ -57,32 +58,28 @@ class _DeckFormModalState extends State<DeckFormModal> {
     return InputDecoration(
       hintText: hintText,
       hintStyle: AppTypography.bodyLarge.copyWith(
-        color: isDark ? AppColors.textTertDark : AppColors.textTertiary,
+        color: AppColors.textTertiary,
       ),
       filled: true,
       fillColor: isDark
-          ? AppColors.surfaceDeep.withValues(alpha: 0.65)
+          ? AppColors.surfaceMuted.withValues(alpha: 0.65)
           : AppColors.primary.withValues(alpha: 0.02),
       suffixIcon: suffixIcon,
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        borderSide: BorderSide(
-          color: isDark
-              ? AppColors.glassBorderDark
-              : AppColors.glassBorderLight,
-        ),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        borderSide: const BorderSide(color: AppColors.primary, width: 2),
+        borderSide: BorderSide(color: AppColors.primary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        borderSide: const BorderSide(color: AppColors.error, width: 1),
+        borderSide: BorderSide(color: AppColors.error, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        borderSide: const BorderSide(color: AppColors.error, width: 2),
+        borderSide: BorderSide(color: AppColors.error, width: 2),
       ),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.lg,
@@ -95,40 +92,50 @@ class _DeckFormModalState extends State<DeckFormModal> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isEditing = widget.deck != null;
+    final isWebDesktop = Responsive.isWebDesktop(context);
 
     return GlassPanel(
       isDark: isDark,
-      showGlow: false,
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(AppDimensions.radius2Xl),
-      ),
-      padding: EdgeInsets.only(
-        left: AppDimensions.xl,
-        right: AppDimensions.xl,
-        top: AppDimensions.md,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + AppDimensions.xl,
-      ),
+      showGlow: isWebDesktop,
+      borderRadius: isWebDesktop
+          ? BorderRadius.circular(AppDimensions.radius2Xl)
+          : const BorderRadius.vertical(
+              top: Radius.circular(AppDimensions.radius2Xl),
+            ),
+      padding: isWebDesktop
+          ? const EdgeInsets.all(AppDimensions.xxl)
+          : EdgeInsets.only(
+              left: AppDimensions.xl,
+              right: AppDimensions.xl,
+              top: AppDimensions.md,
+              bottom:
+                  MediaQuery.viewInsetsOf(context).bottom + AppDimensions.xl,
+            ),
       child: SafeArea(
+        top: false,
+        bottom: !isWebDesktop,
         child: Form(
           key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Top drag indicator bar
-              Center(
-                child: Container(
-                  width: 48,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.glassHighlight
-                        : AppColors.textPrimary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(100),
+              if (!isWebDesktop) ...[
+                // Top drag indicator bar
+                Center(
+                  child: Container(
+                    width: 48,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.highlight
+                          : AppColors.textPrimary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(100),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppDimensions.lg),
+                const SizedBox(height: AppDimensions.lg),
+              ],
 
               // Modal Header Title + Close button
               Row(
@@ -138,17 +145,13 @@ class _DeckFormModalState extends State<DeckFormModal> {
                     isEditing ? DeckText.editDeck : 'Create New Deck',
                     style: AppTypography.headingLarge.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   IconButton(
                     icon: Icon(
                       Icons.close,
-                      color: isDark
-                          ? AppColors.textSecDark
-                          : AppColors.textSecondary,
+                      color: AppColors.textSecondary,
                       size: 20,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
@@ -169,9 +172,7 @@ class _DeckFormModalState extends State<DeckFormModal> {
                     child: Text(
                       'Deck Name',
                       style: AppTypography.labelSmall.copyWith(
-                        color: isDark
-                            ? AppColors.textSecDark
-                            : AppColors.textSecondary,
+                        color: AppColors.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -180,9 +181,7 @@ class _DeckFormModalState extends State<DeckFormModal> {
                     controller: _titleController,
                     autofocus: !isEditing,
                     style: AppTypography.bodyLarge.copyWith(
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                       fontSize: 16,
                     ),
                     textInputAction: isEditing
@@ -193,9 +192,7 @@ class _DeckFormModalState extends State<DeckFormModal> {
                       hintText: 'e.g., Biology Midterm, Python Basics...',
                       suffixIcon: Icon(
                         Icons.edit,
-                        color: isDark
-                            ? AppColors.textTertDark
-                            : AppColors.textTertiary,
+                        color: AppColors.textTertiary,
                         size: 18,
                       ),
                     ),
@@ -218,9 +215,7 @@ class _DeckFormModalState extends State<DeckFormModal> {
                       child: Text(
                         DeckText.description,
                         style: AppTypography.labelSmall.copyWith(
-                          color: isDark
-                              ? AppColors.textSecDark
-                              : AppColors.textSecondary,
+                          color: AppColors.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -230,9 +225,7 @@ class _DeckFormModalState extends State<DeckFormModal> {
                       maxLines: 3,
                       maxLength: AppConstants.kMaxDeckDescription,
                       style: AppTypography.bodyLarge.copyWith(
-                        color: isDark
-                            ? AppColors.textPrimaryDark
-                            : AppColors.textPrimary,
+                        color: AppColors.textPrimary,
                         fontSize: 15,
                       ),
                       decoration: _fieldDecoration(
@@ -266,15 +259,9 @@ class _DeckFormModalState extends State<DeckFormModal> {
                   // Outline button: Create Manually
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      foregroundColor: AppColors.textPrimary,
                       minimumSize: const Size.fromHeight(56),
-                      side: BorderSide(
-                        color: isDark
-                            ? AppColors.glassBorderDark
-                            : AppColors.glassBorderLight,
-                      ),
+                      side: BorderSide(color: AppColors.border),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
                           AppDimensions.radiusMd,
@@ -282,9 +269,9 @@ class _DeckFormModalState extends State<DeckFormModal> {
                       ),
                     ),
                     onPressed: () => _submit(isAiGeneration: false),
-                    child: Row(
+                    child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
+                      children: [
                         Icon(Icons.add_circle, size: 20),
                         SizedBox(width: 10),
                         Text(
@@ -320,8 +307,6 @@ class _DeckFormModalState extends State<DeckFormModal> {
                     ),
                   ],
                 ],
-
-
               ] else ...[
                 _isSaving
                     ? const Center(

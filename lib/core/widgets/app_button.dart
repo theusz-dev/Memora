@@ -70,14 +70,14 @@ class AppButton extends StatelessWidget {
         dimension: AppDimensions.xl,
         child: CircularProgressIndicator(
           strokeWidth: 2,
-          color: onPrimary ? AppColors.surface : null,
+          color: onPrimary ? AppColors.onPrimary : null,
         ),
       );
     }
 
     final textStyle = onPrimary
         ? AppTypography.bodyLarge.copyWith(
-            color: AppColors.surface,
+            color: AppColors.onPrimary,
             fontWeight: FontWeight.bold,
           )
         : null;
@@ -87,18 +87,14 @@ class AppButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: textStyle,
-          ),
+          child: Text(label, textAlign: TextAlign.center, style: textStyle),
         ),
         if (icon != null) ...[
           const SizedBox(width: AppDimensions.sm),
           Icon(
             icon,
             size: AppDimensions.xl,
-            color: onPrimary ? AppColors.surface : null,
+            color: onPrimary ? AppColors.onPrimary : null,
           ),
         ],
       ],

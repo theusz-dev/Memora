@@ -77,9 +77,7 @@ class RecentDeckTile extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodyLarge.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? AppColors.textPrimaryDark
-                                  : AppColors.textPrimary,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -94,7 +92,7 @@ class RecentDeckTile extends ConsumerWidget {
                             return Text(
                               '$percent%',
                               style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.neonCyan.withValues(
+                                color: AppColors.accent.withValues(
                                   alpha: isDark ? 0.9 : 1,
                                 ),
                                 fontWeight: FontWeight.bold,
@@ -127,9 +125,7 @@ class RecentDeckTile extends ConsumerWidget {
                         return Text(
                           '${counts.total} ${DeckText.cards} · $status',
                           style: AppTypography.bodySmall.copyWith(
-                            color: isDark
-                                ? AppColors.textSecDark
-                                : AppColors.textSecondary,
+                            color: AppColors.textSecondary,
                             fontSize: 11,
                           ),
                         );
@@ -139,10 +135,7 @@ class RecentDeckTile extends ConsumerWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: isDark ? AppColors.textTertDark : AppColors.textTertiary,
-              ),
+              Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
             ],
           ),
         ),

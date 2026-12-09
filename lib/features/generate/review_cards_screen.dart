@@ -77,7 +77,7 @@ class _ReviewCardsScreenState extends ConsumerState<ReviewCardsScreen> {
           title: Text(
             ReviewText.title(widget.args?.source ?? CardReviewSource.ai),
             style: AppTypography.headingMedium.copyWith(
-              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+              color: AppColors.textPrimary,
             ),
           ),
         ),
@@ -85,7 +85,9 @@ class _ReviewCardsScreenState extends ConsumerState<ReviewCardsScreen> {
             ? _SaveReviewBar(isDark: isDark, isSaving: _isSaving, onSave: _save)
             : null,
         body: SafeArea(
-          child: Responsive.constrainedContent(
+          child: Responsive.adaptiveReadingContent(
+            context: context,
+            webMaxWidth: 880,
             child: !hasReview
                 ? EmptyState(
                     title: ReviewText.emptyTitle,
@@ -313,8 +315,10 @@ class _SaveReviewBar extends StatelessWidget {
         child: Center(
           heightFactor: 1,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppConstants.kContentMaxWidth,
+            constraints: BoxConstraints(
+              maxWidth: Responsive.isWebDesktop(context)
+                  ? 880
+                  : AppConstants.kContentMaxWidth,
             ),
             child: NeonButton(
               label: ReviewText.saveCards,

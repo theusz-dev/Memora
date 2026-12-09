@@ -34,15 +34,9 @@ class HomeBottomNav extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: isDark
-                ? AppColors.glassDark.withValues(alpha: 0.88)
-                : AppColors.glassLight.withValues(alpha: 0.92),
-            border: Border(
-              top: BorderSide(
-                color: isDark
-                    ? AppColors.glassBorderDark
-                    : AppColors.glassBorderLight,
-              ),
-            ),
+                ? AppColors.surface.withValues(alpha: 0.88)
+                : AppColors.surface.withValues(alpha: 0.92),
+            border: Border(top: BorderSide(color: AppColors.border)),
           ),
           child: SafeArea(
             top: false,
@@ -110,9 +104,7 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isActive = currentIndex == index;
-    final color = isActive
-        ? AppColors.primary
-        : (isDark ? AppColors.textSecDark : AppColors.textSecondary);
+    final color = isActive ? AppColors.primary : (AppColors.textSecondary);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

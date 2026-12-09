@@ -47,17 +47,15 @@ class _TypingIndicatorState extends State<TypingIndicator>
               end: Alignment.bottomRight,
               colors: [
                 AppColors.primary.withValues(alpha: 0.85),
-                AppColors.neonBlue.withValues(alpha: 0.7),
+                AppColors.accent.withValues(alpha: 0.7),
               ],
             ),
             borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
-            border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.2),
-            ),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.smart_toy_outlined,
-            color: Colors.white,
+            color: AppColors.onPrimary,
             size: 18,
           ),
         ),

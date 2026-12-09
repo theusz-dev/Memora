@@ -74,12 +74,13 @@ class _ImportContentScreenState extends ConsumerState<ImportContentScreen> {
         title: Text(
           GenerateText.title,
           style: AppTypography.headingMedium.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            color: AppColors.textPrimary,
           ),
         ),
       ),
       body: SafeArea(
-        child: Responsive.constrainedContent(
+        child: Responsive.adaptiveReadingContent(
+          context: context,
           child: ListView(
             padding: Responsive.contentPadding(context),
             children: [
@@ -256,9 +257,7 @@ class _ImportContentScreenState extends ConsumerState<ImportContentScreen> {
 
   GenerateProgress _initialProgress() {
     return GenerateProgress(
-      phase: _isPdfMode
-          ? GeneratePhase.extracting
-          : GeneratePhase.generating,
+      phase: _isPdfMode ? GeneratePhase.extracting : GeneratePhase.generating,
       batchesDone: 0,
       batchesTotal: 0,
       cardsDone: 0,
@@ -422,7 +421,7 @@ class _PdfPicker extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(
+          Icon(
             Icons.picture_as_pdf_outlined,
             color: AppColors.primary,
             size: AppDimensions.huge,

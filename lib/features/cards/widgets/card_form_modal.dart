@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/responsive.dart';
+import '../../../core/widgets/glass_panel.dart';
+import '../../../core/widgets/neon_button.dart';
 import '../card_model.dart';
 import '../card_text.dart';
 
@@ -38,6 +42,10 @@ class _CardFormModalState extends State<CardFormModal> {
 
   @override
   Widget build(BuildContext context) {
+    if (Responsive.isWebDesktop(context)) {
+      return _buildWebDialog(context);
+    }
+
     return Scaffold(
       appBar: AppBar(
         leading: TextButton(
@@ -85,6 +93,100 @@ class _CardFormModalState extends State<CardFormModal> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWebDialog(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final title = widget.card == null ? CardText.newCard : CardText.editCard;
+
+    return GlassPanel(
+      isDark: isDark,
+      showGlow: true,
+      borderRadius: BorderRadius.circular(AppDimensions.radius2Xl),
+      padding: const EdgeInsets.all(AppDimensions.xxl),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: AppTypography.headingLarge.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                IconButton(
+                  onPressed: _isSaving
+                      ? null
+                      : () => Navigator.of(context).pop(),
+                  icon: Icon(Icons.close, color: AppColors.textSecondary),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppDimensions.lg),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _CardTextArea(
+                      controller: _frontController,
+                      label: CardText.front,
+                      hint: CardText.frontHint,
+                      maxLength: AppConstants.kMaxCardFront,
+                      minLines: 3,
+                      validator: _validateFront,
+                      textStyle: AppTypography.headingMedium,
+                    ),
+                    const Divider(height: AppDimensions.xxl),
+                    _CardTextArea(
+                      controller: _backController,
+                      label: CardText.back,
+                      hint: CardText.backHint,
+                      maxLength: AppConstants.kMaxCardBack,
+                      minLines: 5,
+                      validator: _validateBack,
+                      textStyle: AppTypography.bodyLarge,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppDimensions.xl),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: _isSaving
+                      ? null
+                      : () => Navigator.of(context).pop(),
+                  child: const Text(CardText.cancel),
+                ),
+                const SizedBox(width: AppDimensions.md),
+                if (_isSaving)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppDimensions.xl),
+                    child: SizedBox.square(
+                      dimension: AppDimensions.xl,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                else
+                  SizedBox(
+                    width: 180,
+                    child: NeonButton(label: CardText.save, onPressed: _submit),
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );

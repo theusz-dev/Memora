@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'core/backend/gateway_providers.dart';
 import 'core/constants/app_constants.dart';
 import 'core/constants/route_constants.dart';
+import 'core/theme/active_palette_scope.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/theme_mode_controller.dart';
+import 'core/theme/app_themes.dart';
+import 'core/theme/theme_preference_controller.dart';
 import 'features/agent/presentation/agent_config_screen.dart';
 import 'features/agent/presentation/chat_screen.dart';
 import 'features/backup/backup_screen.dart';
@@ -157,18 +159,26 @@ class MemoraApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-    final themeMode = ref.watch(themeModeProvider);
+    final fixedPalette = AppThemes.fixedPalette(
+      ref.watch(themePreferenceProvider),
+    );
+    final syncConfigured = ref.watch(deckTransferConfiguredProvider);
 
     return MaterialApp.router(
       title: AppConstants.appName,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: themeMode,
+      theme: AppTheme.fromPalette(fixedPalette ?? AppThemes.defaultLight),
+      darkTheme: AppTheme.fromPalette(fixedPalette ?? AppThemes.defaultDark),
+      themeMode: switch (fixedPalette?.brightness) {
+        null => ThemeMode.system,
+        Brightness.light => ThemeMode.light,
+        Brightness.dark => ThemeMode.dark,
+      },
+      themeAnimationDuration: Duration.zero,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
-      builder: ref.watch(deckTransferConfiguredProvider)
-          ? (context, child) => DriveSyncLifecycle(child: child!)
-          : null,
+      builder: (context, child) => ActivePaletteScope(
+        child: syncConfigured ? DriveSyncLifecycle(child: child!) : child!,
+      ),
     );
   }
 }

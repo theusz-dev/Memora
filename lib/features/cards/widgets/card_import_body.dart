@@ -23,7 +23,9 @@ class CardImportBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Responsive.constrainedContent(
+    return Responsive.adaptiveReadingContent(
+      context: context,
+      webMaxWidth: 800,
       child: ListView(
         padding: Responsive.contentPadding(context),
         children: [

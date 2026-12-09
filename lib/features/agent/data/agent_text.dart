@@ -38,4 +38,6 @@ class AgentText {
   static const String emptyChat =
       'Comece uma conversa com o agente sobre este deck.';
   static const String you = 'Você';
+  static const String webSendHint =
+      'Enter para enviar · Shift+Enter para quebrar linha';
 }

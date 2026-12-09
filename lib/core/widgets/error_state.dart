@@ -36,8 +36,8 @@ class ErrorState extends StatelessWidget {
               color: AppColors.error.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const Padding(
-              padding: EdgeInsets.all(AppDimensions.lg),
+            child: Padding(
+              padding: const EdgeInsets.all(AppDimensions.lg),
               child: Icon(
                 Icons.error_outline,
                 color: AppColors.error,
@@ -50,9 +50,7 @@ class ErrorState extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: AppTypography.bodyLarge.copyWith(
-              color: isDark
-                  ? AppColors.textPrimaryDark
-                  : AppColors.textPrimary,
+              color: AppColors.textPrimary,
             ),
           ),
           if (onRetry != null) ...[

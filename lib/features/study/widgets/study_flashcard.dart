@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/glass_panel.dart';
 import '../../../core/widgets/pressable_scale.dart';
 import '../study_text.dart';
@@ -28,6 +29,7 @@ class StudyFlashcard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isWebDesktop = Responsive.isWebDesktop(context);
     final isQuestion = !showBack;
     final badgeText = isQuestion ? StudyText.front : StudyText.back;
     final badgeBg = AppColors.primary.withValues(alpha: 0.1);
@@ -37,24 +39,31 @@ class StudyFlashcard extends StatelessWidget {
     final content = showBack ? back : front;
     final contentStyle = isQuestion
         ? AppTypography.headingLarge.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
+            fontSize: isWebDesktop ? 26 : null,
           )
         : AppTypography.headingMedium.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            color: AppColors.textPrimary,
+            fontSize: isWebDesktop ? 20 : null,
           );
+    final viewportHeight = MediaQuery.sizeOf(context).height;
+    final cardHeight = isWebDesktop
+        ? (viewportHeight * 0.50).clamp(320.0, 460.0)
+        : viewportHeight * 0.60;
 
     return Semantics(
       button: true,
       label: StudyText.tapToReveal,
       child: PressableScale(
         onTap: onToggle,
+        scale: isWebDesktop ? 0.99 : 0.97,
         child: SizedBox(
           width: double.infinity,
-          height: MediaQuery.of(context).size.height * 0.60,
+          height: cardHeight,
           child: GlassPanel(
             isDark: isDark,
-            showGlow: false,
+            showGlow: isWebDesktop,
             borderRadius: BorderRadius.circular(AppDimensions.radius3Xl),
             padding: const EdgeInsets.all(AppDimensions.xxxl),
             child: Stack(
@@ -68,7 +77,7 @@ class StudyFlashcard extends StatelessWidget {
                           Icons.school,
                           size: 200,
                           color: isDark
-                              ? Colors.white.withValues(alpha: 0.03)
+                              ? AppColors.textPrimary.withValues(alpha: 0.03)
                               : AppColors.textSecondary.withValues(alpha: 0.05),
                         ),
                       ),
@@ -98,7 +107,7 @@ class StudyFlashcard extends StatelessWidget {
                               Container(
                                 width: 6,
                                 height: 6,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppColors.primary,
                                   shape: BoxShape.circle,
                                 ),
@@ -123,9 +132,7 @@ class StudyFlashcard extends StatelessWidget {
                             onPressed: onSpeak,
                             icon: const Icon(Icons.volume_up, size: 24),
                             style: IconButton.styleFrom(
-                              foregroundColor: isDark
-                                  ? AppColors.textTertDark
-                                  : AppColors.textTertiary,
+                              foregroundColor: AppColors.textTertiary,
                             ),
                           ),
                         ),
@@ -149,19 +156,20 @@ class StudyFlashcard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.touch_app,
+                              isWebDesktop
+                                  ? Icons.keyboard_outlined
+                                  : Icons.touch_app,
                               size: 18,
-                              color: isDark
-                                  ? AppColors.textTertDark
-                                  : AppColors.textTertiary,
+                              color: AppColors.textTertiary,
                             ),
                             const SizedBox(width: AppDimensions.xs),
                             Text(
-                              StudyText.tapToReveal.toUpperCase(),
+                              (isWebDesktop
+                                      ? StudyText.webClickOrSpaceToReveal
+                                      : StudyText.tapToReveal)
+                                  .toUpperCase(),
                               style: AppTypography.labelSmall.copyWith(
-                                color: isDark
-                                    ? AppColors.textTertDark
-                                    : AppColors.textTertiary,
+                                color: AppColors.textTertiary,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 0.5,
                               ),

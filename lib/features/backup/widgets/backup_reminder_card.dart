@@ -36,8 +36,7 @@ class BackupReminderCard extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final secondaryColor =
-        isDark ? AppColors.textSecDark : AppColors.textSecondary;
+    final secondaryColor = AppColors.textSecondary;
 
     return GlassPanel(
       isDark: isDark,
@@ -57,11 +56,11 @@ class BackupReminderCard extends ConsumerWidget {
                     color: AppColors.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                   ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(AppDimensions.sm),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppDimensions.sm),
                     child: Icon(
                       Icons.save_alt_outlined,
-                      color: AppColors.neonCyan,
+                      color: AppColors.accent,
                     ),
                   ),
                 ),
@@ -76,9 +75,7 @@ class BackupReminderCard extends ConsumerWidget {
                         child: Text(
                           BackupText.reminderTitle,
                           style: AppTypography.labelMedium.copyWith(
-                            color: isDark
-                                ? AppColors.textPrimaryDark
-                                : AppColors.textPrimary,
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -95,7 +92,7 @@ class BackupReminderCard extends ConsumerWidget {
                 ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: isDark ? AppColors.neonCyan : AppColors.primary,
+                  color: isDark ? AppColors.accent : AppColors.primary,
                 ),
               ],
             ),

@@ -21,7 +21,9 @@ import '../../../profile/profile_text.dart';
 import '../../../profile/widgets/app_version_footer.dart';
 import '../../../profile/widgets/appearance_tile.dart';
 import '../../../settings/api_key_text.dart';
+import '../../deck_model.dart';
 import '../../deck_repository.dart';
+import '../../deck_text.dart';
 
 class ProfileTab extends ConsumerWidget {
   const ProfileTab({
@@ -40,6 +42,10 @@ class ProfileTab extends ConsumerWidget {
     final isOnline = ref
         .watch(onlineStatusProvider)
         .maybeWhen(data: (value) => value, orElse: () => true);
+
+    if (Responsive.isWebDesktop(context)) {
+      return _buildWebDesktop(context, ref, decksAsync, isOnline);
+    }
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -82,9 +88,7 @@ class ProfileTab extends ConsumerWidget {
                             data: (decks) => Text(
                               '${decks.length}',
                               style: AppTypography.headingLarge.copyWith(
-                                color: isDark
-                                    ? AppColors.textPrimaryDark
-                                    : AppColors.textPrimary,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 24,
                               ),
@@ -132,9 +136,7 @@ class ProfileTab extends ConsumerWidget {
                               Text(
                                 isOnline ? 'Online' : 'Offline',
                                 style: AppTypography.headingLarge.copyWith(
-                                  color: isDark
-                                      ? AppColors.textPrimaryDark
-                                      : AppColors.textPrimary,
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
                                 ),
@@ -175,6 +177,186 @@ class ProfileTab extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildWebDesktop(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<List<DeckModel>> decksAsync,
+    bool isOnline,
+  ) {
+    const displayName = DeviceUserId.displayName;
+    final initial = displayName[0].toUpperCase();
+    final isDriveConfigured = ref.watch(deckTransferConfiguredProvider);
+
+    return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: Responsive.constrainedWebContent(
+        maxWidth: 1040,
+        child: Padding(
+          padding: Responsive.webPagePadding(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                ProfileText.account.toUpperCase(),
+                style: AppTypography.labelSmall.copyWith(
+                  color: isDark ? AppColors.accent : AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.4,
+                ),
+              ),
+              const SizedBox(height: AppDimensions.xs),
+              Text(
+                ProfileText.title,
+                style: AppTypography.displayLarge.copyWith(
+                  color: AppColors.textPrimary,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: AppDimensions.xxl),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _ProfileHeaderCard(
+                          displayName: displayName,
+                          initial: initial,
+                          isDark: isDark,
+                        ),
+                        const SizedBox(height: AppDimensions.lg),
+                        _ProfileStatsRow(
+                          decksAsync: decksAsync,
+                          isOnline: isOnline,
+                          isDark: isDark,
+                        ),
+                        if (isDriveConfigured) ...[
+                          const SizedBox(height: AppDimensions.lg),
+                          DriveSyncPanel(isDark: isDark),
+                        ],
+                        const SizedBox(height: AppDimensions.lg),
+                        _ProfileDetailsCard(
+                          isDark: isDark,
+                          displayName: displayName,
+                        ),
+                        const SizedBox(height: AppDimensions.xl),
+                        const AppVersionFooter(),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppDimensions.xxl),
+                  Expanded(
+                    flex: 6,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            left: AppDimensions.xs,
+                            bottom: AppDimensions.md,
+                          ),
+                          child: Text(
+                            DeckText.webSettingsSection,
+                            style: AppTypography.headingMedium.copyWith(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const _ApiKeyTile(),
+                        const SizedBox(height: AppDimensions.md),
+                        const _BackupTile(),
+                        const SizedBox(height: AppDimensions.md),
+                        const AppearanceTile(),
+                        const SizedBox(height: AppDimensions.md),
+                        const _PrivacyTile(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppDimensions.xxxl),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileStatsRow extends StatelessWidget {
+  const _ProfileStatsRow({
+    required this.decksAsync,
+    required this.isOnline,
+    required this.isDark,
+  });
+
+  final AsyncValue<List<DeckModel>> decksAsync;
+  final bool isOnline;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _StatBlock(
+            icon: Icons.folder_open,
+            iconColor: AppColors.primary,
+            title: 'DECKS CRIADOS',
+            valueWidget: decksAsync.maybeWhen(
+              data: (decks) => Text(
+                '${decks.length}',
+                style: AppTypography.headingLarge.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 24,
+                ),
+              ),
+              orElse: () => const Text('-'),
+            ),
+            isDark: isDark,
+          ),
+        ),
+        const SizedBox(width: AppDimensions.md),
+        Expanded(
+          child: _StatBlock(
+            icon: isOnline ? Icons.wifi : Icons.wifi_off,
+            iconColor: isOnline ? AppColors.success : AppColors.warning,
+            title: 'CONEXÃO APP',
+            valueWidget: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: isOnline ? AppColors.success : AppColors.warning,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isOnline ? DeckText.statusOnline : DeckText.statusOffline,
+                  style: AppTypography.headingLarge.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+            isDark: isDark,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -225,9 +407,7 @@ class _ApiKeyTile extends ConsumerWidget {
                   Text(
                     ApiKeyText.title,
                     style: AppTypography.labelMedium.copyWith(
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -237,18 +417,13 @@ class _ApiKeyTile extends ConsumerWidget {
                         ? ApiKeyText.savedKey(maskApiKey(apiKey))
                         : ApiKeyText.emptyTitle,
                     style: AppTypography.bodySmall.copyWith(
-                      color: isDark
-                          ? AppColors.textSecDark
-                          : AppColors.textSecondary,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: isDark ? AppColors.textTertDark : AppColors.textTertiary,
-            ),
+            Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
           ],
         ),
       ),
@@ -283,8 +458,8 @@ class _BackupTile extends StatelessWidget {
                 color: AppColors.primary.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
               ),
-              child: const Padding(
-                padding: EdgeInsets.all(AppDimensions.sm),
+              child: Padding(
+                padding: const EdgeInsets.all(AppDimensions.sm),
                 child: Icon(Icons.save_alt_outlined, color: AppColors.primary),
               ),
             ),
@@ -296,9 +471,7 @@ class _BackupTile extends StatelessWidget {
                   Text(
                     BackupText.title,
                     style: AppTypography.labelMedium.copyWith(
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -306,18 +479,13 @@ class _BackupTile extends StatelessWidget {
                   Text(
                     BackupText.profileHint,
                     style: AppTypography.bodySmall.copyWith(
-                      color: isDark
-                          ? AppColors.textSecDark
-                          : AppColors.textSecondary,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: isDark ? AppColors.textTertDark : AppColors.textTertiary,
-            ),
+            Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
           ],
         ),
       ),
@@ -350,12 +518,7 @@ class _PrivacyTile extends StatelessWidget {
             trailing: const Icon(Icons.open_in_new, size: 18),
             onTap: () => LegalLinks.openPrivacyPolicy(context),
           ),
-          Divider(
-            height: 1,
-            color: isDark
-                ? AppColors.glassBorderDark
-                : AppColors.glassBorderLight,
-          ),
+          Divider(height: 1, color: AppColors.border),
           // O canal de report é exigido pelas lojas em app generativo, e sem
           // servidor o e-mail é o único caminho que existe.
           _PrivacyRow(
@@ -421,9 +584,7 @@ class _PrivacyRow extends StatelessWidget {
                   Text(
                     title,
                     style: AppTypography.labelMedium.copyWith(
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -431,9 +592,7 @@ class _PrivacyRow extends StatelessWidget {
                   Text(
                     subtitle,
                     style: AppTypography.bodySmall.copyWith(
-                      color: isDark
-                          ? AppColors.textSecDark
-                          : AppColors.textSecondary,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -475,8 +634,8 @@ class _ProfileHeaderCard extends StatelessWidget {
             height: 72,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                colors: [AppColors.primary, Color(0xFF3B82F6)],
+              gradient: LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryStrong],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -489,7 +648,7 @@ class _ProfileHeaderCard extends StatelessWidget {
             child: Text(
               initial,
               style: AppTypography.headingLarge.copyWith(
-                color: Colors.white,
+                color: AppColors.onPrimary,
                 fontWeight: FontWeight.w800,
                 fontSize: 28,
               ),
@@ -507,9 +666,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.headingLarge.copyWith(
-                    color: isDark
-                        ? AppColors.textPrimaryDark
-                        : AppColors.textPrimary,
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w800,
                     fontSize: 22,
                   ),
@@ -520,9 +677,7 @@ class _ProfileHeaderCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: isDark
-                        ? AppColors.textSecDark
-                        : AppColors.textSecondary,
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                   ),
                 ),
@@ -573,9 +728,7 @@ class _StatBlock extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.labelSmall.copyWith(
-                    color: isDark
-                        ? AppColors.textTertDark
-                        : AppColors.textTertiary,
+                    color: AppColors.textTertiary,
                     fontWeight: FontWeight.bold,
                     fontSize: 8,
                     letterSpacing: 1.0,
@@ -614,7 +767,7 @@ class _ProfileDetailsCard extends StatelessWidget {
           Text(
             ProfileText.account,
             style: AppTypography.headingMedium.copyWith(
-              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -649,7 +802,7 @@ class _ProfileField extends StatelessWidget {
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: isDark ? AppColors.textTertDark : AppColors.textTertiary,
+            color: AppColors.textTertiary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -659,7 +812,7 @@ class _ProfileField extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTypography.bodyLarge.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            color: AppColors.textPrimary,
             fontSize: 15,
           ),
         ),

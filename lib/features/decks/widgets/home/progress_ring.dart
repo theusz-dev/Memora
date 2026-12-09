@@ -138,7 +138,13 @@ class _ProgressRingPainter extends CustomPainter {
         ..strokeWidth = strokeWidth + 4
         ..strokeCap = StrokeCap.round
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-      canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * clamped, false, glowPaint);
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        2 * math.pi * clamped,
+        false,
+        glowPaint,
+      );
     }
 
     final progressPaint = Paint()
@@ -147,14 +153,20 @@ class _ProgressRingPainter extends CustomPainter {
         end: Alignment.bottomCenter,
         colors: [
           progressColor,
-          Color.lerp(progressColor, AppColors.neonBlue, 0.35)!,
+          Color.lerp(progressColor, AppColors.accent, 0.35)!,
         ],
       ).createShader(rect)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * clamped, false, progressPaint);
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      2 * math.pi * clamped,
+      false,
+      progressPaint,
+    );
   }
 
   @override

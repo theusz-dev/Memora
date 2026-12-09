@@ -51,7 +51,7 @@ class _EmptyFocusCardState extends State<EmptyFocusCard>
   Widget build(BuildContext context) {
     return GlassPanel(
       isDark: widget.isDark,
-      glowColor: AppColors.neonGlowStrong,
+      glowColor: AppColors.glow,
       padding: const EdgeInsets.all(AppDimensions.xxl),
       child: Stack(
         clipBehavior: Clip.none,
@@ -67,9 +67,7 @@ class _EmptyFocusCardState extends State<EmptyFocusCard>
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      AppColors.primary.withValues(
-                        alpha: widget.isDark ? 0.28 : 0.14,
-                      ),
+                      AppColors.glowAlpha(widget.isDark ? 0.28 : 0.14),
                       Colors.transparent,
                     ],
                   ),
@@ -90,8 +88,8 @@ class _EmptyFocusCardState extends State<EmptyFocusCard>
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.neonGlow.withValues(
-                            alpha: 0.25 + _pulse.value * 0.25,
+                          color: AppColors.glowAlpha(
+                            0.25 + _pulse.value * 0.25,
                           ),
                           blurRadius:
                               AppDimensions.glowBlur + _pulse.value * 12,
@@ -107,18 +105,16 @@ class _EmptyFocusCardState extends State<EmptyFocusCard>
                     gradient: LinearGradient(
                       colors: [
                         AppColors.primary.withValues(alpha: 0.18),
-                        AppColors.neonCyan.withValues(alpha: 0.12),
+                        AppColors.accent.withValues(alpha: 0.12),
                       ],
                     ),
-                    border: Border.all(
-                      color: AppColors.glassBorderDark,
-                    ),
+                    border: Border.all(color: AppColors.border),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Icons.auto_awesome_outlined,
                       size: AppDimensions.huge,
-                      color: AppColors.neonBlue,
+                      color: AppColors.accent,
                     ),
                   ),
                 ),
@@ -128,9 +124,7 @@ class _EmptyFocusCardState extends State<EmptyFocusCard>
                 DeckText.emptyTitle,
                 textAlign: TextAlign.center,
                 style: AppTypography.headingMedium.copyWith(
-                  color: widget.isDark
-                      ? AppColors.textPrimaryDark
-                      : AppColors.textPrimary,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -139,9 +133,7 @@ class _EmptyFocusCardState extends State<EmptyFocusCard>
                 DeckText.emptyMessage,
                 textAlign: TextAlign.center,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: widget.isDark
-                      ? AppColors.textSecDark
-                      : AppColors.textSecondary,
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: AppDimensions.xl),

@@ -6,7 +6,7 @@ import '../../core/ai/deepseek_key_store.dart';
 import '../../core/backend/contracts/deck_transfer_gateway.dart';
 import '../../core/backend/gateway_providers.dart';
 import '../../core/storage/preferences_provider.dart';
-import '../../core/theme/theme_mode_controller.dart';
+import '../../core/theme/theme_preference_controller.dart';
 import '../../core/utils/connectivity_service.dart';
 import 'drive_sync_text.dart';
 import 'legacy_drive_migration.dart';
@@ -166,7 +166,7 @@ class DriveSyncController extends Notifier<DriveSyncState> {
       if (result.settingsChanged) {
         // Os dois leem as preferências ao reconstruir.
         ref.invalidate(deepSeekKeyProvider);
-        ref.invalidate(themeModeProvider);
+        ref.invalidate(themePreferenceProvider);
       }
       await ref
           .read(sharedPreferencesProvider)

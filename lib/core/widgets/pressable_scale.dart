@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_dimensions.dart';
 
-/// Subtle press feedback for tappable elements.
+/// Subtle press feedback for tappable elements, with pointer hover cursor on
+/// desktop/Web.
 class PressableScale extends StatefulWidget {
   const PressableScale({
     super.key,
@@ -21,25 +22,42 @@ class PressableScale extends StatefulWidget {
 
 class _PressableScaleState extends State<PressableScale> {
   var _pressed = false;
+  var _hovered = false;
 
   void _setPressed(bool value) {
     if (_pressed == value) return;
     setState(() => _pressed = value);
   }
 
+  void _setHovered(bool value) {
+    if (_hovered == value) return;
+    setState(() => _hovered = value);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: widget.onTap,
-      onTapDown: widget.onTap == null ? null : (_) => _setPressed(true),
-      onTapUp: widget.onTap == null ? null : (_) => _setPressed(false),
-      onTapCancel: widget.onTap == null ? null : () => _setPressed(false),
-      child: AnimatedScale(
-        scale: _pressed ? widget.scale : 1,
-        duration: AppDimensions.animFast,
-        curve: Curves.easeOutCubic,
-        child: widget.child,
+    final isInteractive = widget.onTap != null;
+
+    return MouseRegion(
+      cursor: isInteractive ? SystemMouseCursors.click : MouseCursor.defer,
+      onEnter: isInteractive ? (_) => _setHovered(true) : null,
+      onExit: isInteractive ? (_) => _setHovered(false) : null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        onTapDown: isInteractive ? (_) => _setPressed(true) : null,
+        onTapUp: isInteractive ? (_) => _setPressed(false) : null,
+        onTapCancel: isInteractive ? () => _setPressed(false) : null,
+        child: AnimatedScale(
+          scale: _pressed ? widget.scale : 1,
+          duration: AppDimensions.animFast,
+          curve: Curves.easeOutCubic,
+          child: AnimatedOpacity(
+            opacity: _hovered && !_pressed ? 0.94 : 1.0,
+            duration: AppDimensions.animFast,
+            child: widget.child,
+          ),
+        ),
       ),
     );
   }

@@ -64,20 +64,14 @@ class _InsightWidgetState extends ConsumerState<InsightWidget> {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.auto_awesome,
-                color: AppColors.primary,
-                size: 16,
-              ),
+              Icon(Icons.auto_awesome, color: AppColors.primary, size: 16),
               const SizedBox(width: AppDimensions.sm),
               Expanded(
                 child: Text(
                   StudyText.insightTitle,
                   style: AppTypography.labelMedium.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? AppColors.textPrimaryDark
-                        : AppColors.textPrimary,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -93,9 +87,7 @@ class _InsightWidgetState extends ConsumerState<InsightWidget> {
                   child: TextButton.icon(
                     onPressed: widget.onViewInsight,
                     style: TextButton.styleFrom(
-                      foregroundColor: isDark
-                          ? AppColors.textSecDark
-                          : AppColors.textSecondary,
+                      foregroundColor: AppColors.textSecondary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppDimensions.sm,
                       ),
@@ -150,7 +142,7 @@ class _InsightWidgetState extends ConsumerState<InsightWidget> {
             Text(
               StudyText.insightMessage,
               style: AppTypography.bodySmall.copyWith(
-                color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
+                color: AppColors.textSecondary,
               ),
             ),
           ],
@@ -225,16 +217,14 @@ class _InsightLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor = isDark ? AppColors.borderDark : AppColors.border;
-    final highlightColor = isDark
-        ? AppColors.borderDarkStrong
-        : AppColors.surface;
+    final baseColor = AppColors.border;
+    final highlightColor = isDark ? AppColors.borderStrong : AppColors.surface;
 
     return Shimmer.fromColors(
       baseColor: baseColor,
       highlightColor: highlightColor,
-      child: Column(
-        children: const [
+      child: const Column(
+        children: [
           _LoadingLine(widthFactor: 1),
           SizedBox(height: AppDimensions.sm),
           _LoadingLine(widthFactor: 0.86),

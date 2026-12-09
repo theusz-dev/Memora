@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+
+import '../app_palette.dart';
+
+/// Tema de lançamento do Memora: azul elétrico com brilho neon.
+const originalPalette = AppPalette(
+  id: 'original',
+  name: 'Original',
+  description: 'Azul neon do lançamento, escuro',
+  brightness: Brightness.dark,
+  background: Color(0xFF0A0E17),
+  surface: Color(0xFF1A212E),
+  surfaceMuted: Color(0xFF111827),
+  border: Color(0xFF1E293B),
+  borderStrong: Color(0xFF334155),
+  textPrimary: Color(0xFFFFFFFF),
+  textSecondary: Color(0xFF94A3B8),
+  textTertiary: Color(0xFF64748B),
+  primary: Color(0xFF135BEC),
+  onPrimary: Color(0xFFFFFFFF),
+  primaryStrong: Color(0xFF0F4BB3),
+  primarySoft: Color(0xFF0F2A5C),
+  accent: Color(0xFF22D3EE),
+  success: Color(0xFF10B981),
+  successBg: Color(0xFF0F2A22),
+  error: Color(0xFFEF4444),
+  errorBg: Color(0xFF2A1416),
+  warning: Color(0xFFF59E0B),
+  warningBg: Color(0xFF2A2210),
+  glow: Color(0x66135BEC),
+  highlight: Color(0x1AFFFFFF),
+);
+
+/// Versão clara do tema de lançamento.
+const originalLightPalette = AppPalette(
+  id: 'original-claro',
+  name: 'Original claro',
+  description: 'Azul neon do lançamento, claro',
+  brightness: Brightness.light,
+  background: Color(0xFFF6F6F8),
+  surface: Color(0xFFFFFFFF),
+  surfaceMuted: Color(0xFFF1F5F9),
+  border: Color(0xFFE2E8F0),
+  borderStrong: Color(0xFFCBD5E1),
+  textPrimary: Color(0xFF0F172A),
+  textSecondary: Color(0xFF64748B),
+  textTertiary: Color(0xFF94A3B8),
+  primary: Color(0xFF135BEC),
+  onPrimary: Color(0xFFFFFFFF),
+  primaryStrong: Color(0xFF0F4BB3),
+  primarySoft: Color(0xFFEFF6FF),
+  accent: Color(0xFF135BEC),
+  success: Color(0xFF10B981),
+  successBg: Color(0xFFECFDF5),
+  error: Color(0xFFEF4444),
+  errorBg: Color(0xFFFEF2F2),
+  warning: Color(0xFFF59E0B),
+  warningBg: Color(0xFFFFFBEB),
+  glow: Color(0x66135BEC),
+  highlight: Color(0x14135BEC),
+);

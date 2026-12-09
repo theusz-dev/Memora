@@ -48,7 +48,9 @@ class _ApiKeyScreenState extends ConsumerState<ApiKeyScreen> {
         title: const Text(ApiKeyText.title),
       ),
       body: SingleChildScrollView(
-        child: Responsive.constrainedContent(
+        child: Responsive.adaptiveReadingContent(
+          context: context,
+          webMaxWidth: 720,
           child: Padding(
             padding: const EdgeInsets.all(AppDimensions.xl),
             child: Column(
@@ -160,7 +162,7 @@ class _StatusCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
       borderColor: hasKey
           ? AppColors.primary.withValues(alpha: 0.25)
-          : AppColors.glassBorderLight,
+          : AppColors.border,
       padding: const EdgeInsets.all(AppDimensions.lg),
       child: Row(
         children: [

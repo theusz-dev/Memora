@@ -25,13 +25,13 @@ class InsightScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final deck = ref.watch(deckStreamProvider(deckId));
     final card = ref.watch(cardStreamProvider(cardId));
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.backgroundDark : AppColors.background,
+      backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text(StudyText.insightScreenTitle)),
       body: SafeArea(
-        child: Responsive.constrainedContent(
+        child: Responsive.adaptiveReadingContent(
+          context: context,
           child: card.when(
             loading: () => const LoadingState(),
             error: (_, __) => const ErrorState(message: StudyText.loadingError),
@@ -78,14 +78,10 @@ class _InsightContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surface;
-    final borderColor = isDark ? AppColors.borderDarkStrong : AppColors.border;
-    final textColor = isDark
-        ? AppColors.textPrimaryDark
-        : AppColors.textPrimary;
-    final secondaryColor = isDark
-        ? AppColors.textSecDark
-        : AppColors.textSecondary;
+    final surfaceColor = AppColors.surface;
+    final borderColor = isDark ? AppColors.borderStrong : AppColors.border;
+    final textColor = AppColors.textPrimary;
+    final secondaryColor = AppColors.textSecondary;
 
     return SingleChildScrollView(
       padding: Responsive.contentPadding(context),
@@ -137,13 +133,9 @@ class _InsightContent extends StatelessWidget {
 
   MarkdownStyleSheet _markdownStyle(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark
-        ? AppColors.textPrimaryDark
-        : AppColors.textPrimary;
-    final secondaryColor = isDark
-        ? AppColors.textSecDark
-        : AppColors.textSecondary;
-    final codeBg = isDark ? AppColors.borderDark : AppColors.infoBg;
+    final textColor = AppColors.textPrimary;
+    final secondaryColor = AppColors.textSecondary;
+    final codeBg = isDark ? AppColors.border : AppColors.primarySoft;
 
     return MarkdownStyleSheet(
       p: AppTypography.bodyLarge.copyWith(color: textColor),

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/responsive.dart';
+import '../../core/widgets/adaptive_modal.dart';
 import '../../core/widgets/app_backdrop.dart';
 import 'deck_model.dart';
 import 'deck_import_repository.dart';
@@ -13,6 +15,7 @@ import 'widgets/deck_form_modal.dart';
 import 'widgets/home/dashboard_tab.dart';
 import 'widgets/home/decks_library_tab.dart';
 import 'widgets/home/home_bottom_nav.dart';
+import 'widgets/home/home_web_sidebar.dart';
 import 'widgets/home/profile_tab.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -32,14 +35,57 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isWebDesktop = Responsive.isWebDesktop(context);
+    final tabs = IndexedStack(
+      index: _currentTabIndex,
+      children: [
+        DashboardTab(
+          isDark: isDark,
+          onCreateDeck: () => _showDeckForm(context),
+          onOpenDecksTab: () => _setTab(_decksTab),
+          onOpenProfileTab: () => _setTab(_profileTab),
+        ),
+        DecksLibraryTab(
+          isDark: isDark,
+          onCreateDeck: () => _showDeckForm(context),
+          onEditDeck: (deck) => _showDeckForm(context, deck: deck),
+          onDeleteDeck: (deck) =>
+              _confirmDeleteDeck(context: context, deck: deck),
+        ),
+        ProfileTab(isDark: isDark, onOpenDecksTab: () => _setTab(_decksTab)),
+      ],
+    );
+
+    if (isWebDesktop) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            AppBackdrop(isDark: isDark),
+            Row(
+              children: [
+                HomeWebSidebar(
+                  currentIndex: _currentTabIndex,
+                  isDark: isDark,
+                  onChanged: _setTab,
+                  onCreateDeck: () => _showDeckForm(context),
+                ),
+                Expanded(child: tabs),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.backgroundDark : AppColors.background,
+      backgroundColor: AppColors.background,
       floatingActionButton: _currentTabIndex == _decksTab
           ? FloatingActionButton(
               onPressed: () => _showDeckForm(context),
               backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.onPrimary,
               elevation: 2,
               highlightElevation: 4,
               child: const Icon(Icons.add, size: 28),
@@ -50,35 +96,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           AppBackdrop(isDark: isDark),
           SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: IndexedStack(
-                    index: _currentTabIndex,
-                    children: [
-                      DashboardTab(
-                        isDark: isDark,
-                        onCreateDeck: () => _showDeckForm(context),
-                        onOpenDecksTab: () => _setTab(_decksTab),
-                        onOpenProfileTab: () => _setTab(_profileTab),
-                      ),
-                      DecksLibraryTab(
-                        isDark: isDark,
-                        onCreateDeck: () => _showDeckForm(context),
-                        onEditDeck: (deck) =>
-                            _showDeckForm(context, deck: deck),
-                        onDeleteDeck: (deck) =>
-                            _confirmDeleteDeck(context: context, deck: deck),
-                      ),
-                      ProfileTab(
-                        isDark: isDark,
-                        onOpenDecksTab: () => _setTab(_decksTab),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            child: Column(children: [Expanded(child: tabs)]),
           ),
         ],
       ),
@@ -95,11 +113,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _showDeckForm(BuildContext context, {DeckModel? deck}) {
-    return showModalBottomSheet<void>(
+    return showAdaptiveSheetOrDialog<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
+      maxDialogWidth: 500,
       builder: (context) => DeckFormModal(
         deck: deck,
         onImportJson: deck == null ? _importDecks : null,

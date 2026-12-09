@@ -20,7 +20,10 @@ class _AppBackdropState extends State<AppBackdrop>
   late final AnimationController _controller;
 
   bool get _shouldAnimate =>
-      widget.animate && !_isWidgetTest && TickerMode.valuesOf(context).enabled;
+      widget.animate &&
+      AppColors.glow.a > 0 &&
+      !_isWidgetTest &&
+      TickerMode.valuesOf(context).enabled;
 
   static bool get _isWidgetTest =>
       WidgetsBinding.instance.runtimeType.toString().contains('Test');
@@ -53,7 +56,7 @@ class _AppBackdropState extends State<AppBackdrop>
 
   @override
   Widget build(BuildContext context) {
-    final base = widget.isDark ? AppColors.depthDark : AppColors.background;
+    final base = AppColors.background;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -65,10 +68,10 @@ class _AppBackdropState extends State<AppBackdrop>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: widget.isDark
-                  ? [AppColors.depthDark, AppColors.backgroundDark, base]
+                  ? [AppColors.background, AppColors.background, base]
                   : [
                       AppColors.background,
-                      AppColors.primaryLight.withValues(alpha: 0.15),
+                      AppColors.primarySoft.withValues(alpha: 0.15),
                     ],
             ),
           ),
@@ -77,23 +80,17 @@ class _AppBackdropState extends State<AppBackdrop>
             children: [
               _GlowOrb(
                 alignment: Alignment(-0.85 + t * 0.15, -0.95 + t * 0.08),
-                color: AppColors.primary.withValues(
-                  alpha: widget.isDark ? 0.22 : 0.12,
-                ),
+                color: AppColors.glowAlpha(widget.isDark ? 0.22 : 0.12),
                 size: 280,
               ),
               _GlowOrb(
                 alignment: Alignment(0.9 - t * 0.12, -0.55 + t * 0.1),
-                color: AppColors.neonCyan.withValues(
-                  alpha: widget.isDark ? 0.1 : 0.08,
-                ),
+                color: AppColors.glowAlpha(widget.isDark ? 0.1 : 0.08),
                 size: 220,
               ),
               _GlowOrb(
                 alignment: Alignment(-0.3 + math.sin(t * math.pi) * 0.1, 0.75),
-                color: AppColors.neonBlue.withValues(
-                  alpha: widget.isDark ? 0.08 : 0.06,
-                ),
+                color: AppColors.glowAlpha(widget.isDark ? 0.08 : 0.06),
                 size: 260,
               ),
             ],

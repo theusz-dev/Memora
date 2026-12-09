@@ -35,9 +35,9 @@ class DeckVisualStyle {
         normalized.contains('gavel') ||
         normalized.contains('tribunal')) {
       return DeckVisualStyle(
-        color: AppColors.primaryDark,
+        color: AppColors.primaryStrong,
         icon: Icons.gavel,
-        backgroundColor: AppColors.primaryDark.withValues(
+        backgroundColor: AppColors.primaryStrong.withValues(
           alpha: isDark ? 0.15 : 0.08,
         ),
       );
@@ -64,9 +64,11 @@ class DeckVisualStyle {
         normalized.contains('dev') ||
         normalized.contains('tech')) {
       return DeckVisualStyle(
-        color: AppColors.info,
+        color: AppColors.accent,
         icon: Icons.code,
-        backgroundColor: AppColors.info.withValues(alpha: isDark ? 0.15 : 0.08),
+        backgroundColor: AppColors.accent.withValues(
+          alpha: isDark ? 0.15 : 0.08,
+        ),
       );
     }
 
@@ -92,9 +94,11 @@ class DeckVisualStyle {
         ),
       ),
       1 => DeckVisualStyle(
-        color: AppColors.info,
+        color: AppColors.accent,
         icon: Icons.lightbulb,
-        backgroundColor: AppColors.info.withValues(alpha: isDark ? 0.15 : 0.08),
+        backgroundColor: AppColors.accent.withValues(
+          alpha: isDark ? 0.15 : 0.08,
+        ),
       ),
       2 => DeckVisualStyle(
         color: AppColors.warning,
@@ -111,9 +115,9 @@ class DeckVisualStyle {
         ),
       ),
       _ => DeckVisualStyle(
-        color: AppColors.primaryHover,
+        color: AppColors.primaryStrong,
         icon: Icons.menu_book,
-        backgroundColor: AppColors.primaryHover.withValues(
+        backgroundColor: AppColors.primaryStrong.withValues(
           alpha: isDark ? 0.15 : 0.08,
         ),
       ),

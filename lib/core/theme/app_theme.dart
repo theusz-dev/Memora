@@ -1,97 +1,81 @@
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
+import 'app_palette.dart';
+import 'app_themes.dart';
 import 'app_dimensions.dart';
 import 'app_typography.dart';
 
 class AppTheme {
   const AppTheme._();
 
-  static ThemeData get lightTheme {
+  /// Tema de uma paleta. As telas leem cores por `AppColors`; o `ThemeData`
+  /// cuida dos widgets do Material (campos, botões, diálogos, AppBar).
+  static ThemeData fromPalette(AppPalette palette) =>
+      _cache.putIfAbsent(palette.id, () => _build(palette));
+
+  static final Map<String, ThemeData> _cache = {};
+
+  static ThemeData _build(AppPalette palette) {
     final textTheme = _textTheme(
-      primary: AppColors.textPrimary,
-      secondary: AppColors.textSecondary,
+      primary: palette.textPrimary,
+      secondary: palette.textSecondary,
     );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: palette.primary,
+          brightness: palette.brightness,
+        ).copyWith(
+          primary: palette.primary,
+          onPrimary: palette.onPrimary,
+          secondary: palette.accent,
+          onSecondary: palette.onPrimary,
+          error: palette.error,
+          surface: palette.surface,
+          onSurface: palette.textPrimary,
+          onSurfaceVariant: palette.textSecondary,
+          outline: palette.borderStrong,
+          outlineVariant: palette.border,
+        );
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.background,
-      colorScheme: const ColorScheme.light(
-        primary: AppColors.primary,
-        onPrimary: AppColors.surface,
-        secondary: AppColors.info,
-        onSecondary: AppColors.surface,
-        error: AppColors.error,
-        surface: AppColors.surface,
-        onSurface: AppColors.textPrimary,
-      ),
+      brightness: palette.brightness,
+      scaffoldBackgroundColor: palette.background,
+      colorScheme: colorScheme,
+      extensions: [palette],
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
+        backgroundColor: palette.background,
+        foregroundColor: palette.textPrimary,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: AppTypography.headingMedium.copyWith(
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
       ),
-      inputDecorationTheme: _inputDecorationTheme(
-        fillColor: AppColors.surface,
-        borderColor: AppColors.border,
-        focusedBorderColor: AppColors.primary,
-        textColor: AppColors.textPrimary,
+      inputDecorationTheme: _inputDecorationTheme(palette),
+      elevatedButtonTheme: _elevatedButtonTheme(palette),
+      outlinedButtonTheme: _outlinedButtonTheme(palette),
+      textButtonTheme: _textButtonTheme(palette),
+      cardTheme: _cardTheme(palette.surface),
+      dividerTheme: DividerThemeData(color: palette.border),
+      dialogTheme: DialogThemeData(backgroundColor: palette.surface),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: palette.surface,
+        modalBackgroundColor: palette.surface,
       ),
-      elevatedButtonTheme: _elevatedButtonTheme(),
-      outlinedButtonTheme: _outlinedButtonTheme(AppColors.border),
-      textButtonTheme: _textButtonTheme(),
-      cardTheme: _cardTheme(AppColors.surface),
-      dividerTheme: const DividerThemeData(color: AppColors.border),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: palette.textPrimary,
+        contentTextStyle: AppTypography.bodyMedium.copyWith(
+          color: palette.background,
+        ),
+      ),
     );
   }
 
-  static ThemeData get darkTheme {
-    final textTheme = _textTheme(
-      primary: AppColors.textPrimaryDark,
-      secondary: AppColors.textSecDark,
-    );
-
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: AppColors.backgroundDark,
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.primary,
-        onPrimary: AppColors.surface,
-        secondary: AppColors.info,
-        onSecondary: AppColors.surface,
-        error: AppColors.error,
-        surface: AppColors.surfaceDark,
-        onSurface: AppColors.textPrimaryDark,
-      ),
-      textTheme: textTheme,
-      appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.backgroundDark,
-        foregroundColor: AppColors.textPrimaryDark,
-        elevation: 0,
-        centerTitle: false,
-        titleTextStyle: AppTypography.headingMedium.copyWith(
-          color: AppColors.textPrimaryDark,
-        ),
-      ),
-      inputDecorationTheme: _inputDecorationTheme(
-        fillColor: AppColors.surfaceDark,
-        borderColor: AppColors.borderDark,
-        focusedBorderColor: AppColors.primary,
-        textColor: AppColors.textPrimaryDark,
-      ),
-      elevatedButtonTheme: _elevatedButtonTheme(),
-      outlinedButtonTheme: _outlinedButtonTheme(AppColors.borderDark),
-      textButtonTheme: _textButtonTheme(),
-      cardTheme: _cardTheme(AppColors.surfaceDark),
-      dividerTheme: const DividerThemeData(color: AppColors.borderDark),
-    );
-  }
+  /// Atalhos para testes e telas isoladas.
+  static ThemeData get lightTheme => fromPalette(AppThemes.defaultLight);
+  static ThemeData get darkTheme => fromPalette(AppThemes.defaultDark);
 
   static TextTheme _textTheme({
     required Color primary,
@@ -110,12 +94,11 @@ class AppTheme {
     );
   }
 
-  static InputDecorationTheme _inputDecorationTheme({
-    required Color fillColor,
-    required Color borderColor,
-    required Color focusedBorderColor,
-    required Color textColor,
-  }) {
+  static InputDecorationTheme _inputDecorationTheme(AppPalette palette) {
+    final fillColor = palette.surface;
+    final borderColor = palette.border;
+    final focusedBorderColor = palette.primary;
+    final textColor = palette.textPrimary;
     final borderRadius = BorderRadius.circular(AppDimensions.radiusMd);
 
     return InputDecorationTheme(
@@ -125,11 +108,9 @@ class AppTheme {
         horizontal: AppDimensions.lg,
         vertical: AppDimensions.md,
       ),
-      hintStyle: AppTypography.bodyLarge.copyWith(
-        color: AppColors.textTertiary,
-      ),
+      hintStyle: AppTypography.bodyLarge.copyWith(color: palette.textTertiary),
       labelStyle: AppTypography.bodyLarge.copyWith(color: textColor),
-      errorStyle: AppTypography.bodySmall.copyWith(color: AppColors.error),
+      errorStyle: AppTypography.bodySmall.copyWith(color: palette.error),
       border: OutlineInputBorder(
         borderRadius: borderRadius,
         borderSide: BorderSide(color: borderColor),
@@ -144,21 +125,21 @@ class AppTheme {
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide: const BorderSide(color: AppColors.error),
+        borderSide: BorderSide(color: palette.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: borderRadius,
-        borderSide: const BorderSide(color: AppColors.error),
+        borderSide: BorderSide(color: palette.error),
       ),
     );
   }
 
-  static ElevatedButtonThemeData _elevatedButtonTheme() {
+  static ElevatedButtonThemeData _elevatedButtonTheme(AppPalette palette) {
     return ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         minimumSize: const Size.fromHeight(AppDimensions.minTouchTarget),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.surface,
+        backgroundColor: palette.primary,
+        foregroundColor: palette.onPrimary,
         textStyle: AppTypography.labelMedium,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
@@ -167,13 +148,13 @@ class AppTheme {
     );
   }
 
-  static OutlinedButtonThemeData _outlinedButtonTheme(Color borderColor) {
+  static OutlinedButtonThemeData _outlinedButtonTheme(AppPalette palette) {
     return OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(AppDimensions.minTouchTarget),
-        foregroundColor: AppColors.primary,
+        foregroundColor: palette.textPrimary,
         textStyle: AppTypography.labelMedium,
-        side: BorderSide(color: borderColor),
+        side: BorderSide(color: palette.borderStrong),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
         ),
@@ -181,14 +162,14 @@ class AppTheme {
     );
   }
 
-  static TextButtonThemeData _textButtonTheme() {
+  static TextButtonThemeData _textButtonTheme(AppPalette palette) {
     return TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(
           AppDimensions.minTouchTarget,
           AppDimensions.minTouchTarget,
         ),
-        foregroundColor: AppColors.primary,
+        foregroundColor: palette.primary,
         textStyle: AppTypography.labelMedium,
       ),
     );

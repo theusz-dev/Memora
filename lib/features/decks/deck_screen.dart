@@ -9,6 +9,7 @@ import '../../core/theme/app_dimensions.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/connectivity_service.dart';
 import '../../core/utils/responsive.dart';
+import '../../core/widgets/adaptive_modal.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/glass_panel.dart';
@@ -28,6 +29,7 @@ import 'deck_model.dart';
 import 'deck_repository.dart';
 import 'deck_text.dart';
 import 'widgets/deck_form_modal.dart';
+import 'widgets/deck_web_body.dart';
 import 'widgets/home/deck_visual_style.dart';
 
 class DeckScreen extends ConsumerStatefulWidget {
@@ -94,6 +96,63 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
     final isOnline = ref
         .watch(onlineStatusProvider)
         .maybeWhen(data: (value) => value, orElse: () => true);
+    final isWebDesktop = Responsive.isWebDesktop(context);
+
+    if (isWebDesktop) {
+      return ScaffoldShell(
+        isDark: isDark,
+        body: deckAsync.when(
+          loading: () => const LoadingState(),
+          error: (_, __) => const ErrorState(message: DeckText.loadError),
+          data: (deck) {
+            if (deck == null) {
+              return const ErrorState(message: DeckText.deckNotFound);
+            }
+
+            return DeckWebBody(
+              deck: deck,
+              countsAsync: countsAsync,
+              cardsAsync: cardsAsync,
+              isDark: isDark,
+              scrollController: _scrollController,
+              searchController: _searchController,
+              searchQuery: _searchQuery,
+              visibleCardLimit: _visibleCardLimit,
+              heroCard: countsAsync.maybeWhen(
+                data: (counts) =>
+                    _DeckHeroCard(deck: deck, counts: counts, isDark: isDark),
+                orElse: () =>
+                    _DeckHeroCard(deck: deck, counts: null, isDark: isDark),
+              ),
+              quickActions: _QuickActionsRow(
+                deck: deck,
+                isOnline: isOnline,
+                isDark: isDark,
+              ),
+              settingsMenu: _DeckSettingsMenu(deck: deck),
+              onBack: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(RouteConstants.kRouteHome);
+                }
+              },
+              onClearSearch: () {
+                _searchController.clear();
+                setState(() => _searchQuery = '');
+              },
+              onAddCard: () => _showCardForm(context),
+              onImportCards: () =>
+                  context.push(RouteConstants.cardImportPath(widget.deckId)),
+              onEditCard: (card) => _showCardForm(context, card: card),
+              onDeleteCard: (card) =>
+                  _confirmDeleteCard(context: context, card: card),
+              onHasMoreCardsChanged: (value) => _hasMoreCards = value,
+            );
+          },
+        ),
+      );
+    }
 
     return ScaffoldShell(
       isDark: isDark,
@@ -103,7 +162,7 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios_new,
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            color: AppColors.textPrimary,
             size: 20,
           ),
           onPressed: () => context.pop(),
@@ -111,7 +170,7 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
         title: Text(
           'Detalhes do Deck',
           style: AppTypography.headingMedium.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -128,7 +187,7 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAddCardOptions(context),
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.onPrimary,
         elevation: 2,
         child: const Icon(Icons.add, size: 28),
       ),
@@ -180,9 +239,7 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
                             Text(
                               DeckText.yourCards,
                               style: AppTypography.headingMedium.copyWith(
-                                color: isDark
-                                    ? AppColors.textPrimaryDark
-                                    : AppColors.textPrimary,
+                                color: AppColors.textPrimary,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -193,22 +250,22 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
                                   vertical: AppDimensions.xs,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: isDark
-                                      ? AppColors.surfaceDark
-                                      : Colors.white,
+                                  color: AppColors.surface,
                                   borderRadius: BorderRadius.circular(100),
                                   border: Border.all(
                                     color: isDark
-                                        ? Colors.white.withValues(alpha: 0.05)
-                                        : Colors.black.withValues(alpha: 0.05),
+                                        ? AppColors.textPrimary.withValues(
+                                            alpha: 0.05,
+                                          )
+                                        : AppColors.textPrimary.withValues(
+                                            alpha: 0.05,
+                                          ),
                                   ),
                                 ),
                                 child: Text(
                                   '${counts.total} Cards',
                                   style: AppTypography.labelSmall.copyWith(
-                                    color: isDark
-                                        ? AppColors.textSecDark
-                                        : AppColors.textSecondary,
+                                    color: AppColors.textSecondary,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 10,
                                   ),
@@ -272,9 +329,7 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
                                       'Nenhum flashcard corresponde à busca.',
                                       textAlign: TextAlign.center,
                                       style: AppTypography.bodyMedium.copyWith(
-                                        color: isDark
-                                            ? AppColors.textSecDark
-                                            : AppColors.textSecondary,
+                                        color: AppColors.textSecondary,
                                       ),
                                     ),
                                   )
@@ -326,13 +381,15 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
   }
 
   Future<void> _showCardForm(BuildContext context, {CardModel? card}) {
-    return showModalBottomSheet<void>(
+    final isWebDesktop = Responsive.isWebDesktop(context);
+    return showAdaptiveSheetOrDialog<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) => FractionallySizedBox(
-        heightFactor: 0.92,
-        child: CardFormModal(
+      maxDialogWidth: 640,
+      maxDialogHeight: 680,
+      builder: (context) {
+        final form = CardFormModal(
           card: card,
           onSubmit: (front, back) {
             final repository = ref.read(cardRepositoryProvider);
@@ -345,16 +402,25 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
             }
             return repository.updateCard(card: card, front: front, back: back);
           },
-        ),
-      ),
+        );
+        if (isWebDesktop) {
+          return form;
+        }
+        return FractionallySizedBox(heightFactor: 0.92, child: form);
+      },
     );
   }
 
   Future<void> _showAddCardOptions(BuildContext context) {
-    return showModalBottomSheet<void>(
+    final isWebDesktop = Responsive.isWebDesktop(context);
+    return showAdaptiveSheetOrDialog<void>(
       context: context,
       showDragHandle: true,
+      maxDialogWidth: 420,
+      wrapDialogSurface: true,
       builder: (sheetContext) => SafeArea(
+        top: false,
+        bottom: !isWebDesktop,
         child: Padding(
           padding: const EdgeInsets.all(AppDimensions.lg),
           child: Column(
@@ -461,9 +527,7 @@ class _DeckHeroCard extends StatelessWidget {
                     Text(
                       deck.title,
                       style: AppTypography.headingLarge.copyWith(
-                        color: isDark
-                            ? AppColors.textPrimaryDark
-                            : AppColors.textPrimary,
+                        color: AppColors.textPrimary,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -475,9 +539,7 @@ class _DeckHeroCard extends StatelessWidget {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.bodyMedium.copyWith(
-                          color: isDark
-                              ? AppColors.textSecDark
-                              : AppColors.textSecondary,
+                          color: AppColors.textSecondary,
                           height: 1.3,
                         ),
                       ),
@@ -501,9 +563,7 @@ class _DeckHeroCard extends StatelessWidget {
                   Text(
                     'TOTAL',
                     style: AppTypography.labelSmall.copyWith(
-                      color: isDark
-                          ? AppColors.textTertDark
-                          : AppColors.textTertiary,
+                      color: AppColors.textTertiary,
                       fontSize: 8,
                       fontWeight: FontWeight.bold,
                     ),
@@ -511,9 +571,7 @@ class _DeckHeroCard extends StatelessWidget {
                   Text(
                     '$total',
                     style: AppTypography.bodyLarge.copyWith(
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -528,9 +586,7 @@ class _DeckHeroCard extends StatelessWidget {
                   Text(
                     'A REVISAR',
                     style: AppTypography.labelSmall.copyWith(
-                      color: isDark
-                          ? AppColors.textTertDark
-                          : AppColors.textTertiary,
+                      color: AppColors.textTertiary,
                       fontSize: 8,
                       fontWeight: FontWeight.bold,
                     ),
@@ -540,9 +596,7 @@ class _DeckHeroCard extends StatelessWidget {
                     style: AppTypography.bodyLarge.copyWith(
                       color: due > 0
                           ? AppColors.warning
-                          : (isDark
-                                ? AppColors.textSecDark
-                                : AppColors.textSecondary),
+                          : (AppColors.textSecondary),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -676,7 +730,7 @@ class _QuickActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelColor = isEnabled
-        ? (isDark ? AppColors.textPrimaryDark : AppColors.textPrimary)
+        ? (AppColors.textPrimary)
         : (isDark ? Colors.white30 : Colors.black26);
     final iconColor = isEnabled
         ? AppColors.primary
@@ -704,9 +758,7 @@ class _QuickActionButton extends StatelessWidget {
             child: Column(
               children: [
                 Expanded(
-                  child: Center(
-                    child: Icon(icon, color: iconColor, size: 22),
-                  ),
+                  child: Center(child: Icon(icon, color: iconColor, size: 22)),
                 ),
                 SizedBox(
                   height: _labelHeight,
@@ -757,21 +809,17 @@ class _DeckSettingsMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return PopupMenuButton<_DeckAction>(
-      icon: Icon(
-        Icons.more_horiz,
-        color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
-        size: 26,
-      ),
+      icon: Icon(Icons.more_horiz, color: AppColors.textPrimary, size: 26),
       onSelected: (action) async {
         switch (action) {
           case _DeckAction.edit:
-            showModalBottomSheet<void>(
+            showAdaptiveSheetOrDialog<void>(
               context: context,
               isScrollControlled: true,
               useSafeArea: true,
+              backgroundColor: Colors.transparent,
+              maxDialogWidth: 500,
               builder: (context) => DeckFormModal(
                 deck: deck,
                 onSubmit: (title, description) async {
@@ -814,13 +862,16 @@ class _DeckSettingsMenu extends ConsumerWidget {
             }
         }
       },
-      itemBuilder: (context) => const [
-        PopupMenuItem(value: _DeckAction.edit, child: Text(DeckText.edit)),
-        PopupMenuItem(
+      itemBuilder: (context) => [
+        const PopupMenuItem(
+          value: _DeckAction.edit,
+          child: Text(DeckText.edit),
+        ),
+        const PopupMenuItem(
           value: _DeckAction.agentConfig,
           child: Text(DeckText.agentConfig),
         ),
-        PopupMenuDivider(),
+        const PopupMenuDivider(),
         PopupMenuItem(
           value: _DeckAction.delete,
           child: Text(

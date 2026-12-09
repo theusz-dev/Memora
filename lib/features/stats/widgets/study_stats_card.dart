@@ -37,9 +37,7 @@ class _StatsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = isDark
-        ? AppColors.textPrimaryDark
-        : AppColors.textPrimary;
+    final textColor = AppColors.textPrimary;
 
     return GlassPanel(
       isDark: isDark,
@@ -53,7 +51,7 @@ class _StatsBody extends StatelessWidget {
               Icon(
                 Icons.insights_outlined,
                 size: 20,
-                color: isDark ? AppColors.neonCyan : AppColors.primary,
+                color: isDark ? AppColors.accent : AppColors.primary,
               ),
               const SizedBox(width: AppDimensions.sm),
               Text(
@@ -111,9 +109,7 @@ class _EmptyStats extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       StatsText.emptyMessage,
-      style: AppTypography.bodySmall.copyWith(
-        color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
-      ),
+      style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
     );
   }
 }
@@ -130,13 +126,9 @@ class _MetricsRow extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
         color: isDark
-            ? AppColors.surfaceDeep.withValues(alpha: 0.65)
+            ? AppColors.surfaceMuted.withValues(alpha: 0.65)
             : AppColors.background.withValues(alpha: 0.7),
-        border: Border.all(
-          color: isDark
-              ? AppColors.glassBorderDark
-              : AppColors.glassBorderLight,
-        ),
+        border: Border.all(color: AppColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -170,7 +162,7 @@ class _MetricsRow extends StatelessWidget {
             Expanded(
               child: _Metric(
                 icon: Icons.today_outlined,
-                color: AppColors.neonCyan,
+                color: AppColors.accent,
                 label: StatsText.reviewsToday,
                 value: '${stats.reviewsToday}',
                 isDark: isDark,
@@ -194,7 +186,7 @@ class _MetricDivider extends StatelessWidget {
       width: 1,
       height: 44,
       color: isDark
-          ? AppColors.glassBorderDark
+          ? AppColors.border
           : AppColors.textPrimary.withValues(alpha: 0.08),
     );
   }
@@ -227,7 +219,7 @@ class _Metric extends StatelessWidget {
             value,
             maxLines: 1,
             style: AppTypography.headingMedium.copyWith(
-              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.bold,
               height: 1.2,
             ),
@@ -239,7 +231,7 @@ class _Metric extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTypography.labelSmall.copyWith(
-            color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
+            color: AppColors.textSecondary,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.6,
           ),
@@ -268,7 +260,7 @@ class _SectionHeader extends StatelessWidget {
           child: Text(
             title,
             style: AppTypography.bodySmall.copyWith(
-              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -276,7 +268,7 @@ class _SectionHeader extends StatelessWidget {
         Text(
           trailing,
           style: AppTypography.bodySmall.copyWith(
-            color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
+            color: AppColors.textSecondary,
           ),
         ),
       ],
@@ -353,8 +345,8 @@ class _SparkBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = filled
-        ? (highlight ? AppColors.neonCyan : accent)
-        : (isDark ? AppColors.glassBorderDark : AppColors.border);
+        ? (highlight ? AppColors.accent : accent)
+        : (AppColors.border);
 
     return AnimatedContainer(
       duration: AppDimensions.animNormal,
@@ -384,7 +376,7 @@ class _SparklineCaptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = AppTypography.labelSmall.copyWith(
-      color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
+      color: AppColors.textSecondary,
     );
 
     return Row(
@@ -449,11 +441,11 @@ class _UpcomingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelColor = emphasize
-        ? (isDark ? AppColors.textPrimaryDark : AppColors.textPrimary)
-        : (isDark ? AppColors.textSecDark : AppColors.textSecondary);
+        ? (AppColors.textPrimary)
+        : (AppColors.textSecondary);
     final countColor = count == 0
-        ? (isDark ? AppColors.textTertDark : AppColors.textTertiary)
-        : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimary);
+        ? (AppColors.textTertiary)
+        : (AppColors.textPrimary);
 
     return Row(
       children: [
@@ -471,11 +463,7 @@ class _UpcomingRow extends StatelessWidget {
         ),
         const SizedBox(width: AppDimensions.sm),
         Expanded(
-          child: SoftProgressBar(
-            progress: progress,
-            isDark: isDark,
-            height: 8,
-          ),
+          child: SoftProgressBar(progress: progress, isDark: isDark, height: 8),
         ),
         const SizedBox(width: AppDimensions.sm),
         SizedBox(

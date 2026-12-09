@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/ai/deepseek_key_store.dart';
 import '../../../../core/backend/gateway_providers.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -41,6 +42,10 @@ class DashboardTab extends ConsumerWidget {
       decksPageProvider(AppConstants.kLocalPageSize),
     );
 
+    if (Responsive.isWebDesktop(context)) {
+      return _buildWebDesktop(context, ref, decksAsync);
+    }
+
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
@@ -71,10 +76,7 @@ class DashboardTab extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           hasDecks
-                              ? FocusDeckCard(
-                                  deck: decks.first,
-                                  isDark: isDark,
-                                )
+                              ? FocusDeckCard(deck: decks.first, isDark: isDark)
                               : EmptyFocusCard(
                                   isDark: isDark,
                                   onCreateDeck: onCreateDeck,
@@ -92,10 +94,7 @@ class DashboardTab extends ConsumerWidget {
                               onOpenDecksTab: onOpenDecksTab,
                             ),
                             const SizedBox(height: AppDimensions.sm),
-                            _RecentDecksList(
-                              isDark: isDark,
-                              decks: decks,
-                            ),
+                            _RecentDecksList(isDark: isDark, decks: decks),
                             const SizedBox(height: AppDimensions.xxl),
                             NeonButton(
                               label: DeckText.createAiDeck,
@@ -109,6 +108,113 @@ class DashboardTab extends ConsumerWidget {
                     },
                   ),
                   const SizedBox(height: 120),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWebDesktop(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<List<DeckModel>> decksAsync,
+  ) {
+    final isDriveConfigured = ref.watch(deckTransferConfiguredProvider);
+    final isMissingKey = ref.watch(deepSeekKeyProvider) == null;
+
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Responsive.constrainedWebContent(
+            child: Padding(
+              padding: Responsive.webPagePadding(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _WebDashboardHeader(
+                    isDark: isDark,
+                    onOpenDecksTab: onOpenDecksTab,
+                    onOpenProfileTab: onOpenProfileTab,
+                  ),
+                  const SizedBox(height: AppDimensions.xxl),
+                  decksAsync.when(
+                    loading: () => const LoadingState(),
+                    error: (_, __) =>
+                        const ErrorState(message: DeckText.loadError),
+                    data: (decks) {
+                      final hasDecks = decks.isNotEmpty;
+
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 7,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                hasDecks
+                                    ? FocusDeckCard(
+                                        deck: decks.first,
+                                        isDark: isDark,
+                                      )
+                                    : EmptyFocusCard(
+                                        isDark: isDark,
+                                        onCreateDeck: onCreateDeck,
+                                      ),
+                                if (hasDecks) ...[
+                                  const SizedBox(height: AppDimensions.xxl),
+                                  _RecentDecksHeader(
+                                    isDark: isDark,
+                                    onOpenDecksTab: onOpenDecksTab,
+                                  ),
+                                  const SizedBox(height: AppDimensions.sm),
+                                  _RecentDecksList(
+                                    isDark: isDark,
+                                    decks: decks,
+                                    maxItems: 5,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppDimensions.xxl),
+                          Expanded(
+                            flex: 4,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (isDriveConfigured) ...[
+                                  DriveSyncPanel(isDark: isDark),
+                                  const SizedBox(height: AppDimensions.lg),
+                                ],
+                                if (isMissingKey) ...[
+                                  const MissingApiKeyCard(),
+                                  const SizedBox(height: AppDimensions.lg),
+                                ],
+                                const BackupReminderCard(),
+                                if (hasDecks) ...[
+                                  const SizedBox(height: AppDimensions.lg),
+                                  StudyStatsCard(isDark: isDark),
+                                  const SizedBox(height: AppDimensions.lg),
+                                  NeonButton(
+                                    label: DeckText.createAiDeck,
+                                    subtitle: DeckText.aiDeckCaption,
+                                    icon: Icons.auto_awesome,
+                                    onPressed: onCreateDeck,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppDimensions.xxxl),
                 ],
               ),
             ),
@@ -145,22 +251,17 @@ class _DashboardHeader extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: [
                     AppColors.primary.withValues(alpha: 0.35),
-                    AppColors.neonCyan.withValues(alpha: 0.2),
+                    AppColors.accent.withValues(alpha: 0.2),
                   ],
                 ),
-                border: Border.all(
-                  color: AppColors.glassBorderDark,
-                ),
+                border: Border.all(color: AppColors.border),
                 boxShadow: [
-                  BoxShadow(
-                    color: AppColors.neonGlow.withValues(alpha: 0.35),
-                    blurRadius: 16,
-                  ),
+                  BoxShadow(color: AppColors.glowAlpha(0.35), blurRadius: 16),
                 ],
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.bolt_rounded,
-                color: AppColors.neonCyan,
+                color: AppColors.accent,
                 size: 22,
               ),
             ),
@@ -171,26 +272,17 @@ class _DashboardHeader extends StatelessWidget {
                 Text(
                   DeckText.title,
                   style: AppTypography.labelSmall.copyWith(
-                    color: isDark
-                        ? AppColors.textSecDark
-                        : AppColors.textSecondary,
+                    color: AppColors.textSecondary,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
                   ),
                 ),
-                ShaderMask(
-                  shaderCallback: (bounds) => LinearGradient(
-                    colors: isDark
-                        ? [AppColors.textPrimaryDark, AppColors.neonCyan]
-                        : [AppColors.textPrimary, AppColors.primary],
-                  ).createShader(bounds),
-                  child: Text(
-                    _greeting(),
-                    style: AppTypography.headingMedium.copyWith(
-                      color: AppColors.textPrimaryDark,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                    ),
+                Text(
+                  _greeting(),
+                  style: AppTypography.headingMedium.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
                   ),
                 ),
               ],
@@ -200,17 +292,13 @@ class _DashboardHeader extends StatelessWidget {
         IconButton(
           style: IconButton.styleFrom(
             backgroundColor: isDark
-                ? AppColors.surfaceDeep.withValues(alpha: 0.6)
+                ? AppColors.surfaceMuted.withValues(alpha: 0.6)
                 : AppColors.surface.withValues(alpha: 0.8),
-            side: BorderSide(
-              color: isDark
-                  ? AppColors.glassBorderDark
-                  : AppColors.glassBorderLight,
-            ),
+            side: BorderSide(color: AppColors.border),
           ),
           icon: Icon(
             Icons.account_circle_outlined,
-            color: isDark ? AppColors.neonCyan : AppColors.primary,
+            color: isDark ? AppColors.accent : AppColors.primary,
             size: 24,
           ),
           onPressed: onOpenProfileTab,
@@ -248,7 +336,7 @@ class _RecentDecksHeader extends StatelessWidget {
         Text(
           DeckText.recentDecks,
           style: AppTypography.headingMedium.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -257,7 +345,7 @@ class _RecentDecksHeader extends StatelessWidget {
           child: Text(
             DeckText.seeAll,
             style: AppTypography.bodyMedium.copyWith(
-              color: AppColors.neonCyan,
+              color: AppColors.accent,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -267,17 +355,114 @@ class _RecentDecksHeader extends StatelessWidget {
   }
 }
 
+class _WebDashboardHeader extends StatelessWidget {
+  const _WebDashboardHeader({
+    required this.isDark,
+    required this.onOpenDecksTab,
+    required this.onOpenProfileTab,
+  });
+
+  final bool isDark;
+  final VoidCallback onOpenDecksTab;
+  final VoidCallback onOpenProfileTab;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              DeckText.dashboard.toUpperCase(),
+              style: AppTypography.labelSmall.copyWith(
+                color: isDark ? AppColors.accent : AppColors.primary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.4,
+              ),
+            ),
+            const SizedBox(height: AppDimensions.xs),
+            Text(
+              _greeting(),
+              style: AppTypography.displayLarge.copyWith(
+                color: AppColors.textPrimary,
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
+              ),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, AppDimensions.minTouchTarget),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.lg,
+                ),
+                foregroundColor: AppColors.textPrimary,
+                side: BorderSide(color: AppColors.border),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                ),
+              ),
+              onPressed: onOpenDecksTab,
+              icon: const Icon(Icons.style_outlined, size: 18),
+              label: const Text(DeckText.decks),
+            ),
+            const SizedBox(width: AppDimensions.sm),
+            IconButton(
+              style: IconButton.styleFrom(
+                minimumSize: const Size.square(AppDimensions.minTouchTarget),
+                backgroundColor: isDark
+                    ? AppColors.surfaceMuted.withValues(alpha: 0.6)
+                    : AppColors.surface.withValues(alpha: 0.8),
+                side: BorderSide(color: AppColors.border),
+              ),
+              icon: Icon(
+                Icons.account_circle_outlined,
+                color: isDark ? AppColors.accent : AppColors.primary,
+                size: 24,
+              ),
+              onPressed: onOpenProfileTab,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour >= 5 && hour < 12) {
+      return DeckText.goodMorning;
+    }
+    if (hour >= 12 && hour < 18) {
+      return DeckText.goodAfternoon;
+    }
+    return DeckText.goodEvening;
+  }
+}
+
 class _RecentDecksList extends StatelessWidget {
-  const _RecentDecksList({required this.isDark, required this.decks});
+  const _RecentDecksList({
+    required this.isDark,
+    required this.decks,
+    this.maxItems = 3,
+  });
 
   final bool isDark;
   final List<DeckModel> decks;
+  final int maxItems;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: decks
-          .take(3)
+          .take(maxItems)
           .map((deck) => RecentDeckTile(deck: deck, isDark: isDark))
           .toList(),
     );

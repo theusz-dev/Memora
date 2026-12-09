@@ -30,6 +30,26 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isWebDesktop = Responsive.isWebDesktop(context);
+
+    final exportSection = _Section(
+      isDark: isDark,
+      title: BackupText.exportTitle,
+      description: BackupText.exportDescription,
+      action: BackupText.exportAction,
+      icon: Icons.upload_file_outlined,
+      isWorking: _isWorking,
+      onPressed: _export,
+    );
+    final importSection = _Section(
+      isDark: isDark,
+      title: BackupText.importTitle,
+      description: BackupText.importDescription,
+      action: BackupText.importAction,
+      icon: Icons.download_outlined,
+      isWorking: _isWorking,
+      onPressed: _import,
+    );
 
     return ScaffoldShell(
       isDark: isDark,
@@ -40,33 +60,34 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         title: const Text(BackupText.title),
       ),
       body: SingleChildScrollView(
-        child: Responsive.constrainedContent(
+        child: Responsive.adaptiveReadingContent(
+          context: context,
+          webMaxWidth: 880,
           child: Padding(
-            padding: const EdgeInsets.all(AppDimensions.xl),
+            padding: isWebDesktop
+                ? Responsive.webPagePadding(context)
+                : const EdgeInsets.all(AppDimensions.xl),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(BackupText.subtitle, style: theme.textTheme.bodyMedium),
                 const SizedBox(height: AppDimensions.xxl),
-                _Section(
-                  isDark: isDark,
-                  title: BackupText.exportTitle,
-                  description: BackupText.exportDescription,
-                  action: BackupText.exportAction,
-                  icon: Icons.upload_file_outlined,
-                  isWorking: _isWorking,
-                  onPressed: _export,
-                ),
-                const SizedBox(height: AppDimensions.xl),
-                _Section(
-                  isDark: isDark,
-                  title: BackupText.importTitle,
-                  description: BackupText.importDescription,
-                  action: BackupText.importAction,
-                  icon: Icons.download_outlined,
-                  isWorking: _isWorking,
-                  onPressed: _import,
-                ),
+                if (isWebDesktop)
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: exportSection),
+                        const SizedBox(width: AppDimensions.xl),
+                        Expanded(child: importSection),
+                      ],
+                    ),
+                  )
+                else ...[
+                  exportSection,
+                  const SizedBox(height: AppDimensions.xl),
+                  importSection,
+                ],
               ],
             ),
           ),

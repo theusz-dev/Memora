@@ -9,6 +9,7 @@ import '../../core/ai/deepseek_key_store.dart';
 import '../../core/backend/contracts/deck_transfer_gateway.dart';
 import '../../core/backend/gateway_providers.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_themes.dart';
 import '../../core/database/app_database.dart';
 import '../../core/identity/device_user_id.dart';
 import '../../core/storage/preferences_provider.dart';
@@ -179,7 +180,7 @@ class SyncRepository {
 
     final theme = settingFromJson(json['themeMode']);
     if (theme != null &&
-        const {'light', 'dark', 'system'}.contains(theme.value) &&
+        AppThemes.isKnownPreference(theme.value ?? '') &&
         theme.updatedAt > _themeMode().updatedAt) {
       await _preferences.setString(AppConstants.kThemeModeKey, theme.value!);
       await _preferences.setInt(

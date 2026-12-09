@@ -25,7 +25,7 @@ class ScaffoldShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: isDark ? AppColors.depthDark : AppColors.background,
+      backgroundColor: AppColors.background,
       extendBody: extendBody,
       appBar: appBar,
       floatingActionButton: floatingActionButton,

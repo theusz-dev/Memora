@@ -37,7 +37,7 @@ void main() {
       ))!;
       final pixel = bytes.getUint32((20 * image.width + 20) * 4);
       image.dispose();
-      expect(pixel, (AppColors.depthDark.toARGB32() << 8 & 0xffffffff) | 0xff);
+      expect(pixel, (AppColors.background.toARGB32() << 8 & 0xffffffff) | 0xff);
     });
   });
 }

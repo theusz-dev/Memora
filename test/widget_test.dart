@@ -8,6 +8,7 @@ import 'package:memora/core/constants/app_constants.dart';
 import 'package:memora/core/database/app_database.dart';
 import 'package:memora/core/identity/device_user_id.dart';
 import 'package:memora/core/storage/preferences_provider.dart';
+import 'package:memora/core/theme/app_themes.dart';
 import 'package:memora/features/decks/deck_model.dart';
 import 'package:memora/features/decks/deck_repository.dart';
 import 'package:memora/features/decks/deck_text.dart';
@@ -130,12 +131,12 @@ void main() {
     await tester.ensureVisible(find.text(ProfileText.appearance));
     await tester.tap(find.text(ProfileText.appearance));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(ProfileText.lightTheme).last);
+    await tester.tap(find.text(AppThemes.defaultLight.name).last);
     await tester.pumpAndSettle();
 
     expect(
       preferences.getString(AppConstants.kThemeModeKey),
-      ThemeMode.light.name,
+      AppThemes.defaultLight.id,
     );
     final context = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(context).brightness, Brightness.light);

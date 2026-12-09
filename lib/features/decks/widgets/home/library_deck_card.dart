@@ -20,19 +20,23 @@ class LibraryDeckCard extends ConsumerWidget {
     required this.isDark,
     required this.onEdit,
     required this.onDelete,
+    this.bottomMargin = AppDimensions.lg,
+    this.alignFooter = false,
   });
 
   final DeckModel deck;
   final bool isDark;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final double bottomMargin;
+  final bool alignFooter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final countsAsync = ref.watch(deckCardCountsStreamProvider(deck.id));
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimensions.lg),
+      padding: EdgeInsets.only(bottom: bottomMargin),
       child: PressableScale(
         onTap: () => context.push(RouteConstants.deckPath(deck.id)),
         child: GlassPanel(
@@ -56,9 +60,7 @@ class LibraryDeckCard extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.headingMedium.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: isDark
-                                ? AppColors.textPrimaryDark
-                                : AppColors.textPrimary,
+                            color: AppColors.textPrimary,
                             fontSize: 18,
                           ),
                         ),
@@ -70,9 +72,7 @@ class LibraryDeckCard extends ConsumerWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodySmall.copyWith(
-                              color: isDark
-                                  ? AppColors.textSecDark
-                                  : AppColors.textSecondary,
+                              color: AppColors.textSecondary,
                               fontSize: 12,
                               height: 1.3,
                             ),
@@ -123,9 +123,7 @@ class LibraryDeckCard extends ConsumerWidget {
                       PopupMenuButton<_DeckAction>(
                         icon: Icon(
                           Icons.more_vert,
-                          color: isDark
-                              ? AppColors.textSecDark
-                              : AppColors.textSecondary,
+                          color: AppColors.textSecondary,
                           size: 20,
                         ),
                         padding: EdgeInsets.zero,
@@ -138,8 +136,8 @@ class LibraryDeckCard extends ConsumerWidget {
                               onDelete();
                           }
                         },
-                        itemBuilder: (context) => const [
-                          PopupMenuItem(
+                        itemBuilder: (context) => [
+                          const PopupMenuItem(
                             value: _DeckAction.edit,
                             child: Text(DeckText.edit),
                           ),
@@ -156,7 +154,10 @@ class LibraryDeckCard extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppDimensions.xl),
+              if (alignFooter)
+                const Spacer()
+              else
+                const SizedBox(height: AppDimensions.xl),
               countsAsync.maybeWhen(
                 data: (counts) {
                   final total = counts.total;
@@ -164,9 +165,7 @@ class LibraryDeckCard extends ConsumerWidget {
                   final percent = total == 0
                       ? 100
                       : (((total - due) / total) * 100).round();
-                  final progress = total == 0
-                      ? 1.0
-                      : (total - due) / total;
+                  final progress = total == 0 ? 1.0 : (total - due) / total;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -176,9 +175,7 @@ class LibraryDeckCard extends ConsumerWidget {
                           Text(
                             'Progresso',
                             style: AppTypography.bodySmall.copyWith(
-                              color: isDark
-                                  ? AppColors.textSecDark
-                                  : AppColors.textSecondary,
+                              color: AppColors.textSecondary,
                               fontWeight: FontWeight.bold,
                               fontSize: 11,
                             ),
@@ -186,9 +183,7 @@ class LibraryDeckCard extends ConsumerWidget {
                           Text(
                             '$percent%',
                             style: AppTypography.bodySmall.copyWith(
-                              color: isDark
-                                  ? AppColors.textPrimaryDark
-                                  : AppColors.textPrimary,
+                              color: AppColors.textPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),

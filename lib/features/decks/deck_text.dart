@@ -112,4 +112,17 @@ class DeckText {
   static const String importAi = 'Gerar IA';
   static const String deckSettings = 'Configurar';
   static const String yourCards = 'Seus Flashcards';
+  static const String webWorkspaceTagline = 'Aprendizado com IA';
+  static const String statusOnline = 'Online';
+  static const String statusOffline = 'Offline';
+  static const String switchToLightTheme = 'Modo claro';
+  static const String switchToDarkTheme = 'Modo escuro';
+  static const String webFocusLabel = 'Em foco';
+  static const String openDeck = 'Abrir deck';
+  static const String webSettingsSection = 'Preferências e dados';
+  static String decksCount(int count) => count == 1 ? '1 deck' : '$count decks';
+  static const String backToDecks = 'Decks';
+  static const String deckDetails = 'Detalhes do Deck';
+  static const String noCardsMatchSearch =
+      'Nenhum flashcard corresponde à busca.';
 }

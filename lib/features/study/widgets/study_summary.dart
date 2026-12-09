@@ -24,12 +24,8 @@ class StudySummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = isDark
-        ? AppColors.textPrimaryDark
-        : AppColors.textPrimary;
-    final subtitleColor = isDark
-        ? AppColors.textSecDark
-        : AppColors.textSecondary;
+    final titleColor = AppColors.textPrimary;
+    final subtitleColor = AppColors.textSecondary;
 
     return Center(
       child: ConstrainedBox(
@@ -44,7 +40,7 @@ class StudySummary extends StatelessWidget {
               Icon(
                 Icons.emoji_events,
                 size: 64,
-                color: isDark ? AppColors.neonCyan : AppColors.primary,
+                color: isDark ? AppColors.accent : AppColors.primary,
               ),
               const SizedBox(height: AppDimensions.xxl),
               Text(
@@ -119,19 +115,19 @@ class _SummaryChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isDark
-            ? AppColors.glassDark.withValues(alpha: 0.6)
-            : AppColors.infoBg,
+            ? AppColors.surface.withValues(alpha: 0.6)
+            : AppColors.primarySoft,
         borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
         border: Border.all(
           color: isDark
-              ? AppColors.glassBorderDark
+              ? AppColors.border
               : AppColors.border.withValues(alpha: 0.5),
         ),
       ),
       child: Text(
         '$label: $value',
         style: AppTypography.bodySmall.copyWith(
-          color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
+          color: AppColors.textSecondary,
           fontWeight: FontWeight.w600,
         ),
       ),

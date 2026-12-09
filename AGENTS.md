@@ -35,6 +35,8 @@ Flutter, go_router, flutter_riverpod, Inter (assets), flutter_tts, file_picker, 
 
 Constantes, tema e schema: ver `app_constants.dart`, `core/theme/` e `core/database/tables/`.
 
+**Temas:** cada tema é uma paleta em `core/theme/palettes/`, registrada em `AppThemes.all` (hoje Tinta, Lamparina, Original e Original claro). Telas usam só `AppColors.<token>`. Para adicionar ou remover um tema, siga `lib/core/theme/README.md`.
+
 ## Dados
 
 | Dado | Onde |

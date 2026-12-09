@@ -45,8 +45,8 @@ class EmptyState extends StatelessWidget {
                 color: AppColors.primary.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Padding(
-                padding: EdgeInsets.all(AppDimensions.lg),
+              child: Padding(
+                padding: const EdgeInsets.all(AppDimensions.lg),
                 child: Icon(Icons.style, color: AppColors.primary, size: 32),
               ),
             ),
@@ -55,9 +55,7 @@ class EmptyState extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: AppTypography.headingMedium.copyWith(
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : AppColors.textPrimary,
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: AppDimensions.sm),
@@ -65,9 +63,7 @@ class EmptyState extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: AppTypography.bodyMedium.copyWith(
-                color: isDark
-                    ? AppColors.textSecDark
-                    : AppColors.textSecondary,
+                color: AppColors.textSecondary,
               ),
             ),
             if (actionLabel != null && onAction != null) ...[
@@ -147,18 +143,16 @@ class _CompactActionButton extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: enabled
-                  ? [AppColors.primary, AppColors.primaryHover]
+                  ? [AppColors.primary, AppColors.primaryStrong]
                   : [
                       AppColors.primary.withValues(alpha: 0.4),
-                      AppColors.primaryHover.withValues(alpha: 0.4),
+                      AppColors.primaryStrong.withValues(alpha: 0.4),
                     ],
             ),
             boxShadow: enabled
                 ? [
                     BoxShadow(
-                      color: AppColors.primaryStrongShadow.withValues(
-                        alpha: 0.45,
-                      ),
+                      color: AppColors.glowAlpha(0.45),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -169,12 +163,12 @@ class _CompactActionButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 18, color: AppColors.surface),
+              Icon(icon, size: 18, color: AppColors.onPrimary),
               const SizedBox(width: AppDimensions.xs),
               Text(
                 label,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.surface,
+                  color: AppColors.onPrimary,
                   fontWeight: FontWeight.bold,
                 ),
               ),

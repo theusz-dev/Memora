@@ -39,8 +39,8 @@ class MissingApiKeyCard extends ConsumerWidget {
                 color: AppColors.warning.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
               ),
-              child: const Padding(
-                padding: EdgeInsets.all(AppDimensions.sm),
+              child: Padding(
+                padding: const EdgeInsets.all(AppDimensions.sm),
                 child: Icon(Icons.key_off_outlined, color: AppColors.warning),
               ),
             ),
@@ -52,9 +52,7 @@ class MissingApiKeyCard extends ConsumerWidget {
                   Text(
                     ApiKeyText.dashboardTitle,
                     style: AppTypography.labelMedium.copyWith(
-                      color: isDark
-                          ? AppColors.textPrimaryDark
-                          : AppColors.textPrimary,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -62,9 +60,7 @@ class MissingApiKeyCard extends ConsumerWidget {
                   Text(
                     ApiKeyText.dashboardMessage,
                     style: AppTypography.bodySmall.copyWith(
-                      color: isDark
-                          ? AppColors.textSecDark
-                          : AppColors.textSecondary,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],

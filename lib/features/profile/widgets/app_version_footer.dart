@@ -22,7 +22,6 @@ class AppVersionFooter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final versionAsync = ref.watch(appVersionProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return versionAsync.maybeWhen(
       data: (info) => Padding(
@@ -31,9 +30,7 @@ class AppVersionFooter extends ConsumerWidget {
           ProfileText.version(info.version, info.buildNumber),
           textAlign: TextAlign.center,
           style: AppTypography.bodySmall.copyWith(
-            color: isDark
-                ? AppColors.textTertDark
-                : AppColors.textTertiary,
+            color: AppColors.textTertiary,
           ),
         ),
       ),

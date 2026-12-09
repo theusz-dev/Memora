@@ -31,7 +31,7 @@ class AiDisclaimerNote extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(
+          Icon(
             Icons.auto_awesome_outlined,
             size: 14,
             color: AppColors.textTertiary,

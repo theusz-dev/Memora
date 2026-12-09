@@ -31,8 +31,8 @@ class OfflineBanner extends StatelessWidget {
               color: AppColors.warning.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
             ),
-            child: const Padding(
-              padding: EdgeInsets.all(AppDimensions.xs),
+            child: Padding(
+              padding: const EdgeInsets.all(AppDimensions.xs),
               child: Icon(
                 Icons.cloud_off_outlined,
                 color: AppColors.warning,
@@ -45,9 +45,7 @@ class OfflineBanner extends StatelessWidget {
             child: Text(
               message,
               style: AppTypography.bodySmall.copyWith(
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : AppColors.textPrimary,
+                color: AppColors.textPrimary,
               ),
             ),
           ),

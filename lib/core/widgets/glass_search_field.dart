@@ -34,18 +34,15 @@ class GlassSearchField extends StatelessWidget {
         child: TextField(
           controller: controller,
           style: AppTypography.bodyLarge.copyWith(
-            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimary,
+            color: AppColors.textPrimary,
             fontSize: 16,
           ),
           decoration: InputDecoration(
             hintText: hintText,
             hintStyle: AppTypography.bodyMedium.copyWith(
-              color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
+              color: AppColors.textSecondary,
             ),
-            prefixIcon: Icon(
-              Icons.search,
-              color: isDark ? AppColors.textSecDark : AppColors.textSecondary,
-            ),
+            prefixIcon: Icon(Icons.search, color: AppColors.textSecondary),
             suffixIcon: hasQuery && onClear != null
                 ? IconButton(
                     icon: const Icon(Icons.clear, size: 18),

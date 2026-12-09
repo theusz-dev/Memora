@@ -50,7 +50,7 @@ class NeonButton extends StatelessWidget {
                 mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 children: [
                   if (icon != null) ...[
-                    Icon(icon, color: AppColors.surface, size: 22),
+                    Icon(icon, color: AppColors.onPrimary, size: 22),
                     const SizedBox(width: AppDimensions.sm),
                   ],
                   Flexible(
@@ -58,7 +58,7 @@ class NeonButton extends StatelessWidget {
                       label,
                       textAlign: TextAlign.center,
                       style: AppTypography.bodyLarge.copyWith(
-                        color: AppColors.surface,
+                        color: AppColors.onPrimary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -71,7 +71,7 @@ class NeonButton extends StatelessWidget {
                   subtitle!,
                   textAlign: TextAlign.center,
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.surface.withValues(alpha: 0.75),
+                    color: AppColors.onPrimary.withValues(alpha: 0.75),
                     fontSize: 11,
                   ),
                 ),
