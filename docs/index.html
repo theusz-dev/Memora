@@ -25,7 +25,7 @@
     <title>Memora — Flashcards com repetição espaçada e tutor de IA</title>
     <meta
       name="description"
-      content="Crie flashcards a partir de textos e PDFs, revise na hora certa com repetição espaçada (FSRS-6) e tire dúvidas com um tutor por deck. Grátis, offline e sem assinatura."
+      content="Crie flashcards a partir de textos e PDFs, revise na hora certa com repetição espaçada (FSRS-6) e tire dúvidas com um tutor por deck. Use grátis direto na web ou no celular, offline e sem assinatura."
     />
     <meta name="theme-color" content="#0a0e17" />
     <link rel="canonical" href="https://theusz-dev.github.io/Memora/" />
@@ -40,7 +40,7 @@
     />
     <meta
       property="og:description"
-      content="Flashcards com repetição espaçada, criação a partir de PDFs e tutor de IA por deck. Grátis, sem assinatura e com seus dados no aparelho."
+      content="Flashcards com repetição espaçada, criação a partir de PDFs e tutor de IA por deck. Use grátis direto na web ou no celular, sem assinatura e com seus dados no aparelho."
     />
     <meta property="og:url" content="https://theusz-dev.github.io/Memora/" />
     <meta property="og:locale" content="pt_BR" />
@@ -383,11 +383,18 @@
       }
 
       .nav .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
         padding: 8px 16px;
         border-radius: 999px;
-        border: 1px solid var(--line-2);
-        color: var(--text);
-        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(147, 197, 253, 0.3);
+        color: #fff;
+        font-weight: 600;
+        background: linear-gradient(180deg, #1d6af6 0%, var(--blue) 100%);
+        box-shadow: 0 10px 26px -10px rgba(19, 91, 236, 0.85);
+        transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
+          border-color 0.25s ease;
       }
 
       .nav .nav-cta::after {
@@ -395,8 +402,10 @@
       }
 
       .nav .nav-cta:hover {
-        border-color: var(--blue-400);
-        background: rgba(19, 91, 236, 0.14);
+        color: #fff;
+        transform: translateY(-1px);
+        border-color: rgba(147, 197, 253, 0.52);
+        box-shadow: 0 14px 32px -10px rgba(19, 91, 236, 0.98);
       }
 
       @media (max-width: 720px) {
@@ -1707,6 +1716,23 @@
         font-size: 15px;
       }
 
+      .card-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 18px;
+        font-size: 14.5px;
+        font-weight: 600;
+        color: var(--cyan-300);
+        text-decoration: none;
+        transition: gap 0.25s var(--ease), color 0.2s ease;
+      }
+
+      .card-link:hover {
+        gap: 13px;
+        color: #fff;
+      }
+
       .ico {
         width: 42px;
         height: 42px;
@@ -2437,9 +2463,16 @@
         <nav class="nav">
           <a class="hide-sm" href="#porque">Por que funciona</a>
           <a class="hide-sm" href="#recursos">Recursos</a>
-          <a href="#privacidade">Privacidade</a>
-          <a class="nav-cta" href="https://github.com/theusz-dev/Memora"
+          <a class="hide-sm" href="#privacidade">Privacidade</a>
+          <a class="hide-sm" href="https://github.com/theusz-dev/Memora"
             >GitHub</a
+          >
+          <a
+            class="nav-cta"
+            href="https://memora-web.matheustae.workers.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Abrir na web</a
           >
         </nav>
       </div>
@@ -2453,7 +2486,7 @@
           <div>
             <p class="eyebrow">
               <i class="pulse" aria-hidden="true"></i> Gratuito · Sem assinatura
-              mensal · Sem cadastro
+              · Direto na web ou no celular
             </p>
 
             <h1>
@@ -2464,13 +2497,36 @@
             <p class="lead">
               Transforme apostilas, PDFs e anotações em flashcards em poucos
               minutos. O Memora calcula o dia exato de revisar cada card e traz
-              um tutor de IA para tirar suas dúvidas, tudo de graça e direto no
-              seu aparelho.
+              um tutor de IA para tirar suas dúvidas — comece agora direto no
+              navegador ou no celular, de graça e sem cadastro.
             </p>
 
             <div class="cta-row">
               <a
                 class="btn btn-primary"
+                href="https://memora-web.matheustae.workers.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20" />
+                  <path
+                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+                  />
+                </svg>
+                Usar agora na web
+              </a>
+              <a
+                class="btn btn-ghost"
                 href="https://github.com/theusz-dev/Memora/releases"
               >
                 <svg
@@ -2509,6 +2565,12 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
+                Disponível na web, Android e iOS
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
                 Funciona offline
               </li>
               <li>
@@ -2522,12 +2584,6 @@
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
                 Seus dados no aparelho
-              </li>
-              <li>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M20 6L9 17l-5-5" />
-                </svg>
-                Android, iOS e web
               </li>
             </ul>
           </div>
@@ -3055,18 +3111,28 @@
             </article>
 
             <article class="card b3" data-reveal>
-              <div class="ico">
+              <div class="ico v">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3a9 9 0 0 0 0 18z" />
-                  <circle cx="12" cy="12" r="9" />
+                  <rect x="2" y="4" width="20" height="14" rx="2" />
+                  <path d="M8 21h8M12 18v3" />
                 </svg>
               </div>
               <h3>No celular e na web</h3>
               <p>
-                Tema claro e escuro completos no Android, iOS e web. Crie decks
-                com calma no computador e estude no celular: com o seu próprio
-                Google Drive, tudo fica igual em todos os aparelhos.
+                Use direto no navegador — com interface pensada para computador,
+                atalhos de teclado no estudo e tema claro ou escuro — ou leve
+                tudo no bolso pelo Android e iOS. Com o seu próprio Google
+                Drive, seus decks ficam sincronizados em todos os aparelhos.
               </p>
+              <a
+                class="card-link"
+                href="https://memora-web.matheustae.workers.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Acessar o Memora Web
+                <span aria-hidden="true">→</span>
+              </a>
             </article>
 
             <article class="card b3" data-reveal style="--d: 0.08s">
@@ -3218,6 +3284,13 @@
           <div class="cta-row" data-reveal>
             <a
               class="btn btn-primary"
+              href="https://memora-web.matheustae.workers.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Usar agora na web</a
+            >
+            <a
+              class="btn btn-ghost"
               href="https://github.com/theusz-dev/Memora"
               >Abrir no GitHub</a
             >
@@ -3246,6 +3319,12 @@
           <span>© 2026 Matheus Nied · Memora</span>
         </span>
         <nav class="foot-links">
+          <a
+            href="https://memora-web.matheustae.workers.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Versão Web</a
+          >
           <a href="./politica-de-privacidade.html">Política de Privacidade</a>
           <a href="https://github.com/theusz-dev/Memora">GitHub</a>
           <a href="https://github.com/theusz-dev/Memora/issues">Suporte</a>
