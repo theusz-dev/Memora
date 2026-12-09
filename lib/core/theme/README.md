@@ -7,7 +7,7 @@ no seletor de aparência e quais são as padrão. Nenhuma tela define cor própr
 | Arquivo | Papel |
 |---|---|
 | `app_palette.dart` | Classe `AppPalette`: os tokens que todo tema precisa preencher |
-| `palettes/*_palette.dart` | Um tema por arquivo (hoje: `tinta`, `lamparina`, `lousa`, `obsidiana`, `nevoa` e `original`) |
+| `palettes/*_palette.dart` | Um tema por arquivo (hoje: `tinta`, `lousa`, `obsidiana`, `nevoa` e `original`) |
 | `app_themes.dart` | Registro: `all`, `defaultLight`, `defaultDark`, `legacyLight`, `legacyDark`, `defaultPreference` |
 | `app_colors.dart` | O que as telas usam (`AppColors.primary`…): devolve a cor do tema ativo |
 | `app_theme.dart` | Monta o `ThemeData` do Material a partir de uma paleta |

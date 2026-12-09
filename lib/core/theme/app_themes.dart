@@ -1,5 +1,4 @@
 import 'app_palette.dart';
-import 'palettes/lamparina_palette.dart';
 import 'palettes/lousa_palette.dart';
 import 'palettes/nevoa_palette.dart';
 import 'palettes/obsidiana_palette.dart';
@@ -14,7 +13,6 @@ class AppThemes {
   /// Temas na ordem em que aparecem no seletor de aparência.
   static const List<AppPalette> all = [
     tintaPalette,
-    lamparinaPalette,
     lousaPalette,
     obsidianaPalette,
     nevoaPalette,
@@ -23,7 +21,7 @@ class AppThemes {
 
   /// Usados no modo "Automático". Precisam estar em [all].
   static const AppPalette defaultLight = tintaPalette;
-  static const AppPalette defaultDark = lamparinaPalette;
+  static const AppPalette defaultDark = obsidianaPalette;
 
   /// Antes dos temas nomeados, a preferência era só `light` ou `dark`. O
   /// escuro continua no visual Original; o Original claro saiu, então o claro
