@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Gera o Memora Web em build/web, pronto para publicar no Cloudflare.
 #
-# Publicação (manual): painel do Cloudflare → Workers & Pages → memora-web →
+# Publicação: automática pelo job deploy-web do CI em push na main.
+# Manual, se precisar: painel do Cloudflare → Workers & Pages → memora-web →
 # novo deploy → enviar a PASTA build/web inteira (ou um .zip dela). Não envie
 # os arquivos soltos: o Cloudflare usa o conteúdo da pasta como raiz do site.
 # Endereço: https://memora-web.matheustae.workers.dev

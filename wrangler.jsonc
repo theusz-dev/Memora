@@ -1,0 +1,10 @@
+// Publica o Memora Web (build/web) no worker memora-web, só com arquivos
+// estáticos. O deploy roda no CI (job deploy-web em .github/workflows/ci.yml);
+// gere antes com scripts/gerar-web.sh.
+{
+  "name": "memora-web",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./build/web"
+  }
+}

@@ -62,7 +62,7 @@ Prompts em `lib/core/ai/deepseek_prompts.dart`. Sempre `max_tokens` + teto de en
 
 | Onde | Como |
 |---|---|
-| Web — https://memora-web.matheustae.workers.dev | `scripts/gerar-web.sh` gera `build/web` com o client ID OAuth da Web. O dono publica à mão no Cloudflare (Workers & Pages → `memora-web`), enviando **a pasta** `build/web` ou um `.zip` dela, nunca os arquivos soltos. Rotas usam `#/`, sem configuração de servidor. A origem precisa estar autorizada no client OAuth da Web no Google Cloud |
+| Web — https://memora-web.matheustae.workers.dev | Automático: o job `deploy-web` do `ci.yml` roda depois dos testes, em push na `main` que mude `lib/`, `web/`, `assets/`, `pubspec.*` ou `wrangler.jsonc` (ou à mão pela aba Actions). Ele gera `build/web` com `scripts/gerar-web.sh` e publica com `wrangler deploy` (`wrangler.jsonc`; segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no GitHub). Alternativa manual: enviar **a pasta** `build/web` em Workers & Pages → `memora-web`. Rotas usam `#/`, sem configuração de servidor. A origem precisa estar autorizada no client OAuth da Web no Google Cloud |
 | iPhone (conta Apple gratuita) | `scripts/instalar-iphone.sh` instala por cima e mantém os dados; renovar a cada 7 dias; nunca apagar o app. Client ID iOS em `dart_defines.local.json` e esquema de URL em `ios/Flutter/GoogleDrive.xcconfig` (ambos fora do git) |
 | Páginas legais | GitHub Pages a partir de `docs/` na `main` (ver `docs/_config.yml`) |
 

@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Permite publicar a Web à mão pela aba Actions, mesmo sem mudança.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -47,3 +49,50 @@ jobs:
           name: coverage
           path: coverage/lcov.info
           if-no-files-found: ignore
+
+  # Publica o site Web no Cloudflare depois que os testes passam, só na main
+  # e só quando algo que vai para a Web mudou. Segredos: CLOUDFLARE_API_TOKEN
+  # e CLOUDFLARE_ACCOUNT_ID.
+  deploy-web:
+    name: deploy web (Cloudflare)
+    needs: flutter
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # Um deploy não cancela o outro no meio; o mais novo espera e publica por último.
+    concurrency:
+      group: deploy-web
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            web:
+              - 'lib/**'
+              - 'web/**'
+              - 'assets/**'
+              - 'pubspec.yaml'
+              - 'pubspec.lock'
+              - 'scripts/gerar-web.sh'
+              - 'wrangler.jsonc'
+
+      - uses: subosito/flutter-action@v2
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.web == 'true'
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+
+      - name: Gerar build/web
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.web == 'true'
+        run: scripts/gerar-web.sh
+
+      - name: Publicar no Cloudflare
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.web == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4'
+          command: deploy
