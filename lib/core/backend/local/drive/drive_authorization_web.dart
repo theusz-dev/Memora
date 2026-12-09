@@ -3,11 +3,17 @@ import 'dart:convert';
 
 import 'package:google_identity_services_web/oauth2.dart' as gis;
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../contracts/deck_transfer_gateway.dart';
 
 const _scopes = ['https://www.googleapis.com/auth/drive.appdata'];
 const _clientId = String.fromEnvironment('MEMORA_GOOGLE_WEB_CLIENT_ID');
+
+// O token da Web não renova sozinho. Guardá-lo deixa reabrir o site sem
+// reconectar enquanto ele vale (~1 h); o e-mail evita o seletor de conta.
+const _sessionKey = 'drive_web_session';
+const _hintKey = 'drive_web_login_hint';
 
 bool get driveAuthorizationConfigured => _clientId.isNotEmpty;
 
@@ -20,6 +26,10 @@ class _WebDriveAuthorization implements DeckTransferAuthorization {
 
   @override
   Future<DeckTransferSession?> request({required bool interactive}) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_session == null) {
+      _restore(prefs);
+    }
     final expiresAt = _expiresAt;
     if (expiresAt != null && DateTime.now().isBefore(expiresAt)) {
       return _session;
@@ -28,12 +38,16 @@ class _WebDriveAuthorization implements DeckTransferAuthorization {
       return null;
     }
 
+    final hint = prefs.getString(_hintKey);
+
     final result = Completer<gis.TokenResponse?>();
     final client = gis.oauth2.initTokenClient(
       gis.TokenClientConfig(
         client_id: _clientId,
         scope: _scopes,
-        prompt: 'select_account',
+        // Com a conta conhecida, o Google autoriza sem o seletor de conta.
+        prompt: hint == null ? 'select_account' : '',
+        login_hint: hint,
         include_granted_scopes: false,
         callback: (response) {
           if (!result.isCompleted) result.complete(response);
@@ -62,11 +76,35 @@ class _WebDriveAuthorization implements DeckTransferAuthorization {
     }
 
     final seconds = response.expires_in ?? 0;
-    _expiresAt = DateTime.now().add(Duration(seconds: seconds - 30));
+    final expiry = DateTime.now().add(Duration(seconds: seconds - 30));
+    _expiresAt = expiry;
+    await prefs.setStringList(_sessionKey, [
+      token,
+      '${expiry.millisecondsSinceEpoch}',
+      user.id,
+      user.email,
+    ]);
+    await prefs.setString(_hintKey, user.email);
     return _session = DeckTransferSession(
       accessToken: token,
       accountId: user.id,
       email: user.email,
+    );
+  }
+
+  void _restore(SharedPreferences prefs) {
+    final saved = prefs.getStringList(_sessionKey);
+    final millis = saved == null || saved.length != 4
+        ? null
+        : int.tryParse(saved[1]);
+    if (saved == null || millis == null) {
+      return;
+    }
+    _expiresAt = DateTime.fromMillisecondsSinceEpoch(millis);
+    _session = DeckTransferSession(
+      accessToken: saved[0],
+      accountId: saved[2],
+      email: saved[3],
     );
   }
 
@@ -99,13 +137,20 @@ class _WebDriveAuthorization implements DeckTransferAuthorization {
   @override
   Future<void> invalidate(String accessToken) async {
     if (_session?.accessToken == accessToken) {
-      await clear();
+      await _forgetSession();
     }
   }
 
+  /// Desconectar esquece também a conta, para permitir trocar de conta.
   @override
   Future<void> clear() async {
+    await _forgetSession();
+    await (await SharedPreferences.getInstance()).remove(_hintKey);
+  }
+
+  Future<void> _forgetSession() async {
     _session = null;
     _expiresAt = null;
+    await (await SharedPreferences.getInstance()).remove(_sessionKey);
   }
 }
