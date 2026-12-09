@@ -30,32 +30,3 @@ const originalPalette = AppPalette(
   glow: Color(0x66135BEC),
   highlight: Color(0x1AFFFFFF),
 );
-
-/// Versão clara do tema de lançamento.
-const originalLightPalette = AppPalette(
-  id: 'original-claro',
-  name: 'Original claro',
-  description: 'Azul neon do lançamento, claro',
-  brightness: Brightness.light,
-  background: Color(0xFFF6F6F8),
-  surface: Color(0xFFFFFFFF),
-  surfaceMuted: Color(0xFFF1F5F9),
-  border: Color(0xFFE2E8F0),
-  borderStrong: Color(0xFFCBD5E1),
-  textPrimary: Color(0xFF0F172A),
-  textSecondary: Color(0xFF64748B),
-  textTertiary: Color(0xFF94A3B8),
-  primary: Color(0xFF135BEC),
-  onPrimary: Color(0xFFFFFFFF),
-  primaryStrong: Color(0xFF0F4BB3),
-  primarySoft: Color(0xFFEFF6FF),
-  accent: Color(0xFF135BEC),
-  success: Color(0xFF10B981),
-  successBg: Color(0xFFECFDF5),
-  error: Color(0xFFEF4444),
-  errorBg: Color(0xFFFEF2F2),
-  warning: Color(0xFFF59E0B),
-  warningBg: Color(0xFFFFFBEB),
-  glow: Color(0x66135BEC),
-  highlight: Color(0x14135BEC),
-);

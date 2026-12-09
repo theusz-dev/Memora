@@ -4,9 +4,6 @@ import 'palettes/lousa_palette.dart';
 import 'palettes/nevoa_palette.dart';
 import 'palettes/obsidiana_palette.dart';
 import 'palettes/original_palette.dart';
-import 'palettes/papel_palette.dart';
-import 'palettes/salvia_palette.dart';
-import 'palettes/sumi_palette.dart';
 import 'palettes/tinta_palette.dart';
 
 /// Registro dos temas do app. Para adicionar ou remover um tema, mexa só aqui
@@ -18,24 +15,20 @@ class AppThemes {
   static const List<AppPalette> all = [
     tintaPalette,
     lamparinaPalette,
-    salviaPalette,
     lousaPalette,
     obsidianaPalette,
-    papelPalette,
     nevoaPalette,
-    sumiPalette,
     originalPalette,
-    originalLightPalette,
   ];
 
   /// Usados no modo "Automático". Precisam estar em [all].
   static const AppPalette defaultLight = tintaPalette;
   static const AppPalette defaultDark = lamparinaPalette;
 
-  /// Antes dos temas nomeados, a preferência era só `light` ou `dark`, sempre
-  /// no visual Original. Quem salvou um desses continua vendo o mesmo tema.
-  /// Precisam estar em [all].
-  static const AppPalette legacyLight = originalLightPalette;
+  /// Antes dos temas nomeados, a preferência era só `light` ou `dark`. O
+  /// escuro continua no visual Original; o Original claro saiu, então o claro
+  /// abre o tema claro padrão. Precisam estar em [all].
+  static const AppPalette legacyLight = defaultLight;
   static const AppPalette legacyDark = originalPalette;
 
   /// Tema de quem nunca escolheu um.
