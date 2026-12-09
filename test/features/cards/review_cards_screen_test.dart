@@ -86,10 +86,7 @@ void main() {
     ).createDeck(title: 'Deck');
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const MemoraApp(),
-      ),
+      UncontrolledProviderScope(container: container, child: const MemoraApp()),
     );
     await tester.pumpAndSettle();
 

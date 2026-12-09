@@ -19,10 +19,6 @@ class StudyProgressHeader extends StatelessWidget {
     final completed = totalCards == 0 ? 0 : currentIndex.clamp(0, totalCards);
     final progress = totalCards == 0 ? 0.0 : completed / totalCards;
 
-    return SoftProgressBar(
-      progress: progress,
-      isDark: isDark,
-      height: 6,
-    );
+    return SoftProgressBar(progress: progress, isDark: isDark, height: 6);
   }
 }

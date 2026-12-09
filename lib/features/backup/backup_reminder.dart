@@ -4,10 +4,7 @@ import '../../core/storage/preferences_provider.dart';
 
 /// Timestamps que controlam o lembrete de backup no dashboard.
 class BackupReminderState {
-  const BackupReminderState({
-    this.lastExportAt,
-    this.dismissedAt,
-  });
+  const BackupReminderState({this.lastExportAt, this.dismissedAt});
 
   /// Última exportação bem-sucedida (epoch ms), ou null se nunca exportou.
   final int? lastExportAt;
@@ -25,8 +22,8 @@ class BackupReminderState {
 /// um recurso usado.
 final backupReminderProvider =
     NotifierProvider<BackupReminderNotifier, BackupReminderState>(
-  BackupReminderNotifier.new,
-);
+      BackupReminderNotifier.new,
+    );
 
 class BackupReminderNotifier extends Notifier<BackupReminderState> {
   static const String storageKey = 'backup_last_export_at';
