@@ -1,6 +1,9 @@
 import 'app_palette.dart';
 import 'palettes/lamparina_palette.dart';
+import 'palettes/lousa_palette.dart';
+import 'palettes/obsidiana_palette.dart';
 import 'palettes/original_palette.dart';
+import 'palettes/salvia_palette.dart';
 import 'palettes/tinta_palette.dart';
 
 /// Registro dos temas do app. Para adicionar ou remover um tema, mexa só aqui
@@ -12,6 +15,9 @@ class AppThemes {
   static const List<AppPalette> all = [
     tintaPalette,
     lamparinaPalette,
+    salviaPalette,
+    lousaPalette,
+    obsidianaPalette,
     originalPalette,
     originalLightPalette,
   ];
