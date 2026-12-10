@@ -106,7 +106,9 @@ class LibraryDeckCard extends ConsumerWidget {
                               ),
                             ),
                             child: Text(
-                              isDone ? 'Concluído' : '$due Pendentes',
+                              isDone
+                                  ? DeckText.upToDateToday
+                                  : '$due ${DeckText.dueToday}',
                               style: AppTypography.labelSmall.copyWith(
                                 color: isDone
                                     ? AppColors.success
@@ -160,12 +162,8 @@ class LibraryDeckCard extends ConsumerWidget {
                 const SizedBox(height: AppDimensions.xl),
               countsAsync.maybeWhen(
                 data: (counts) {
-                  final total = counts.total;
-                  final due = counts.due;
-                  final percent = total == 0
-                      ? 100
-                      : (((total - due) / total) * 100).round();
-                  final progress = total == 0 ? 1.0 : (total - due) / total;
+                  final percent = counts.progressPercent;
+                  final progress = counts.progress;
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -173,7 +171,7 @@ class LibraryDeckCard extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Progresso',
+                            DeckText.progress,
                             style: AppTypography.bodySmall.copyWith(
                               color: AppColors.textSecondary,
                               fontWeight: FontWeight.bold,

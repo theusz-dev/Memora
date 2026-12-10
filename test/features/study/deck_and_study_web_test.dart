@@ -222,7 +222,7 @@ Widget _wrap({
       ),
       deckCardCountsStreamProvider.overrideWith(
         (ref, id) =>
-            Stream<DeckCardCounts>.value((total: cards.length, due: 1)),
+            Stream<DeckCardCounts>.value((total: cards.length, due: 1, learned: 0)),
       ),
       appDatabaseProvider.overrideWith((ref) {
         final database = AppDatabase(NativeDatabase.memory());

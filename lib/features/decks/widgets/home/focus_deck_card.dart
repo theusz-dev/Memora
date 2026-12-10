@@ -225,9 +225,7 @@ class _DueProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = counts.total == 0
-        ? 1.0
-        : (counts.total - counts.due) / counts.total;
+    final progress = counts.progress;
 
     return ProgressRing(
       progress: progress,
@@ -272,11 +270,8 @@ class _StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasCounts = counts != null;
-    final total = counts?.total ?? 0;
     final due = counts?.due ?? 0;
-    final progressVal = total == 0
-        ? 100
-        : (((total - due) / total) * 100).round();
+    final progressVal = counts?.progressPercent ?? 0;
 
     return Container(
       margin: const EdgeInsets.only(top: AppDimensions.lg),

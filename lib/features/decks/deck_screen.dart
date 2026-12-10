@@ -584,7 +584,7 @@ class _DeckHeroCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    'A REVISAR',
+                    DeckText.dueTodayLabel,
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textTertiary,
                       fontSize: 8,

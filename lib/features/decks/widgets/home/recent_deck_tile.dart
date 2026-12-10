@@ -83,12 +83,7 @@ class RecentDeckTile extends ConsumerWidget {
                         ),
                         countsAsync.maybeWhen(
                           data: (counts) {
-                            final percent = counts.total == 0
-                                ? 100
-                                : (((counts.total - counts.due) /
-                                              counts.total) *
-                                          100)
-                                      .round();
+                            final percent = counts.progressPercent;
                             return Text(
                               '$percent%',
                               style: AppTypography.bodySmall.copyWith(
@@ -106,9 +101,7 @@ class RecentDeckTile extends ConsumerWidget {
                     const SizedBox(height: 6),
                     countsAsync.maybeWhen(
                       data: (counts) {
-                        final progress = counts.total == 0
-                            ? 1.0
-                            : (counts.total - counts.due) / counts.total;
+                        final progress = counts.progress;
                         return SoftProgressBar(
                           progress: progress,
                           isDark: isDark,
@@ -120,7 +113,7 @@ class RecentDeckTile extends ConsumerWidget {
                     countsAsync.maybeWhen(
                       data: (counts) {
                         final status = counts.due == 0
-                            ? DeckText.reviewComplete
+                            ? DeckText.upToDateToday
                             : '${counts.due} ${DeckText.dueToday}';
                         return Text(
                           '${counts.total} ${DeckText.cards} · $status',

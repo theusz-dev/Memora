@@ -204,7 +204,8 @@ Widget _app({
         (ref, limit) => Stream<List<DeckModel>>.value(decks),
       ),
       deckCardCountsStreamProvider.overrideWith(
-        (ref, deckId) => Stream<DeckCardCounts>.value((total: 20, due: 5)),
+        (ref, deckId) =>
+            Stream<DeckCardCounts>.value((total: 20, due: 5, learned: 0)),
       ),
       appDatabaseProvider.overrideWith((ref) {
         final database = AppDatabase(NativeDatabase.memory());

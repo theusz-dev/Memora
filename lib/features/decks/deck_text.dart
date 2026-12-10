@@ -101,8 +101,9 @@ class DeckText {
   static const String createAiDeck = 'Criar Deck com IA';
   static const String aiDeckCaption =
       'Use IA para gerar flashcards de suas notas ou PDFs';
-  static const String reviewComplete = 'Revisão concluída';
   static const String dueToday = 'para hoje';
+  static const String dueTodayLabel = 'HOJE';
+  static const String upToDateToday = 'Em dia hoje';
   static const String totalCards = 'cards no total';
   static const String searchDecks = 'Pesquisar decks...';
   static const String noDecksFound = 'Nenhum deck encontrado.';
