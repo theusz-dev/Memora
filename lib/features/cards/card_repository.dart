@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/database/review_kind.dart';
+import '../../core/utils/current_day_provider.dart';
+import '../../core/utils/stream_combiner.dart';
 import 'card_draft.dart';
 import 'card_model.dart';
 
@@ -32,12 +36,18 @@ DateTime endOfDay(DateTime moment) {
 
 typedef DueCardsQuery = ({String deckId, int newCardLimit});
 
-/// Cards a estudar hoje neste deck.
-final dueCardsStreamProvider =
-    StreamProvider.family<List<CardModel>, DueCardsQuery>((ref, query) {
+/// Cards a estudar hoje neste deck, com o limite diário real de cards novos e
+/// reativo à virada de dia.
+final dueCardsStreamProvider = StreamProvider.autoDispose
+    .family<List<CardModel>, DueCardsQuery>((ref, query) {
+      final today = ref.watch(currentDayProvider);
       return ref
           .watch(cardRepositoryProvider)
-          .watchDueCards(query.deckId, newCardLimit: query.newCardLimit);
+          .watchDueCardsForDay(
+            query.deckId,
+            dailyNewCardLimit: query.newCardLimit,
+            day: today,
+          );
     });
 
 typedef CardsPageQuery = ({String deckId, int limit});
@@ -73,7 +83,7 @@ class CardRepository {
         .map((card) => card == null ? null : CardModel.fromLocal(card));
   }
 
-  /// Cards vencidos hoje, já com o limite diário de cards novos aplicado.
+  /// Cards vencidos hoje, já com o limite de cards novos aplicado.
   Stream<List<CardModel>> watchDueCards(
     String deckId, {
     required int newCardLimit,
@@ -86,6 +96,57 @@ class CardRepository {
           newCardLimit: newCardLimit,
         )
         .map((cards) => cards.map(CardModel.fromLocal).toList());
+  }
+
+  /// Cards a estudar em [day], descontando os cards novos já introduzidos no
+  /// mesmo dia para que [dailyNewCardLimit] seja um teto diário real.
+  Stream<List<CardModel>> watchDueCardsForDay(
+    String deckId, {
+    required int dailyNewCardLimit,
+    required DateTime day,
+  }) {
+    final dueBefore = endOfDay(day).millisecondsSinceEpoch;
+    final dueStream = _database.cardsDao
+        .watchDueCards(deckId: deckId, dueBefore: dueBefore, newCardLimit: -1)
+        .map((cards) => cards.map(CardModel.fromLocal).toList());
+
+    if (dailyNewCardLimit < 0) {
+      return dueStream;
+    }
+
+    return combineLatest2(
+      dueStream,
+      watchNewCardsStudiedCount(deckId, day: day),
+      (cards, studiedNewToday) {
+        final remainingLimit = math.max(0, dailyNewCardLimit - studiedNewToday);
+        final result = <CardModel>[];
+        var newCards = 0;
+        for (final card in cards) {
+          if (card.isNewForScheduling) {
+            if (newCards >= remainingLimit) {
+              continue;
+            }
+            newCards += 1;
+          }
+          result.add(card);
+        }
+        return result;
+      },
+    );
+  }
+
+  /// Quantos cards novos deste deck já tiveram a 1ª revisão agendada em [day].
+  Stream<int> watchNewCardsStudiedCount(
+    String deckId, {
+    required DateTime day,
+  }) {
+    final start = localStartOfDay(day).millisecondsSinceEpoch;
+    final end = endOfDay(day).millisecondsSinceEpoch;
+    return _database.reviewsDao.watchNewCardsStudiedCount(
+      deckId: deckId,
+      fromEpochMs: start,
+      toEpochMs: end,
+    );
   }
 
   Future<int> countDueCards(String deckId, {DateTime? now}) {
@@ -172,6 +233,7 @@ class CardRepository {
         back: back.trim(),
         easeFactor: Value(card.easeFactor),
         intervalDays: Value(card.intervalDays),
+        repetitions: Value(card.repetitions),
         dueDate: card.dueDate.millisecondsSinceEpoch,
         fsrsState: Value(card.fsrsState),
         fsrsStep: Value<int?>(card.fsrsStep),

@@ -81,4 +81,67 @@ class ReviewsDao extends DatabaseAccessor<AppDatabase> with _$ReviewsDaoMixin {
     final row = await query.getSingle();
     return row.read(count) ?? 0;
   }
+
+  /// Quantos cards distintos tiveram sua **primeira** revisão agendada no
+  /// intervalo `[fromEpochMs, toEpochMs]` neste deck.
+  ///
+  /// Revisões de estudo livre (`review_kind = 1`) não consomem a cota diária.
+  Stream<int> watchNewCardsStudiedCount({
+    required String deckId,
+    required int fromEpochMs,
+    required int toEpochMs,
+  }) {
+    return customSelect(
+      '''
+      SELECT COUNT(*) AS cnt FROM (
+        SELECT card_id
+        FROM reviews
+        WHERE deck_id = ? AND COALESCE(review_kind, 0) = 0
+        GROUP BY card_id
+        HAVING MIN(reviewed_at) >= ? AND MIN(reviewed_at) <= ?
+      )
+      ''',
+      variables: [
+        Variable.withString(deckId),
+        Variable.withInt(fromEpochMs),
+        Variable.withInt(toEpochMs),
+      ],
+      readsFrom: {reviewsTable},
+    ).watchSingle().map((row) => row.read<int>('cnt'));
+  }
+
+  /// Contagem de cards novos introduzidos hoje, agrupada por deck.
+  Future<Map<String, int>> getNewCardsStudiedByDeck({
+    required List<String> deckIds,
+    required int fromEpochMs,
+    required int toEpochMs,
+  }) async {
+    if (deckIds.isEmpty) {
+      return const {};
+    }
+
+    final placeholders = List.filled(deckIds.length, '?').join(', ');
+    final rows = await customSelect(
+      '''
+      SELECT deck_id, COUNT(*) AS cnt FROM (
+        SELECT deck_id, card_id
+        FROM reviews
+        WHERE deck_id IN ($placeholders) AND COALESCE(review_kind, 0) = 0
+        GROUP BY deck_id, card_id
+        HAVING MIN(reviewed_at) >= ? AND MIN(reviewed_at) <= ?
+      )
+      GROUP BY deck_id
+      ''',
+      variables: [
+        for (final id in deckIds) Variable.withString(id),
+        Variable.withInt(fromEpochMs),
+        Variable.withInt(toEpochMs),
+      ],
+      readsFrom: {reviewsTable},
+    ).get();
+
+    return {
+      for (final row in rows) row.read<String>('deck_id'): row.read<int>('cnt'),
+    };
+  }
 }

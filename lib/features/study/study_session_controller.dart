@@ -52,6 +52,14 @@ class StudySessionController {
     return _cardsById[_queueIds[_currentIndex]];
   }
 
+  /// Whether the current presentation is a same-session reinforcement retry
+  /// after an earlier "Again" answer. Retries reinforce recall locally without
+  /// re-running FSRS or writing duplicate scheduled reviews.
+  bool get isCurrentCardRetry {
+    final card = currentCard;
+    return !freeStudy && card != null && _reviewedIds.contains(card.id);
+  }
+
   List<CardModel> get cards => [
     for (final id in _queueIds)
       if (_cardsById[id] case final card?) card,
@@ -74,6 +82,10 @@ class StudySessionController {
   /// Only Again is a failure and only Again can add a same-session retry. A
   /// retry is inserted after a random inclusive gap of 3–10 other cards; if
   /// fewer than three remain it is deferred to a future scheduled session.
+  ///
+  /// When a card reappears as a same-session retry, it keeps its original
+  /// failure status in [needsReviewIds] so the summary reflects the first
+  /// (scheduled) recall attempt.
   void recordAnswer({
     required CardModel updatedCard,
     required CardRating rating,
@@ -83,6 +95,7 @@ class StudySessionController {
     }
 
     final cardId = updatedCard.id;
+    final isRetry = !freeStudy && _reviewedIds.contains(cardId);
     _cardsById[cardId] = updatedCard;
     _reviewedIds.add(cardId);
     _currentIndex += 1;
@@ -92,7 +105,9 @@ class StudySessionController {
     _removePendingOccurrences(cardId);
 
     if (rating != CardRating.again) {
-      _needsReviewIds.remove(cardId);
+      if (!isRetry) {
+        _needsReviewIds.remove(cardId);
+      }
       return;
     }
 

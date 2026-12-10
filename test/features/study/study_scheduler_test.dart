@@ -121,4 +121,91 @@ void main() {
     expect(controller.currentCard!.insight, 'updated');
     expect(controller.queueIds, ['a']);
   });
+
+  test(
+    'reviewing at night and again next morning counts 1 full calendar day',
+    () {
+      final scheduler = StudyScheduler(enableFuzzing: false);
+      final night = DateTime(2026, 8, 11, 21, 0);
+      final nextMorning = DateTime(2026, 8, 12, 9, 0);
+
+      final first = scheduler.schedule(
+        card('new'),
+        CardRating.hard,
+        now: night,
+      );
+      expect(first.intervalDays, 1);
+      expect(first.dueDate, DateTime(2026, 8, 12));
+      expect(first.lastReview, night);
+
+      final updated = card('new').copyWith(
+        fsrsState: first.fsrsState,
+        fsrsStep: first.fsrsStep,
+        stability: first.stability,
+        difficulty: first.difficulty,
+        lastReview: first.lastReview,
+        dueDate: first.dueDate,
+        intervalDays: first.intervalDays,
+        repetitions: first.repetitions,
+      );
+
+      // 12 hours later is still the next calendar day: must use long-term
+      // stability growth (4d) instead of same-day short-term formula (1d).
+      final second = scheduler.schedule(
+        updated,
+        CardRating.good,
+        now: nextMorning,
+      );
+      expect(second.intervalDays, greaterThanOrEqualTo(3));
+      expect(second.dueDate, DateTime(2026, 8, 12 + second.intervalDays));
+      expect(
+        scheduler.retrievability(updated, now: nextMorning),
+        lessThan(1.0),
+      );
+    },
+  );
+
+  test('previewIntervals returns deterministic unfuzzed intervals', () {
+    final scheduler = StudyScheduler(enableFuzzing: true);
+    final now = DateTime(2026, 8, 11, 14);
+    final preview = scheduler.previewIntervals(card('new'), now: now);
+
+    expect(preview[CardRating.again], 1);
+    expect(preview[CardRating.hard], 1);
+    expect(preview[CardRating.good], 3);
+    expect(preview[CardRating.easy], 16);
+  });
+
+  test('same-session retry keeps card in needsReviewIds even after recall', () {
+    final cards = [for (var i = 0; i < 12; i++) card('card-$i')];
+    final controller = StudySessionController(
+      cards: cards,
+      random: Random(3),
+      scheduler: StudyScheduler(enableFuzzing: false),
+    );
+    final failed = controller.currentCard!;
+    expect(controller.isCurrentCardRetry, isFalse);
+
+    controller.recordAnswer(updatedCard: failed, rating: CardRating.again);
+    expect(controller.needsReviewIds, contains(failed.id));
+
+    // Advance until the retried card returns.
+    while (controller.currentCard?.id != failed.id) {
+      final next = controller.currentCard!;
+      expect(controller.isCurrentCardRetry, isFalse);
+      controller.recordAnswer(updatedCard: next, rating: CardRating.good);
+    }
+
+    expect(controller.isCurrentCardRetry, isTrue);
+    controller.recordAnswer(updatedCard: failed, rating: CardRating.good);
+
+    // Summary keeps the initial miss counted under "Revisar".
+    expect(controller.needsReviewIds, contains(failed.id));
+    expect(
+      controller.queueIds
+          .skip(controller.currentIndex)
+          .where((id) => id == failed.id),
+      isEmpty,
+    );
+  });
 }

@@ -76,20 +76,18 @@ Prompts em `lib/core/ai/deepseek_prompts.dart`. Sempre `max_tokens` + teto de en
 - **Agente:** templates em `agent_templates.dart`
 - Offline: `ConnectivityService` + `OfflineBanner`; desabilitar ações que precisam de rede
 
-## Avaliação (não implementar SRS completo)
+## Avaliação (FSRS-6)
 
-| Botão | Ação |
-|---|---|
-| Não sei | `interval=1`, `ease-=0.2` (min 1.3) |
-| Difícil | `interval=max(1,interval-1)`, `ease-=0.15` |
-| Bom | `interval=round(interval*ease)` |
-| Fácil | `interval=round(interval*ease*1.3)`, `ease+=0.1` |
-
-`due_date = today + interval`. Persistir card + review na **mesma transação** via `cardsDao.updateProgress`.
+- Motor: pacote `fsrs` (`StudyScheduler` em `lib/features/study/study_scheduler.dart`), retenção alvo de 90%, `learningSteps` e `relearningSteps` vazios, `enableFuzzing: true` (preview nos botões usa cálculo sem fuzzing).
+- Dias decorridos são calculados por **dia de calendário local** (evita truncar 21h → 09h como 0 dias); `dueDate` é salvo no início do dia local.
+- **Retry na sessão:** apenas `Não sei` (`Again`) recoloca o card 3–10 posições à frente como reforço local, sem re-executar FSRS nem duplicar `reviews`.
+- **Limite diário de novos:** `kNewCardsPerSession` (20) desconta cards novos cuja primeira revisão agendada ocorreu hoje.
+- **Estudo livre (`freeStudy`):** grava `reviewKind = freePractice` (mantém streak, não altera FSRS nem acurácia).
+- Persistir card + review na **mesma transação** via `CardRepository.updateScheduledProgress`.
 
 ## Não fazer
 
-Hardcodar visual/string; tema fora de `core/theme/`; `BuildContext` fora da árvore; SDK de backend nas telas; providers globais para estado local; avançar sem checkpoint; bloquear estudo sem rede; SRS completo.
+Hardcodar visual/string; tema fora de `core/theme/`; `BuildContext` fora da árvore; SDK de backend nas telas; providers globais para estado local; avançar sem checkpoint; bloquear estudo sem rede.
 
 ## Como trabalhar
 

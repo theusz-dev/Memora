@@ -2,8 +2,9 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/app_database.dart';
-import '../../core/identity/device_user_id.dart';
+import '../../core/database/fsrs_migration.dart';
 import '../../core/database/review_kind.dart';
+import '../../core/identity/device_user_id.dart';
 import 'backup_data.dart';
 
 final backupRepositoryProvider = Provider<BackupRepository>((ref) {
@@ -116,6 +117,7 @@ class BackupRepository {
     }
 
     var importedCards = 0;
+    final legacyCardIds = <String>{};
     for (final card in backup.cards) {
       final existing = await _database.cardsDao.getCardByIdIncludingDeleted(
         card.id,
@@ -149,6 +151,11 @@ class BackupRepository {
           updatedAt: card.updatedAt,
         ),
       );
+      if (backup.schema < 5 &&
+          card.stability == null &&
+          card.lastReview == null) {
+        legacyCardIds.add(card.id);
+      }
       importedCards += 1;
     }
 
@@ -179,6 +186,13 @@ class BackupRepository {
         ),
       );
       importedReviews += 1;
+    }
+
+    if (legacyCardIds.isNotEmpty) {
+      await migrateLegacyCardsToFsrs(
+        database: _database,
+        cardIds: legacyCardIds,
+      );
     }
 
     return BackupSummary(

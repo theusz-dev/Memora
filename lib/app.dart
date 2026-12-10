@@ -9,6 +9,7 @@ import 'core/theme/active_palette_scope.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_themes.dart';
 import 'core/theme/theme_preference_controller.dart';
+import 'core/utils/current_day_provider.dart';
 import 'features/agent/presentation/agent_config_screen.dart';
 import 'features/agent/presentation/chat_screen.dart';
 import 'features/backup/backup_screen.dart';
@@ -176,8 +177,10 @@ class MemoraApp extends ConsumerWidget {
       themeAnimationDuration: Duration.zero,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
-      builder: (context, child) => ActivePaletteScope(
-        child: syncConfigured ? DriveSyncLifecycle(child: child!) : child!,
+      builder: (context, child) => DayRolloverObserver(
+        child: ActivePaletteScope(
+          child: syncConfigured ? DriveSyncLifecycle(child: child!) : child!,
+        ),
       ),
     );
   }

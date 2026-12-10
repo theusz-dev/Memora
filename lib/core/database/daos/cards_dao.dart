@@ -5,6 +5,14 @@ import '../tables/cards_table.dart';
 
 part 'cards_dao.g.dart';
 
+/// Critério único para identificar um card que ainda não passou pelo FSRS.
+bool isLocalCardNewForScheduling(LocalCard card) {
+  return card.repetitions == 0 &&
+      card.fsrsState == 1 &&
+      card.stability == null &&
+      card.lastReview == null;
+}
+
 @DriftAccessor(tables: [CardsTable])
 class CardsDao extends DatabaseAccessor<AppDatabase> with _$CardsDaoMixin {
   CardsDao(super.db);
@@ -154,10 +162,7 @@ class CardsDao extends DatabaseAccessor<AppDatabase> with _$CardsDaoMixin {
     final result = <LocalCard>[];
     var newCards = 0;
     for (final card in cards) {
-      if (card.repetitions == 0 &&
-          card.fsrsState == 1 &&
-          card.stability == null &&
-          card.lastReview == null) {
+      if (isLocalCardNewForScheduling(card)) {
         if (newCards >= newCardLimit) {
           continue;
         }
@@ -166,6 +171,32 @@ class CardsDao extends DatabaseAccessor<AppDatabase> with _$CardsDaoMixin {
       result.add(card);
     }
     return result;
+  }
+
+  /// Cards ativos dos decks informados que vencem até [untilEpochMs].
+  ///
+  /// Usado pelo dashboard para projetar a carga dos próximos dias aplicando o
+  /// mesmo limite diário de cards novos da sessão de estudo.
+  Future<List<LocalCard>> getUpcomingCards({
+    required List<String> deckIds,
+    required int untilEpochMs,
+  }) async {
+    if (deckIds.isEmpty) {
+      return const [];
+    }
+
+    return (select(cardsTable)
+          ..where(
+            (table) =>
+                table.deckId.isIn(deckIds) &
+                table.deletedAt.isNull() &
+                table.dueDate.isSmallerOrEqualValue(untilEpochMs),
+          )
+          ..orderBy([
+            (table) => OrderingTerm.asc(table.dueDate),
+            (table) => OrderingTerm.asc(table.createdAt),
+          ]))
+        .get();
   }
 
   /// Vencimentos dos cards dos decks informados até [untilEpochMs].

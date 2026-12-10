@@ -61,9 +61,17 @@ class StudyScheduler {
                relearningSteps: const [],
                maximumInterval: maximumInterval,
                enableFuzzing: enableFuzzing,
-             );
+             ),
+       _previewScheduler = fsrs.Scheduler(
+         desiredRetention: desiredRetention,
+         learningSteps: const [],
+         relearningSteps: const [],
+         maximumInterval: maximumInterval,
+         enableFuzzing: false,
+       );
 
   final fsrs.Scheduler _scheduler;
+  final fsrs.Scheduler _previewScheduler;
 
   fsrs.Scheduler get scheduler => _scheduler;
 
@@ -73,17 +81,18 @@ class StudyScheduler {
     DateTime? now,
     int? reviewDuration,
   }) {
-    final reviewAt = (now ?? DateTime.now()).toUtc();
+    final reviewMoment = now ?? DateTime.now();
+    final reviewDayUtc = _calendarDayUtc(reviewMoment);
     final result = _scheduler.reviewCard(
       _toFsrsCard(card),
       _toFsrsRating(rating),
-      reviewDateTime: reviewAt,
+      reviewDateTime: reviewDayUtc,
       reviewDuration: reviewDuration,
     );
-    final nextDue = result.card.due.toLocal();
+    final nextDue = _localStartOfDayFromUtc(result.card.due);
     final intervalDays = math.max(
       1,
-      result.card.due.difference(reviewAt).inDays,
+      result.card.due.difference(reviewDayUtc).inDays,
     );
 
     return ScheduledProgress(
@@ -91,11 +100,33 @@ class StudyScheduler {
       fsrsStep: result.card.step,
       stability: result.card.stability,
       difficulty: result.card.difficulty,
-      lastReview: result.card.lastReview?.toLocal(),
+      lastReview: reviewMoment,
       dueDate: nextDue,
       intervalDays: intervalDays,
       repetitions: rating == CardRating.again ? 0 : card.repetitions + 1,
     );
+  }
+
+  /// Deterministic (unfuzzed) next-interval preview in days for each rating.
+  Map<CardRating, int> previewIntervals(CardModel card, {DateTime? now}) {
+    final reviewDayUtc = _calendarDayUtc(now ?? DateTime.now());
+    final fsrsCard = _toFsrsCard(card);
+    return {
+      for (final rating in CardRating.values)
+        rating: math.max(
+          1,
+          _previewScheduler
+              .reviewCard(
+                fsrsCard,
+                _toFsrsRating(rating),
+                reviewDateTime: reviewDayUtc,
+              )
+              .card
+              .due
+              .difference(reviewDayUtc)
+              .inDays,
+        ),
+    };
   }
 
   /// Predicted recall probability used to prioritize due reviews.
@@ -105,7 +136,7 @@ class StudyScheduler {
     }
     return _scheduler.getCardRetrievability(
       _toFsrsCard(card),
-      currentDateTime: (now ?? DateTime.now()).toUtc(),
+      currentDateTime: _calendarDayUtc(now ?? DateTime.now()),
     );
   }
 
@@ -119,9 +150,23 @@ class StudyScheduler {
       step: card.fsrsStep,
       stability: card.stability,
       difficulty: card.difficulty,
-      due: card.dueDate.toUtc(),
-      lastReview: card.lastReview?.toUtc(),
+      due: _calendarDayUtc(card.dueDate),
+      lastReview: card.lastReview == null
+          ? null
+          : _calendarDayUtc(card.lastReview!),
     );
+  }
+
+  /// Maps a local calendar date onto UTC midnight so day-based FSRS math
+  /// counts calendar days between reviews instead of truncating 24h windows
+  /// (e.g. studying at 21:00 and reviewing at 09:00 the next day = 1 day).
+  DateTime _calendarDayUtc(DateTime moment) {
+    final local = moment.toLocal();
+    return DateTime.utc(local.year, local.month, local.day);
+  }
+
+  DateTime _localStartOfDayFromUtc(DateTime utcDay) {
+    return DateTime(utcDay.year, utcDay.month, utcDay.day);
   }
 
   fsrs.State _stateFromValue(int value) {

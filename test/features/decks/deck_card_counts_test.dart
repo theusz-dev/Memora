@@ -47,4 +47,18 @@ void main() {
   test('deck vazio tem 0%', () {
     expect(countDeckCards(const [], now).progress, 0);
   });
+
+  test('desconta cards novos já estudados hoje da cota diária', () {
+    final cards = List.generate(40, card);
+
+    final partial = countDeckCards(cards, now, newCardsStudiedToday: 7);
+    expect(partial.due, AppConstants.kNewCardsPerSession - 7);
+
+    final exhausted = countDeckCards(
+      cards,
+      now,
+      newCardsStudiedToday: AppConstants.kNewCardsPerSession,
+    );
+    expect(exhausted.due, 0);
+  });
 }

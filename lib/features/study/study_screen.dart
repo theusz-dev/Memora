@@ -12,6 +12,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimensions.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/connectivity_service.dart';
+import '../../core/utils/current_day_provider.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
@@ -60,6 +61,16 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
   var _isSavingRating = false;
 
   @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(currentDayProvider.notifier).refresh();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _tts.stop();
     super.dispose();
@@ -97,28 +108,44 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
         return cards.when(
           loading: () => const LoadingState(),
           error: (_, __) => const ErrorState(message: StudyText.loadingError),
-          data: (items) => _StudyContent(
-            deck: deckValue,
-            freeStudy: widget.freeStudy,
-            deckHasCards: deckHasCards,
-            cards: _cardsForSession(items),
-            currentIndex: _currentIndex,
-            showBack: _showBack,
-            isOnline: isOnline,
-            isSavingRating: _isSavingRating,
-            reviewedCardIds: _reviewedCardIds,
-            needsReviewCardIds: _needsReviewCardIds,
-            onToggleCard: _toggleCard,
-            onSpeak: _speak,
-            onRating: _rateCurrentCard,
-            onInsightGenerated: _updateCurrentCardInsight,
-            onViewInsight: (cardId) => context.push(
-              RouteConstants.cardInsightPath(deckValue.id, cardId),
-            ),
-            totalCards: _sessionController?.totalCards ?? items.length,
-            onRestart: widget.freeStudy ? () => _restartSession(items) : null,
-            onBackToDeck: _exitStudy,
-          ),
+          data: (items) {
+            final sessionCards = _cardsForSession(items);
+            final isRetry = _sessionController?.isCurrentCardRetry ?? false;
+            final activeCard = _sessionController?.currentCard;
+            final intervalLabels =
+                widget.freeStudy || isRetry || activeCard == null
+                ? null
+                : {
+                    for (final entry
+                        in _scheduler.previewIntervals(activeCard).entries)
+                      entry.key: StudyText.intervalLabel(entry.value),
+                  };
+
+            return _StudyContent(
+              deck: deckValue,
+              freeStudy: widget.freeStudy,
+              isRetry: isRetry,
+              intervalLabels: intervalLabels,
+              deckHasCards: deckHasCards,
+              cards: sessionCards,
+              currentIndex: _currentIndex,
+              showBack: _showBack,
+              isOnline: isOnline,
+              isSavingRating: _isSavingRating,
+              reviewedCardIds: _reviewedCardIds,
+              needsReviewCardIds: _needsReviewCardIds,
+              onToggleCard: _toggleCard,
+              onSpeak: _speak,
+              onRating: _rateCurrentCard,
+              onInsightGenerated: _updateCurrentCardInsight,
+              onViewInsight: (cardId) => context.push(
+                RouteConstants.cardInsightPath(deckValue.id, cardId),
+              ),
+              totalCards: _sessionController?.totalCards ?? items.length,
+              onRestart: widget.freeStudy ? () => _restartSession(items) : null,
+              onBackToDeck: _exitStudy,
+            );
+          },
         );
       },
     );
@@ -216,6 +243,7 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
       _sessionController = StudySessionController(
         cards: cards,
         freeStudy: widget.freeStudy,
+        scheduler: _scheduler,
       );
     } else {
       // A sessão é congelada depois de começar: o stream reemite a cada
@@ -267,6 +295,25 @@ class _StudyScreenState extends ConsumerState<StudyScreen> {
     }
 
     final card = currentCard;
+    final isRetry = controller?.isCurrentCardRetry ?? false;
+
+    if (isRetry) {
+      // Reforço local dentro da mesma sessão: não re-executa FSRS nem grava
+      // uma segunda revisão agendada para não distorcer estabilidade ou acurácia.
+      controller!.recordAnswer(updatedCard: card, rating: rating);
+      setState(() {
+        _sessionCards = controller.cards;
+        _currentIndex = controller.currentIndex;
+        _reviewedCardIds
+          ..clear()
+          ..addAll(controller.reviewedIds);
+        _needsReviewCardIds
+          ..clear()
+          ..addAll(controller.needsReviewIds);
+        _showBack = false;
+      });
+      return;
+    }
 
     setState(() {
       _isSavingRating = true;
@@ -472,6 +519,8 @@ class _StudyContent extends StatelessWidget {
   const _StudyContent({
     required this.deck,
     required this.freeStudy,
+    required this.isRetry,
+    this.intervalLabels,
     required this.deckHasCards,
     required this.cards,
     required this.currentIndex,
@@ -492,6 +541,8 @@ class _StudyContent extends StatelessWidget {
 
   final DeckModel deck;
   final bool freeStudy;
+  final bool isRetry;
+  final Map<CardRating, String>? intervalLabels;
   final bool deckHasCards;
   final List<CardModel> cards;
   final int currentIndex;
@@ -632,7 +683,10 @@ class _StudyContent extends StatelessWidget {
             ],
           ),
         ),
-        if (freeStudy) const OfflineBanner(message: StudyText.freeStudyBanner),
+        if (freeStudy)
+          const OfflineBanner(message: StudyText.freeStudyBanner)
+        else if (isRetry)
+          const OfflineBanner(message: StudyText.retryBanner),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppDimensions.xl),
@@ -699,6 +753,7 @@ class _StudyContent extends StatelessWidget {
                 showBack
                     ? StudyRatingBar(
                         enabled: !isSavingRating,
+                        intervalLabels: intervalLabels,
                         onRating: onRating,
                       )
                     : NeonButton(

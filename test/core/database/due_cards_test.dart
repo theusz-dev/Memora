@@ -1,7 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memora/core/database/app_database.dart';
+import 'package:memora/core/database/review_kind.dart';
+import 'package:memora/core/utils/current_day_provider.dart';
+import 'package:memora/features/cards/card_repository.dart';
 
 void main() {
   late AppDatabase database;
@@ -207,5 +211,118 @@ void main() {
     expect(reviews, hasLength(1));
     expect(reviews.single.rating, 1);
     expect(reviews.single.easeBefore, closeTo(2.5, 0.0001));
+  });
+
+  group('limite diário real e virada de dia', () {
+    test(
+      'watchDueCardsForDay desconta novos estudados hoje e ignora estudo livre',
+      () async {
+        final repository = CardRepository(database: database);
+        for (var i = 0; i < 6; i++) {
+          await addCard(id: 'novo-$i', dueDate: today, createdOffsetMinutes: i);
+        }
+
+        // Estudo livre em 2 cards novos não consome a cota diária.
+        for (var i = 0; i < 2; i++) {
+          await database.reviewsDao.insertReview(
+            ReviewsTableCompanion.insert(
+              id: 'free-$i',
+              cardId: 'novo-$i',
+              deckId: 'deck-1',
+              rating: 2,
+              easeBefore: 2.5,
+              easeAfter: 2.5,
+              intervalBefore: 1,
+              intervalAfter: 1,
+              reviewKind: Value(ReviewKind.freePractice.value),
+              reviewedAt: today
+                  .add(const Duration(hours: 9))
+                  .millisecondsSinceEpoch,
+            ),
+          );
+        }
+
+        final beforeScheduled = await repository
+            .watchDueCardsForDay('deck-1', dailyNewCardLimit: 3, day: today)
+            .first;
+        expect(beforeScheduled, hasLength(3));
+
+        // 2 cards novos estudados de verdade hoje (e reagendados para amanhã)
+        // consomem 2 das 3 vagas da cota diária.
+        final tomorrow = today.add(const Duration(days: 1));
+        for (var i = 0; i < 2; i++) {
+          await database.cardsDao.updateProgress(
+            cardId: 'novo-$i',
+            easeFactor: 2.5,
+            intervalDays: 3,
+            repetitions: 1,
+            dueDate: tomorrow,
+            fsrsState: 2,
+            stability: 3.2,
+            difficulty: 4.9,
+            lastReview: today.add(const Duration(hours: 10)),
+            persistFsrsState: true,
+          );
+          await database.reviewsDao.insertReview(
+            ReviewsTableCompanion.insert(
+              id: 'sched-$i',
+              cardId: 'novo-$i',
+              deckId: 'deck-1',
+              rating: 2,
+              easeBefore: 2.5,
+              easeAfter: 2.5,
+              intervalBefore: 1,
+              intervalAfter: 3,
+              reviewKind: Value(ReviewKind.scheduled.value),
+              reviewedAt: today
+                  .add(const Duration(hours: 10))
+                  .millisecondsSinceEpoch,
+            ),
+          );
+        }
+
+        final remainingToday = await repository
+            .watchDueCardsForDay('deck-1', dailyNewCardLimit: 3, day: today)
+            .first;
+        expect(remainingToday, hasLength(1));
+        expect(remainingToday.single.id, 'novo-2');
+
+        // No dia seguinte a cota zera e novos cards voltam a entrar.
+        final nextDay = await repository
+            .watchDueCardsForDay('deck-1', dailyNewCardLimit: 3, day: tomorrow)
+            .first;
+        // 2 cards vencem amanhã (revisões) + até 3 novos = 5
+        expect(nextDay, hasLength(5));
+      },
+    );
+
+    test(
+      'dueCardsStreamProvider reage à virada de dia via currentDayProvider',
+      () async {
+        final tomorrow = today.add(const Duration(days: 1));
+        await addCard(id: 'vence-amanha', dueDate: tomorrow, repetitions: 1);
+
+        final container = ProviderContainer(
+          overrides: [appDatabaseProvider.overrideWithValue(database)],
+        );
+        addTearDown(container.dispose);
+
+        container.read(currentDayProvider.notifier).refresh(now: today);
+        final query = (deckId: 'deck-1', newCardLimit: 20);
+        final sub = container.listen(dueCardsStreamProvider(query), (_, __) {});
+        addTearDown(sub.close);
+
+        final todayCards = await container.read(
+          dueCardsStreamProvider(query).future,
+        );
+        expect(todayCards, isEmpty);
+
+        container.read(currentDayProvider.notifier).refresh(now: tomorrow);
+        final tomorrowCards = await container.read(
+          dueCardsStreamProvider(query).future,
+        );
+        expect(tomorrowCards.map((c) => c.id), ['vence-amanha']);
+      },
+    );
   });
 }

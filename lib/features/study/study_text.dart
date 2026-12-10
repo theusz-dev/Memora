@@ -14,6 +14,9 @@ class StudyText {
   static const String freeStudyBanner =
       'Estudo livre: revisando todos os cards, inclusive os que ainda não '
       'venceram. Esta prática não altera os vencimentos.';
+  static const String retryBanner =
+      'Reforço da sessão: você errou este card há pouco. Esta repetição '
+      'não altera o próximo vencimento.';
   static const String backToDeck = 'Voltar ao deck';
   static const String offline =
       'Offline: seu progresso será salvo localmente e sincronizado depois.';
@@ -33,6 +36,27 @@ class StudyText {
   static const String good = 'Bom';
   static const String easy = 'Fácil';
   static const String dueToday = 'hoje';
+
+  /// Rótulo compacto de intervalo nos botões de avaliação (ex.: `1d`, `3d`, `2m`, `1,5a`).
+  static String intervalLabel(int days) {
+    final safeDays = days < 1 ? 1 : days;
+    if (safeDays < 30) {
+      return '${safeDays}d';
+    }
+    if (safeDays < 365) {
+      final months = (safeDays / 30).round();
+      if (months >= 12) {
+        return '1a';
+      }
+      return '${months}m';
+    }
+    final years = safeDays / 365.0;
+    if (years >= 10 || (years - years.round()).abs() < 0.05) {
+      return '${years.round()}a';
+    }
+    return '${years.toStringAsFixed(1).replaceAll('.', ',')}a';
+  }
+
   static const String summaryCards = 'Cards';
   static const String summaryKnown = 'Bons';
   static const String summaryReview = 'Revisar';

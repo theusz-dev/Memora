@@ -5,17 +5,37 @@ import 'package:fsrs/fsrs.dart' as fsrs;
 
 import 'app_database.dart';
 
-/// Fills the FSRS columns when a database is upgraded from the SM-2 schema.
+/// Fills the FSRS columns when a database is upgraded from the SM-2 schema
+/// or when a pre-v5 backup is imported.
 ///
 /// Historical reviews are replayed in timestamp order so the new state has
 /// the same memory trajectory as a card that had always used FSRS. The old
 /// `due_date` is deliberately restored afterwards: opening the app must not
 /// suddenly move a learner's existing workload. Cards without review history
 /// use the official SM-2 → FSRS approximation from fsrs-rs.
-Future<void> migrateLegacyCardsToFsrs({required AppDatabase database}) async {
-  final cards = await database.select(database.cardsTable).get();
-  final reviews = await database.select(database.reviewsTable).get();
-  final reviewsByCard = <String, List<dynamic>>{};
+Future<void> migrateLegacyCardsToFsrs({
+  required AppDatabase database,
+  Set<String>? cardIds,
+}) async {
+  if (cardIds != null && cardIds.isEmpty) {
+    return;
+  }
+
+  final cards = cardIds == null
+      ? await database.select(database.cardsTable).get()
+      : await (database.select(
+          database.cardsTable,
+        )..where((t) => t.id.isIn(cardIds.toList()))).get();
+  if (cards.isEmpty) {
+    return;
+  }
+
+  final reviews = cardIds == null
+      ? await database.select(database.reviewsTable).get()
+      : await (database.select(
+          database.reviewsTable,
+        )..where((t) => t.cardId.isIn(cardIds.toList()))).get();
+  final reviewsByCard = <String, List<LocalReview>>{};
   for (final review in reviews) {
     if (review.reviewKind == 1) {
       continue;
@@ -35,30 +55,39 @@ Future<void> migrateLegacyCardsToFsrs({required AppDatabase database}) async {
   );
 
   for (final card in cards) {
-    final history = reviewsByCard[card.id] ?? const <dynamic>[];
+    // When called selectively (e.g. legacy backup import), never overwrite
+    // cards that already carry a valid FSRS state.
+    if (cardIds != null &&
+        (card.stability != null || card.lastReview != null)) {
+      continue;
+    }
+
+    final history = reviewsByCard[card.id] ?? const <LocalReview>[];
     var fsrsCard = fsrs.Card(
       cardId: 0,
       state: fsrs.State.learning,
       step: 0,
-      due: DateTime.fromMillisecondsSinceEpoch(card.dueDate).toUtc(),
+      due: _calendarDayUtc(DateTime.fromMillisecondsSinceEpoch(card.dueDate)),
     );
+    int? lastReviewEpochMs;
 
     if (history.isNotEmpty) {
       for (final review in history) {
-        final rating = fsrs.Rating.fromValue(
-          (review.rating.clamp(0, 3) as int) + 1,
+        final rating = fsrs.Rating.fromValue(review.rating.clamp(0, 3) + 1);
+        final reviewDayUtc = _calendarDayUtc(
+          DateTime.fromMillisecondsSinceEpoch(review.reviewedAt),
         );
         final result = scheduler.reviewCard(
           fsrsCard,
           rating,
-          reviewDateTime: DateTime.fromMillisecondsSinceEpoch(
-            review.reviewedAt,
-          ).toUtc(),
+          reviewDateTime: reviewDayUtc,
         );
         fsrsCard = result.card;
       }
+      lastReviewEpochMs = history.last.reviewedAt;
     } else if (card.repetitions > 0) {
       fsrsCard = _approximateLegacyCard(card);
+      lastReviewEpochMs = fsrsCard.lastReview?.millisecondsSinceEpoch;
     }
 
     await (database.update(
@@ -69,11 +98,16 @@ Future<void> migrateLegacyCardsToFsrs({required AppDatabase database}) async {
         fsrsStep: Value(fsrsCard.step),
         stability: Value(fsrsCard.stability),
         difficulty: Value(fsrsCard.difficulty),
-        // Preserve the pre-migration due date exactly.
-        lastReview: Value(fsrsCard.lastReview?.millisecondsSinceEpoch),
+        // Preserve the pre-migration due date and updatedAt exactly.
+        lastReview: Value(lastReviewEpochMs),
       ),
     );
   }
+}
+
+DateTime _calendarDayUtc(DateTime moment) {
+  final local = moment.toLocal();
+  return DateTime.utc(local.year, local.month, local.day);
 }
 
 fsrs.Card _approximateLegacyCard(dynamic card) {

@@ -104,10 +104,13 @@ class CardModel {
   }
 
   /// A card is new to FSRS until it has a memory state and a review time.
-  /// This is intentionally not based on legacy `repetitions`: a lapsed card
-  /// may have its old repetition counter reset to zero without becoming new.
+  /// This matches the DAO's new-card check so due queues, deck counters, and
+  /// session ordering always agree on which cards are new.
   bool get isNewForScheduling =>
-      repetitions == 0 && stability == null && lastReview == null;
+      repetitions == 0 &&
+      fsrsState == 1 &&
+      stability == null &&
+      lastReview == null;
 }
 
 const Object _copyWithUnset = Object();
